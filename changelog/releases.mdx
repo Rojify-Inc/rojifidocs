@@ -3,6 +3,33 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
+<Update label="One error format">
+Every response with HTTP status 400 or more now has the same body. This is a breaking change for sandbox clients that read the old error fields.
+
+```json
+{
+  "status": "error",
+  "message": "limit must be a whole number from 1 to 100.",
+  "error": {
+    "type": "validation_error",
+    "code": "invalid_limit",
+    "fields": [{ "field": "limit", "code": "invalid_limit" }]
+  },
+  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+}
+```
+
+- `error` is always an object with `type` and `code`. It is no longer text. Use `error.code` in your code, not `message`.
+- `error.fields` replaces the list of field names in `error.fields` and the `data.missing` list on [Submit a customer for review](/api-reference/customers/post-customers-id-submit). Each item now has `field` and `code`.
+- Codes are lowercase. For example, `CUSTOMER_NOT_FOUND` is now `not_found`. Messages that were codes, such as `quote_expired`, are now plain text, and the code is in `error.code`.
+- `request_id` is always present and is the same as the `X-Request-Id` header. The `code`, `data`, `timestamp`, `requestId`, `help`, `docs`, `version` and `copyright` fields are no longer in error bodies.
+- Invalid JSON, a body that is too large and an unknown endpoint now return this JSON body, not an HTML page.
+- Server errors no longer show internal error text.
+- [List swaps](/api-reference/swaps/get-swaps) and [List transfers](/api-reference/transfers/get-transfers) now accept `limit` from 1 to 100 and `page` from 1. Other values return HTTP 400 with code `invalid_limit` or `invalid_page`.
+
+See [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits) for the types and codes.
+</Update>
+
 <Update label="Payout and transaction pages">
 [List payouts](/api-reference/payouts/get-payouts) and [List transactions](/api-reference/transactions/get-transactions) now use cursor pages, the same as [List events](/api-reference/events/get-events). Send `limit` from 1 to 100 (default 20) and pass `next_cursor` as `cursor` to get the next page. `data.pagination` now has `limit`, `has_more`, `next_cursor`, `previous_cursor` and `total`. Results are newest first and a page never repeats or skips a result.
 
