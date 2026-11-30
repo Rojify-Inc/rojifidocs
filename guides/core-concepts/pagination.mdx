@@ -3,13 +3,13 @@ title: "Pagination"
 description: "Read response envelopes and request the next page of a list."
 ---
 
-Every list uses cursor pages. Send the same filters with each cursor.
+Paginated lists use cursors. Send the same filters with each cursor.
 
 - Send `limit` from 1 to 100. The default is 20.
 - Results are newest first. Results with the same created time are in a fixed order, so a page never repeats or skips a result.
 - If `has_more` is true, pass `next_cursor` as `cursor` to get the next page. When `has_more` is false, `next_cursor` is `null`.
 - `previous_cursor` is always `null`. Pages only move forward.
-- Lists do not accept `page`. A `page` parameter returns HTTP 400 with code `page_not_supported`. A bad `limit` returns `invalid_limit` and a bad `cursor` returns `invalid_cursor`.
+- Paginated lists return HTTP 400 with code `page_not_supported` if you send `page`. A bad `limit` returns `invalid_limit` and a bad `cursor` returns `invalid_cursor`.
 
 Most lists return the results and `data.pagination`:
 
