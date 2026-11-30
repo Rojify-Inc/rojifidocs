@@ -22,13 +22,23 @@ if (!/^3\.1\.\d+$/.test(spec?.openapi) || !Object.keys(spec.paths ?? {}).length)
 // The source includes staff-only documentation alongside the public contract.
 delete spec['x-admin-stage5-operations'];
 
-// The simulator alias still points to the path before the public base moved to servers.
+// Resolve the simulator alias's legacy path references to the public operation.
+// Mintlify renders the request body reliably when it is present on this operation.
 const simulator = spec.paths['/sandbox/deposits/simulate']?.post;
-const oldPrefix = '#/paths/~1api~1v0~1deposits~1simulate/post/';
-const newPrefix = '#/paths/~1deposits~1simulate/post/';
-for (const reference of [...(simulator?.parameters ?? []), simulator?.requestBody]) {
-  if (reference?.$ref?.startsWith(oldPrefix)) {
-    reference.$ref = newPrefix + reference.$ref.slice(oldPrefix.length);
+const deposits = spec.paths['/deposits/simulate']?.post;
+if (simulator && deposits) {
+  const target = (suffix) => [
+    `#/paths/~1api~1v0~1deposits~1simulate/post/${suffix}`,
+    `#/paths/~1deposits~1simulate/post/${suffix}`,
+  ];
+  if (simulator.parameters) {
+    simulator.parameters = simulator.parameters.map((parameter) => {
+      const index = deposits.parameters?.findIndex((_, i) => target(`parameters/${i}`).includes(parameter.$ref));
+      return index >= 0 ? deposits.parameters[index] : parameter;
+    });
+  }
+  if (deposits.requestBody && target('requestBody').includes(simulator.requestBody?.$ref)) {
+    simulator.requestBody = deposits.requestBody;
   }
 }
 

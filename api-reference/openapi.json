@@ -2534,14 +2534,66 @@
         ],
         "parameters": [
           {
-            "$ref": "#/paths/~1deposits~1simulate/post/parameters/0"
+            "name": "X-Request-Id",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional correlation ID; some current handlers generate a replacement."
           },
           {
-            "$ref": "#/paths/~1deposits~1simulate/post/parameters/1"
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "description": "Tenant, environment and operation scoped. Different body with the same key returns 409. Financial identities are retained."
           }
         ],
         "requestBody": {
-          "$ref": "#/paths/~1deposits~1simulate/post/requestBody"
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "reference": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "depositAccountId": {
+                    "type": "string"
+                  },
+                  "ownerType": {
+                    "enum": [
+                      "TENANT",
+                      "CUSTOMER"
+                    ]
+                  },
+                  "customerId": {
+                    "type": "string"
+                  },
+                  "senderName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "amount"
+                ]
+              }
+            }
+          }
         },
         "responses": {
           "200": {
