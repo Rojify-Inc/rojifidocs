@@ -76,3 +76,22 @@ Some public operations serve related purposes. These include `GET /balances`, `P
 | `guides/settlement-currencies.mdx:6–20` | EUR, GBP, AUD, CNY, SGD, JPY, NZD, CHF and HKD are active POBO SWIFT settlement currencies. | This table is outside the public API contract. The documented China payout quote uses CNY for pricing and USD for delivery. |
 | `guides/state-codes.mdx:6–18` | Send only the ISO 3166-2 subdivision suffix in every KYC address. | The public Address schema accepts a `state` string and does not specify a universal suffix-only validation rule. Confirm the restriction before relying on it for this contract. |
 | `sdks/*.mdx` | Package installation and API-key setup examples, including `sk_test_...` placeholders and customer-list calls. | The public contract names the `roji_test_` and `roji_live_` key prefixes. The spec does not establish which SDK packages or SDK interfaces are supported. |
+
+## Rewrite outcome
+
+- Rewrote Overview, Authentication, Customers and onboarding, Customer compliance, Webhook delivery, and Webhook events from the v1 contract and API source.
+- Added Wallets, deposit accounts, and deposits, Quotes, transfers, swaps, and payouts, Balances and transactions, Sandbox testing, and the v1 sandbox changelog entry.
+- Removed the seven legacy guides on hosted onboarding, crypto wallets, POBO SWIFT, settlement currencies, stablecoins and chains, SWIFT use cases, and state codes. Redirects lead to the current guide when one covers a related task.
+- Removed the eight SDK pages and the SDK navigation as directed by the owner. Registry searches are outside the final scope, and this audit makes no claim about package availability.
+- Kept all 55 generated API operations. The sync script publishes the sandbox server only. The API routing alias remains documented as deprecated.
+
+Guide facts were checked against `rojifiapi` staging commit `6ef759fb710fe0cb042cb8e155572c09743c83e0`. The source contract keeps its original production server entry. The published copy filters it during sync.
+
+## Owner decisions
+
+- **Production access.** Release approval controls when to publish the production base and live-key instructions. The release checklist is in AGENTS.md and README.md.
+- **Consent.** The public customer request has no consent field. Any consent collection process remains a product and compliance decision. The old terms acceptance payload and general legal and jurisdiction claims were removed.
+- **Customer review requirements.** A universal document list, a universal address subdivision format and a fixed review sequence are outside the confirmed public contract. Publish jurisdiction-specific rules or address normalization only after the product defines them.
+- **Settlement currencies and rails.** The wallet catalogue and China pricing and delivery rules are confirmed. The old multi-currency settlement table, generic SWIFT, SEPA and local-rail availability, and payment timing claims need separate product confirmation. Legacy USD deposit instructions are test data.
+- **Chains and assets.** A public stablecoin or blockchain support matrix, network roadmap, and GlobalConnect coverage are outside the public customer and wallet contract. Staff execution asset selections do not establish public chain support.
+- **Tenant limits.** Payout and swap admission limits depend on service configuration. The public currency catalogue does not provide a tenant's effective limits.

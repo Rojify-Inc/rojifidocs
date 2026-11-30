@@ -18,10 +18,21 @@
         "tab": "Guides",
         "groups": [
           {
-            "group": "Introduction",
+            "group": "Get started",
             "pages": [
               "guides/introduction",
-              "guides/authentication"
+              "guides/authentication",
+              "guides/sandbox-testing"
+            ]
+          },
+          {
+            "group": "Customers and money movement",
+            "pages": [
+              "guides/onboarding-customers",
+              "guides/compliance",
+              "guides/wallets-and-deposits",
+              "guides/quotes-transfers-swaps-and-payouts",
+              "guides/balances-and-transactions"
             ]
           },
           {
@@ -29,35 +40,6 @@
             "pages": [
               "guides/webhooks-overview",
               "guides/webhooks-events"
-            ]
-          },
-          {
-            "group": "Rojifi",
-            "pages": [
-              "guides/onboarding-customers",
-              "guides/onboarding-links",
-              "guides/crypto-wallet",
-              "guides/pobo-swift-payment",
-              "guides/compliance"
-            ]
-          },
-          {
-            "group": "What We Support",
-            "pages": [
-              "guides/stablecoins-blockchains",
-              "guides/settlement-currencies"
-            ]
-          },
-          {
-            "group": "Use Cases",
-            "pages": [
-              "guides/swift-payments-use-case"
-            ]
-          },
-          {
-            "group": "Additional Resources",
-            "pages": [
-              "guides/state-codes"
             ]
           }
         ]
@@ -194,19 +176,6 @@
               "POST /webhooks/{id}/rotate-secret",
               "POST /webhooks/{id}/test"
             ]
-          },
-          {
-            "group": "Server-side SDKs",
-            "pages": [
-              "sdks/node",
-              "sdks/python",
-              "sdks/php",
-              "sdks/go",
-              "sdks/ruby",
-              "sdks/rust",
-              "sdks/java",
-              "sdks/dotnet"
-            ]
           }
         ],
         "openapi": {
@@ -217,13 +186,8 @@
       },
       {
         "tab": "Changelog",
-        "groups": [
-          {
-            "group": "2023",
-            "pages": [
-              "changelog/october-2023"
-            ]
-          }
+        "pages": [
+          "changelog/releases"
         ]
       }
     ]
@@ -256,36 +220,120 @@
       "destination": "/guides/introduction"
     },
     {
-      "source": "/docs/v1/guides/:slug*",
-      "destination": "/guides/:slug*"
-    },
-    {
       "source": "/docs/v1/api-reference",
-      "destination": "https://docs.rojifi.com/"
-    },
-    {
-      "source": "/docs/v1/api-reference/:slug*",
-      "destination": "https://docs.rojifi.com/"
-    },
-    {
-      "source": "/docs/v1/sdks",
-      "destination": "/sdks/node"
-    },
-    {
-      "source": "/docs/v1/sdks/:slug*",
-      "destination": "/sdks/:slug*"
+      "destination": "/api-reference/health/get-health"
     },
     {
       "source": "/docs/v1/changelog",
-      "destination": "/changelog/october-2023"
-    },
-    {
-      "source": "/docs/v1/changelog/:slug*",
-      "destination": "/changelog/:slug*"
+      "destination": "/changelog/releases"
     },
     {
       "source": "/docs/v1/guides/getting-started",
       "destination": "/guides/introduction"
+    },
+    {
+      "source": "/docs/v1/guides/introduction",
+      "destination": "/guides/introduction"
+    },
+    {
+      "source": "/docs/v1/guides/authentication",
+      "destination": "/guides/authentication"
+    },
+    {
+      "source": "/docs/v1/guides/sandbox-testing",
+      "destination": "/guides/sandbox-testing"
+    },
+    {
+      "source": "/docs/v1/guides/onboarding-customers",
+      "destination": "/guides/onboarding-customers"
+    },
+    {
+      "source": "/docs/v1/guides/compliance",
+      "destination": "/guides/compliance"
+    },
+    {
+      "source": "/docs/v1/guides/wallets-and-deposits",
+      "destination": "/guides/wallets-and-deposits"
+    },
+    {
+      "source": "/docs/v1/guides/quotes-transfers-swaps-and-payouts",
+      "destination": "/guides/quotes-transfers-swaps-and-payouts"
+    },
+    {
+      "source": "/docs/v1/guides/balances-and-transactions",
+      "destination": "/guides/balances-and-transactions"
+    },
+    {
+      "source": "/docs/v1/guides/webhooks-overview",
+      "destination": "/guides/webhooks-overview"
+    },
+    {
+      "source": "/docs/v1/guides/webhooks-events",
+      "destination": "/guides/webhooks-events"
+    },
+    {
+      "source": "/guides/crypto-wallet",
+      "destination": "/guides/wallets-and-deposits"
+    },
+    {
+      "source": "/docs/v1/guides/crypto-wallet",
+      "destination": "/guides/wallets-and-deposits"
+    },
+    {
+      "source": "/guides/pobo-swift-payment",
+      "destination": "/guides/quotes-transfers-swaps-and-payouts"
+    },
+    {
+      "source": "/docs/v1/guides/pobo-swift-payment",
+      "destination": "/guides/quotes-transfers-swaps-and-payouts"
+    },
+    {
+      "source": "/guides/stablecoins-blockchains",
+      "destination": "/guides/wallets-and-deposits"
+    },
+    {
+      "source": "/docs/v1/guides/stablecoins-blockchains",
+      "destination": "/guides/wallets-and-deposits"
+    },
+    {
+      "source": "/guides/settlement-currencies",
+      "destination": "/guides/quotes-transfers-swaps-and-payouts"
+    },
+    {
+      "source": "/docs/v1/guides/settlement-currencies",
+      "destination": "/guides/quotes-transfers-swaps-and-payouts"
+    },
+    {
+      "source": "/guides/swift-payments-use-case",
+      "destination": "/guides/quotes-transfers-swaps-and-payouts"
+    },
+    {
+      "source": "/docs/v1/guides/swift-payments-use-case",
+      "destination": "/guides/quotes-transfers-swaps-and-payouts"
+    },
+    {
+      "source": "/guides/onboarding-links",
+      "destination": "/guides/onboarding-customers"
+    },
+    {
+      "source": "/docs/v1/guides/onboarding-links",
+      "destination": "/guides/onboarding-customers"
+    },
+    {
+      "source": "/guides/state-codes",
+      "destination": "/guides/onboarding-customers"
+    },
+    {
+      "source": "/docs/v1/guides/state-codes",
+      "destination": "/guides/onboarding-customers"
+    },
+    {
+      "source": "/changelog/october-2023",
+      "destination": "/changelog/releases"
+    },
+    {
+      "source": "/docs/v1/changelog/october-2023",
+      "destination": "/changelog/releases"
     }
   ]
 }

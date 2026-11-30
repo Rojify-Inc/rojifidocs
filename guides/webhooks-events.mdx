@@ -1,212 +1,203 @@
 ---
-title: "Webhook Events"
-description: "Payload structure and event types for all Rojifi webhook notifications."
+title: "Webhook events"
+description: "Read the event envelope and the snapshot fields for each event type."
 ---
 
-## Webhook Structure
+[Register an endpoint](/api-reference/webhooks/post-webhooks) with the types you want to receive. [List events](/api-reference/events/get-events) returns the same event objects sent to webhooks. It supports `type`, `created_from`, `created_to`, `limit` and `cursor`.
 
-Every webhook Rojifi sends shares the same top-level envelope. The resourceType identifies which API object triggered the event, and the changes object contains event-specific field deltas.
+An event includes `id`, `object: "event"`, `type`, `environment`, `created_at` in UTC and a resource snapshot in `data`. Deduplicate by the top-level `id`. Use `data.id` for the resource lookup. The examples show the data sent for each resource family.
 
-### Webhook Envelope Fields
+## Customer events
 
-<ResponseField name="tenantId" type="uuid" required>
+Use `data.id` with [Get customer](/api-reference/customers/get-customers-id). `reference` is the customer external reference. `review_status` is the Rojifi review state. `verification_status` is the downstream verification state.
 
-The ID of your tenant account.
+```json
+{
+  "id": "evt_example",
+  "object": "event",
+  "type": "customer.under_review",
+  "environment": "sandbox",
+  "created_at": "2026-11-30T12:00:00.000Z",
+  "data": {
+    "id": "cus_example",
+    "object": "customer",
+    "status": "active",
+    "reference": "customer-001",
+    "review_status": "under_review",
+    "verification_status": "not_linked"
+  }
+}
+```
 
-</ResponseField>
+### `customer.created`
 
-<ResponseField name="action" type="string" required>
+Rojifi created the customer record.
 
-Description of the event that triggered the webhook — e.g. Create or Update.
+### `customer.updated`
 
-</ResponseField>
+Customer information or state changed and the change has no more specific event type.
 
-<ResponseField name="id" type="uuid" required>
+### `customer.under_review`
 
-Unique ID of this webhook delivery.
+The Rojifi review state changed to `under_review`.
 
-</ResponseField>
+### `customer.verified`
 
-<ResponseField name="resourceId" type="uuid" required>
+The downstream verification state changed to `active`.
 
-ID of the object related to the resourceType.
+### `customer.rejected`
 
-</ResponseField>
+Rojifi review or downstream verification returned a rejection. Check both status fields.
 
-<ResponseField name="resourceType" type="string" required>
+### `customer.action_required`
 
-The API resource type that triggered the event — e.g. Transaction, Identity, Document, ExternalAccount.
+Downstream verification requires an action. Check the customer record for its current state.
 
-</ResponseField>
+## Deposit events
 
-<ResponseField name="createdAtUtc" type="string" required>
+Use `data.id` with [Get deposit](/api-reference/deposits/get-deposits-id). The `amount` uses minor units. `simulated` identifies a test credit.
 
-ISO 8601 UTC timestamp of when this webhook was created.
+```json
+{
+  "id": "SIM-DEP-example",
+  "object": "deposit",
+  "status": "completed",
+  "reference": "SIM-DEP-example",
+  "amount": {"value": 125050, "currency": "NGN"},
+  "simulated": true
+}
+```
 
-</ResponseField>
+### `deposit.received`
 
-<ResponseField name="changes" type="string" required>
+The deposit entered `pending` state.
 
-Event-specific data object. Fields vary by resource type and action — see below.
+### `deposit.successful`
 
-</ResponseField>
+The deposit entered `completed` state. A sandbox simulation can create this event directly.
 
-## Identity Events
+### `deposit.failed`
 
-Resource Type: Identity
+The deposit entered `failed` state.
 
-Fired when a customer's identity record is created or their compliance status changes.
+## Beneficiary events
 
-### Create — changes
+Use `data.id` with [Get beneficiary](/api-reference/beneficiaries/get-beneficiaries-id) while the record is active. The snapshot contains the public ID, status and currency.
 
-<ResponseField name="action" type="string" required>
+```json
+{"id":"ben_example","object":"beneficiary","status":"active","currency":"CNY"}
+```
 
-Always: Create
+### `beneficiary.created`
 
-</ResponseField>
+Rojifi created the beneficiary.
 
-<ResponseField name="changes" type="object" required>
+### `beneficiary.updated`
 
-Empty object — no field deltas on creation.
+The beneficiary record changed.
 
-</ResponseField>
+### `beneficiary.deleted`
 
-### Update — changes
+The beneficiary entered `deleted` state.
 
-<ResponseField name="action" type="string" required>
+## Payout events
 
-Always: Update
+Use `data.id` with [Get payout](/api-reference/payouts/get-payouts-id). A current order uses a `txn_` ID. In a current China payout, `amount` and `fee` are USD, `price_amount` and `destination_amount` show the CNY price, and `exchange_rate` is CNY per USD. `delivery_amount`, if present, is USD. Older records can include `reference` and omit the newer price and delivery fields. Amount objects use minor units.
 
-</ResponseField>
+```json
+{
+  "id": "txn_example",
+  "object": "payout",
+  "status": "queued",
+  "amount": {"value": 10000, "currency": "USD"},
+  "fee": {"value": 175, "currency": "USD"},
+  "destination_amount": {"value": 72350, "currency": "CNY"},
+  "price_amount": {"value": 72350, "currency": "CNY"},
+  "exchange_rate": "7.235",
+  "delivery_amount": {"value": 10000, "currency": "USD"}
+}
+```
 
-<ResponseField name="complianceStatus" type="string">
+### `payout.created`
 
-The updated compliance status of the identity, if it changed.
+Rojifi admitted the payout order and reserved funds.
 
-</ResponseField>
+### `payout.collection_failed`
 
-<ResponseField name="rejectionReasons" type="string[]">
+Collection for the order failed.
 
-Array of rejection reason strings, if the identity was rejected.
+### `payout.accepted`
 
-</ResponseField>
+The payout provider accepted the withdrawal. Track the order for later completion.
 
-## Document Events
+### `payout.reconciliation_required`
 
-Resource Type: Document
+The payout requires reconciliation before Rojifi can resolve its state.
 
-Fired when a compliance document is uploaded against a customer or tenant.
+### `payout.refunded`
 
-### Create — changes
+Rojifi released the reservation as a refund.
 
-<ResponseField name="action" type="string" required>
+### `payout.returned`
 
-Always: Create
+Rojifi posted a linked credit for a settled payout. The original payout can still show `completed`.
 
-</ResponseField>
+The catalogue also includes these status events for payout records. The list does not define a required sequence for a current order.
 
-<ResponseField name="changes" type="object" required>
+### `payout.queued`
 
-Empty object — no field deltas on creation.
+The payout state is `queued`.
 
-</ResponseField>
+### `payout.collecting`
 
-## Transaction Events
+The payout state is `collecting`.
 
-Resource Type: Transaction
+### `payout.awaiting_execution`
 
-Fired when a transfer is initiated or its status changes. This is the most common webhook type.
+The payout state is `awaiting_execution`.
 
-### Create — changes
+### `payout.executing`
 
-<ResponseField name="action" type="string" required>
+The payout state is `executing`.
 
-Always: Create
+### `payout.unknown`
 
-</ResponseField>
+The payout state is `unknown`.
 
-<ResponseField name="transactionStatus" type="string" required>
+### `payout.reserved`
 
-Initial status of the transaction at creation.
+The payout state is `reserved`.
 
-</ResponseField>
+### `payout.submitted`
 
-<ResponseField name="transactionType" type="string" required>
+The payout state is `submitted`.
 
-The type of transaction — e.g. Swift, Internal, CryptoDeposit.
+### `payout.processing`
 
-</ResponseField>
+The payout state is `processing`.
 
-<ResponseField name="createdAt" type="string" required>
+### `payout.completed`
 
-ISO 8601 timestamp of when the transaction was created.
+The payout state is `completed`.
 
-</ResponseField>
+### `payout.failed`
 
-<ResponseField name="paymentId" type="uuid" required>
+The payout state is `failed`.
 
-UUID of the associated payment.
+### `payout.reversed`
 
-</ResponseField>
+The payout state is `reversed`.
 
-<ResponseField name="returnCode" type="string">
+### `payout.cancelled`
 
-Return code if the transaction was returned or rejected.
+The payout state is `cancelled`.
 
-</ResponseField>
+## Test event
 
-<ResponseField name="transactionHash" type="string">
+### `ping.test`
 
-On-chain transaction hash for crypto transactions.
+[Send test webhook](/api-reference/webhooks/post-webhooks-id-test) queues this event for the selected active endpoint.
 
-</ResponseField>
-
-### Update — changes
-
-<ResponseField name="action" type="string" required>
-
-Always: Update
-
-</ResponseField>
-
-<ResponseField name="transactionStatus" type="string" required>
-
-The new status of the transaction after the update.
-
-</ResponseField>
-
-<ResponseField name="transactionType" type="string" required>
-
-The type of transaction.
-
-</ResponseField>
-
-<ResponseField name="createdAt" type="string" required>
-
-ISO 8601 timestamp of original transaction creation.
-
-</ResponseField>
-
-<ResponseField name="paymentId" type="uuid" required>
-
-UUID of the associated payment.
-
-</ResponseField>
-
-<ResponseField name="updatedAt" type="string" required>
-
-ISO 8601 timestamp of when this update occurred.
-
-</ResponseField>
-
-<ResponseField name="returnCode" type="string">
-
-Return code if the transaction was returned or rejected.
-
-</ResponseField>
-
-<Note>
-
-You will only receive webhooks for the resourceTypes listed in your webhookTypes config. Make sure Transaction, Identity, Document, or ExternalAccount are added before expecting those events.
-
-</Note>
+```json
+{"message":"Rojifi webhook test"}
+```

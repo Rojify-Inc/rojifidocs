@@ -1,86 +1,45 @@
 ---
 title: "Authentication"
-description: "How authentication works with the Rojifi API."
+description: "Use a sandbox API key and assign the scopes your integration needs."
 ---
 
-Rojifi integrates with Auth0 to provide secure, token-based authentication across all API endpoints. When you make a request to the Rojifi Auth server using your tenant credentials, a short-lived bearer token is returned. This token must be included in the Authorization header of every subsequent API call.
+Create and manage API keys in the Rojifi dashboard. A sandbox key starts with `roji_test_`. Store its secret on your server and send it directly as `Authorization: Bearer <key>`. The secret appears once when you create or rotate the key. The [health check](/api-reference/health/get-health) needs no key.
 
-You will need the following credentials from your [Rojifi dashboard](https://dashboard.rojifi.com):
+Set `ROJIFI_API_KEY` in your server environment. This Node.js example calls [List currencies](/api-reference/currencies/get-currencies):
 
-- client_id — Your application's client identifier. This value differs between sandbox and production environments.
-- API Key — Your Rojifi API Key, used as the username in the token request.
-- API Secret — Your Rojifi API Secret, used as the password in the token request.
+```javascript
+const response = await fetch('https://sandbox.rojifi.com/v1/currencies', {
+  headers: {
+    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
+  },
+});
 
-<Note>
-
-Your client_id, API Key, and API Secret are environment-specific. The values used for sandbox will not work in production and vice versa. Always retrieve fresh credentials from your dashboard for each environment.
-
-</Note>
-
-## Generating an Access Token
-
-Initiate the following request to obtain your bearer token. The token is valid for 24 hours, after which you must request a new one.
-
-<Warning>
-
-You must include Content-Type: application/json on this request. Requests without it will be rejected.
-
-</Warning>
-
-```bash
-curl --request POST \
-  --url 'https://auth.sandbox.rojifi.com/oauth/token' \
-  --header 'Accept: application/json' \
-  --header 'Content-Type: application/json' \
-  --data '{
-    "grant_type": "http://auth0.com/oauth/grant-type/password-realm",
-    "realm": "Api-Key-Authentication",
-    "audience": "https://api.sandbox.rojifi.com/api",
-    "client_id": "{{clientId}}",
-    "username": "{{ApiKey}}",
-    "password": "{{ApiSecret}}"
-  }'
-```
-
-A successful response will return a JSON object containing your access_token, the token_type (Bearer), and expires_in — the number of seconds until the token expires (86400 = 24 hours).
-
-```json
-{
-  "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "token_type": "Bearer",
-  "expires_in": 86400
+if (!response.ok) {
+  throw new Error(`Rojifi request failed with HTTP ${response.status}`);
 }
+
+const { data } = await response.json();
+console.log(data);
 ```
 
-## Using Your Access Token
+## Scopes
 
-Once you have a bearer token, include it in the Authorization header of every API request. You must prefix the token with the word Bearer followed by a space.
+New keys default to `read`. The key sets the tenant and environment for the request.
 
-```bash
-curl --request GET \
-  --url 'https://api.sandbox.rojifi.com/api/v1/current-tenant' \
-  --header 'Accept: application/json' \
-  --header 'Authorization: Bearer {{AccessToken}}'
-```
+| Scope | Operations |
+| --- | --- |
+| `read` | Read resources such as [currencies](/api-reference/currencies/get-currencies), [customers](/api-reference/customers/get-customers), [wallets](/api-reference/wallets/get-wallets) and [transactions](/api-reference/transactions/get-transactions). |
+| `customers:write` | Write [customers](/api-reference/customers/post-customers) and [beneficiaries](/api-reference/beneficiaries/post-beneficiaries). |
+| `deposits:write` | Create [deposit accounts](/api-reference/deposit-accounts/post-deposit-accounts) and [simulate deposits](/api-reference/deposits/post-sandbox-deposits-simulate). |
+| `money:write` | Create [quotes](/api-reference/quotes/post-quotes), [swaps](/api-reference/swaps/post-swaps), [transfers](/api-reference/transfers/post-transfers) and [payouts](/api-reference/payouts/post-payouts). |
+| `events:read` | Read the [event log](/api-reference/events/get-events). |
+| `webhooks:read` | Read [webhook endpoints](/api-reference/webhooks/get-webhooks) and [deliveries](/api-reference/webhooks/get-webhooks-deliveries). |
+| `webhooks:write` | Create or change [webhook endpoints](/api-reference/webhooks/post-webhooks), rotate their secrets, send tests and request delivery resends. |
 
-## Token Expiry & Renewal
+HTTP 401 can indicate an invalid, expired, revoked or wrong-environment key. HTTP 403 with `insufficient_scope` means the key lacks the operation's scope. You can also restrict a key to source IP addresses or CIDR ranges.
 
-Tokens expire after 24 hours. The expires_in field in the token response tells you exactly how long the token is valid. Once expired, any API request made with the old token will return a 401 Unauthorized response. Simply repeat the token generation request above to obtain a new one.
+## Request headers and key rotation
 
-We recommend implementing automatic token refresh in your integration — cache the token and refresh it proactively before it expires to avoid interruptions.
+Send `Content-Type: application/json` for JSON bodies. For document upload, let your HTTP client set the multipart content type and boundary. Add `Idempotency-Key` where the reference requires it. You can send `X-Request-Id` on operations that document it.
 
-<Danger>
-
-Never expose your API Key, API Secret, or bearer tokens in client-side code, public repositories, or logs. Treat them with the same care as passwords. If you believe your credentials have been compromised, rotate them immediately from the Rojifi dashboard.
-
-</Danger>
-
-## Sandbox vs Production
-
-Sandbox Auth:    https://auth.sandbox.rojifi.com/oauth/token<br />
-Production Auth: https://auth.rojifi.com/oauth/token
-
-Sandbox API:     https://api.sandbox.rojifi.com<br />
-Production API:  https://api.rojifi.com
-
-The token issued by the sandbox auth server is only valid for sandbox API calls, and vice versa for production. Do not mix environments.
+Rotate the key in the dashboard and store the replacement secret when it appears. The replacement keeps the scopes, IP restrictions and expiry. You can configure an overlap of up to seven days, subject to the original key's expiry. Deploy and test the replacement during that interval, then revoke the old key if it is still active.

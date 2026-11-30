@@ -22,6 +22,14 @@ if (!/^3\.1\.\d+$/.test(spec?.openapi) || !Object.keys(spec.paths ?? {}).length)
 // The source includes staff-only documentation alongside the public contract.
 delete spec['x-admin-stage5-operations'];
 
+// The public site documents sandbox access until production release.
+const sandboxServer = 'https://sandbox.rojifi.com/v1';
+spec.servers = spec.servers?.filter(({ url }) => url === sandboxServer);
+if (spec.servers?.length !== 1) {
+  throw new Error('Expected one sandbox server in the source contract.');
+}
+spec.info.description = 'Rojifi public API v1 sandbox. Migrated resources use typed IDs and integer minor-unit amounts. Legacy response formats and pagination are marked on the relevant operations. Production access opens at release.';
+
 // Resolve the simulator alias's legacy path references to the public operation.
 // Mintlify renders the request body reliably when it is present on this operation.
 const simulator = spec.paths['/sandbox/deposits/simulate']?.post;

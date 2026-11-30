@@ -4,16 +4,12 @@
   "info": {
     "title": "Rojifi public API v1",
     "version": "0.6.0",
-    "description": "Merged routes only. Legacy response formats and pagination are marked explicitly. Payout create is coming in Stage 5; Execute is Operations-only. Typed IDs and integer minor-unit Amount are used by migrated resources. The production /v1 base takes effect at the production release."
+    "description": "Rojifi public API v1 sandbox. Migrated resources use typed IDs and integer minor-unit amounts. Legacy response formats and pagination are marked on the relevant operations. Production access opens at release."
   },
   "servers": [
     {
       "url": "https://sandbox.rojifi.com/v1",
       "description": "Sandbox"
-    },
-    {
-      "url": "https://api.rojifi.com/v1",
-      "description": "Production (at release)"
     }
   ],
   "paths": {

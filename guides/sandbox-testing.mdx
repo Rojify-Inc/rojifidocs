@@ -1,0 +1,30 @@
+---
+title: "Sandbox testing"
+description: "Test an inbound deposit and webhook delivery with sandbox resources."
+---
+
+Use a `roji_test_` key and synthetic customer data. Get the scopes you need from [Authentication](/guides/authentication).
+
+## Simulate a deposit
+
+[Simulate deposit](/api-reference/deposits/post-sandbox-deposits-simulate) posts a completed deposit into an enrolled sandbox ledger wallet. The service uses simulated custody and requires sandbox test execution to be enabled. The request takes a positive numeric `amount` in major units.
+
+To simulate an inbound credit to a sandbox NGN virtual account, create the account first and set `DEPOSIT_ACCOUNT_ID` to its public ID. The account determines the wallet's owner and currency.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/sandbox/deposits/simulate' \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -H 'Idempotency-Key: sandbox-deposit-001' \
+  -H 'Content-Type: application/json' \
+  --data "{\"amount\":1250.50,\"depositAccountId\":\"${DEPOSIT_ACCOUNT_ID}\"}"
+```
+
+Without `depositAccountId`, set `currency` and select an eligible tenant or customer wallet. The defaults are NGN and `TENANT`. For a customer wallet, send `ownerType: "CUSTOMER"` and `customerId`. The wallet must already be enrolled and eligible for deposits.
+
+Save the returned `depositReference` and use it with [Get deposit](/api-reference/deposits/get-deposits-id). The simulation response includes the credited balance. Repeating the same request with the same idempotency key returns the original deposit and balance. A completed simulation can emit `deposit.successful`.
+
+[The older simulator route](/api-reference/deposits/post-deposits-simulate) calls the same service. [The legacy prefund test](/api-reference/deposits/post-deposits) credits an enrolled tenant USD wallet. [The legacy deposit instructions endpoint](/api-reference/deposits/get-deposits-instructions) returns USD instructions for sandbox testing. Use the simulator to test a credit.
+
+## Test a webhook
+
+Create a [webhook endpoint](/api-reference/webhooks/post-webhooks), then call [Send test webhook](/api-reference/webhooks/post-webhooks-id-test) to queue a signed `ping.test` for that endpoint. Check [List deliveries](/api-reference/webhooks/get-webhooks-deliveries) for its result. To test a business event, subscribe to `deposit.successful` before you simulate a deposit.
