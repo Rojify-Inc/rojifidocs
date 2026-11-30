@@ -4,7 +4,7 @@
   "info": {
     "title": "Rojifi public API v1",
     "version": "0.6.0",
-    "description": "Rojifi public API v1 sandbox. Migrated resources use typed IDs and integer minor-unit amounts. Legacy response formats and pagination are marked on the relevant operations. Production access opens at release."
+    "description": "Use the Rojifi sandbox to test customer onboarding, deposits and payments. Production access opens at release."
   },
   "servers": [
     {
@@ -19,7 +19,7 @@
         "tags": [
           "health"
         ],
-        "summary": "GET health",
+        "summary": "Check API status",
         "security": [],
         "x-required-scopes": [],
         "parameters": [],
@@ -64,7 +64,8 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Check that the Rojifi API is up. This endpoint needs no API key."
       }
     },
     "/currencies": {
@@ -73,7 +74,7 @@
         "tags": [
           "currencies"
         ],
-        "summary": "GET currencies",
+        "summary": "List currencies",
         "security": [
           {
             "ApiKey": []
@@ -89,7 +90,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -132,7 +133,8 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "See each currency’s decimal places, whether you can hold it, and which currency conversions and payouts are enabled for your account."
       }
     },
     "/wallets": {
@@ -141,7 +143,7 @@
         "tags": [
           "wallets"
         ],
-        "summary": "GET wallets",
+        "summary": "List wallets",
         "security": [
           {
             "ApiKey": []
@@ -157,7 +159,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -201,7 +203,8 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get the wallets that belong to your account. Use the customer wallets endpoint to list a customer’s wallets."
       }
     },
     "/wallets/{id}": {
@@ -210,7 +213,7 @@
         "tags": [
           "wallets"
         ],
-        "summary": "GET wallets/{id}",
+        "summary": "Get a wallet",
         "security": [
           {
             "ApiKey": []
@@ -234,7 +237,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -278,7 +281,8 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get one wallet by its ID, including its currency and current balance."
       }
     },
     "/balances": {
@@ -287,7 +291,7 @@
         "tags": [
           "balances"
         ],
-        "summary": "GET balances",
+        "summary": "Get balances",
         "security": [
           {
             "ApiKey": []
@@ -303,7 +307,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -347,7 +351,8 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get the available, reserved and total balance of each wallet that belongs to your account."
       }
     },
     "/quotes": {
@@ -356,7 +361,7 @@
         "tags": [
           "quotes"
         ],
-        "summary": "POST quotes",
+        "summary": "Create a payout quote",
         "security": [
           {
             "ApiKey": []
@@ -372,7 +377,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "Idempotency-Key",
@@ -383,7 +388,7 @@
               "minLength": 1,
               "pattern": "\\S"
             },
-            "description": "Tenant, environment and operation scoped. Different body with the same key returns 409. Financial identities are retained."
+            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
           }
         ],
         "responses": {
@@ -479,7 +484,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Get the exchange rate, fee and delivery amount for a payout. Use the quote ID to create the payout before the time in expires_at."
       }
     },
     "/quotes/{id}": {
@@ -488,7 +494,7 @@
         "tags": [
           "quotes"
         ],
-        "summary": "GET quotes/{id}",
+        "summary": "Get a payout quote",
         "security": [
           {
             "ApiKey": []
@@ -512,7 +518,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -555,7 +561,8 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Get one payout quote, including its price and when it expires."
       }
     },
     "/customers": {
@@ -564,7 +571,7 @@
         "tags": [
           "customers"
         ],
-        "summary": "GET customers",
+        "summary": "List customers",
         "security": [
           {
             "ApiKey": []
@@ -599,7 +606,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "status",
@@ -657,14 +664,15 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get the customers that you created, one page at a time."
       },
       "post": {
         "operationId": "post_customers",
         "tags": [
           "customers"
         ],
-        "summary": "POST customers",
+        "summary": "Create a customer",
         "security": [
           {
             "ApiKey": []
@@ -680,7 +688,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "Idempotency-Key",
@@ -691,12 +699,13 @@
               "minLength": 1,
               "pattern": "\\S"
             },
-            "description": "Tenant, environment and operation scoped. Different body with the same key returns 409. Financial identities are retained."
+            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
           }
         ],
         "responses": {
           "201": {
-            "$ref": "#/components/responses/Response7"
+            "$ref": "#/components/responses/Response7",
+            "description": "Created."
           },
           "400": {
             "$ref": "#/components/responses/Error"
@@ -777,7 +786,8 @@
             }
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Create a customer profile for a person or business that you want to serve. The customer must pass review before they can move money."
       }
     },
     "/customers/{id}": {
@@ -786,7 +796,7 @@
         "tags": [
           "customers"
         ],
-        "summary": "GET customers/{id}",
+        "summary": "Get a customer",
         "security": [
           {
             "ApiKey": []
@@ -810,7 +820,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -854,14 +864,15 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get one customer, including their profile and review status."
       },
       "patch": {
         "operationId": "patch_customers_id",
         "tags": [
           "customers"
         ],
-        "summary": "PATCH customers/{id}",
+        "summary": "Update a customer",
         "security": [
           {
             "ApiKey": []
@@ -885,7 +896,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -966,7 +977,8 @@
             }
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Change the details of a customer who has yet to be approved. Send only the fields that you want to change."
       }
     },
     "/customers/{id}/documents": {
@@ -975,7 +987,7 @@
         "tags": [
           "customers"
         ],
-        "summary": "POST customers/{id}/documents",
+        "summary": "Upload a customer document",
         "security": [
           {
             "ApiKey": []
@@ -999,7 +1011,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -1067,7 +1079,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "One file in multipart field file; maximum file size 20 MiB. documentType is required. Private document processing remains subject to customer ownership and review."
+        "description": "Upload one identity or business document for a customer, such as a passport or a certificate of incorporation. Send one file of 20 MB or less, and set documentType."
       }
     },
     "/customers/{id}/submit": {
@@ -1076,7 +1088,7 @@
         "tags": [
           "customers"
         ],
-        "summary": "POST customers/{id}/submit",
+        "summary": "Submit a customer for review",
         "security": [
           {
             "ApiKey": []
@@ -1100,7 +1112,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -1156,7 +1168,8 @@
             }
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Send a customer to Rojifi for review after you add their details and documents. Subscribe to customer events to get an update on the review."
       }
     },
     "/customers/{id}/wallets": {
@@ -1165,7 +1178,7 @@
         "tags": [
           "customers"
         ],
-        "summary": "GET customers/{id}/wallets",
+        "summary": "List a customer's wallets",
         "security": [
           {
             "ApiKey": []
@@ -1189,7 +1202,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -1233,7 +1246,8 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get the wallets that belong to one customer."
       }
     },
     "/customers/{id}/deposit-accounts": {
@@ -1242,7 +1256,7 @@
         "tags": [
           "customers"
         ],
-        "summary": "GET customers/{id}/deposit-accounts",
+        "summary": "List a customer's deposit accounts",
         "security": [
           {
             "ApiKey": []
@@ -1266,7 +1280,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "currency",
@@ -1317,14 +1331,15 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get the deposit accounts that a customer can use to receive money."
       },
       "post": {
         "operationId": "post_customers_id_deposit-accounts",
         "tags": [
           "customers"
         ],
-        "summary": "POST customers/{id}/deposit-accounts",
+        "summary": "Create a deposit account for a customer",
         "security": [
           {
             "ApiKey": []
@@ -1348,7 +1363,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "Idempotency-Key",
@@ -1359,12 +1374,13 @@
               "minLength": 1,
               "pattern": "\\S"
             },
-            "description": "Tenant, environment and operation scoped. Different body with the same key returns 409. Financial identities are retained."
+            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
           }
         ],
         "responses": {
           "201": {
-            "$ref": "#/components/responses/Response11"
+            "$ref": "#/components/responses/Response11",
+            "description": "Created."
           },
           "400": {
             "$ref": "#/components/responses/Error"
@@ -1433,7 +1449,8 @@
             }
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Create an account or address where a customer can receive money in a given currency."
       }
     },
     "/beneficiaries": {
@@ -1442,7 +1459,7 @@
         "tags": [
           "beneficiaries"
         ],
-        "summary": "GET beneficiaries",
+        "summary": "List beneficiaries",
         "security": [
           {
             "ApiKey": []
@@ -1477,7 +1494,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "customerId",
@@ -1528,14 +1545,15 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get the saved people and businesses that you can pay out to."
       },
       "post": {
         "operationId": "post_beneficiaries",
         "tags": [
           "beneficiaries"
         ],
-        "summary": "POST beneficiaries",
+        "summary": "Create a beneficiary",
         "security": [
           {
             "ApiKey": []
@@ -1551,7 +1569,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "Idempotency-Key",
@@ -1562,12 +1580,13 @@
               "minLength": 1,
               "pattern": "\\S"
             },
-            "description": "Tenant, environment and operation scoped. Different body with the same key returns 409. Financial identities are retained."
+            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
           }
         ],
         "responses": {
           "201": {
-            "$ref": "#/components/responses/Response13"
+            "$ref": "#/components/responses/Response13",
+            "description": "Created."
           },
           "400": {
             "$ref": "#/components/responses/Error"
@@ -1659,7 +1678,8 @@
             }
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Save the bank details of a person or business that you want to pay. You can then use the beneficiary in a quote or a payout."
       }
     },
     "/beneficiaries/{id}": {
@@ -1668,7 +1688,7 @@
         "tags": [
           "beneficiaries"
         ],
-        "summary": "GET beneficiaries/{id}",
+        "summary": "Get a beneficiary",
         "security": [
           {
             "ApiKey": []
@@ -1692,7 +1712,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -1736,14 +1756,15 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get the saved details of one beneficiary."
       },
       "put": {
         "operationId": "put_beneficiaries_id",
         "tags": [
           "beneficiaries"
         ],
-        "summary": "PUT beneficiaries/{id}",
+        "summary": "Update a beneficiary",
         "security": [
           {
             "ApiKey": []
@@ -1767,7 +1788,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -1862,14 +1883,15 @@
             }
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Change the saved bank or contact details of a beneficiary. Send only the fields that you want to change."
       },
       "delete": {
         "operationId": "delete_beneficiaries_id",
         "tags": [
           "beneficiaries"
         ],
-        "summary": "DELETE beneficiaries/{id}",
+        "summary": "Delete a beneficiary",
         "security": [
           {
             "ApiKey": []
@@ -1893,7 +1915,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -1937,7 +1959,8 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Remove a saved beneficiary from the list of people and businesses you can pay. Payouts that you already made to this beneficiary stay in your history."
       }
     },
     "/deposit-accounts": {
@@ -1946,7 +1969,7 @@
         "tags": [
           "deposit-accounts"
         ],
-        "summary": "GET deposit-accounts",
+        "summary": "List deposit accounts",
         "security": [
           {
             "ApiKey": []
@@ -1981,7 +2004,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "customerId",
@@ -2039,14 +2062,15 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get all deposit accounts for your account and your customers."
       },
       "post": {
         "operationId": "post_deposit_accounts",
         "tags": [
           "deposit-accounts"
         ],
-        "summary": "POST deposit-accounts",
+        "summary": "Create a deposit account",
         "security": [
           {
             "ApiKey": []
@@ -2062,7 +2086,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "Idempotency-Key",
@@ -2073,12 +2097,13 @@
               "minLength": 1,
               "pattern": "\\S"
             },
-            "description": "Tenant, environment and operation scoped. Different body with the same key returns 409. Financial identities are retained."
+            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
           }
         ],
         "responses": {
           "201": {
-            "$ref": "#/components/responses/Response11"
+            "$ref": "#/components/responses/Response11",
+            "description": "Created."
           },
           "400": {
             "$ref": "#/components/responses/Error"
@@ -2147,7 +2172,8 @@
             }
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Create an account or address where you or a customer can receive money in a given currency."
       }
     },
     "/deposit-accounts/{id}": {
@@ -2156,7 +2182,7 @@
         "tags": [
           "deposit-accounts"
         ],
-        "summary": "GET deposit-accounts/{id}",
+        "summary": "Get a deposit account",
         "security": [
           {
             "ApiKey": []
@@ -2180,7 +2206,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -2224,7 +2250,8 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get the details of one deposit account, such as the account number or address to share with the sender."
       }
     },
     "/deposits": {
@@ -2233,7 +2260,7 @@
         "tags": [
           "deposits"
         ],
-        "summary": "GET deposits",
+        "summary": "List deposits",
         "security": [
           {
             "ApiKey": []
@@ -2268,7 +2295,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "customerId",
@@ -2333,183 +2360,8 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
-      },
-      "post": {
-        "operationId": "post_deposits",
-        "tags": [
-          "deposits"
-        ],
-        "summary": "POST deposits",
-        "security": [
-          {
-            "ApiKey": []
-          }
-        ],
-        "x-required-scopes": [
-          "deposits:write"
-        ],
-        "parameters": [
-          {
-            "name": "X-Request-Id",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "\\S"
-            },
-            "description": "Tenant, environment and operation scoped. Different body with the same key returns 409. Financial identities are retained."
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/Response8"
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "402": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "410": {
-            "$ref": "#/components/responses/Error"
-          },
-          "422": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error"
-          },
-          "500": {
-            "$ref": "#/components/responses/Error"
-          },
-          "501": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "amount": {
-                    "type": "number"
-                  },
-                  "currency": {
-                    "type": "string"
-                  },
-                  "reference": {
-                    "type": "string"
-                  },
-                  "description": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "amount"
-                ]
-              }
-            }
-          }
-        },
-        "description": "Legacy test operation. Requires APP_ENV=staging and a sandbox key. Production rejects it. This is not the separate sandbox planned for Stage 6e.",
-        "x-response-format": "legacy"
-      }
-    },
-    "/deposits/instructions": {
-      "get": {
-        "operationId": "get_deposits_instructions",
-        "tags": [
-          "deposits"
-        ],
-        "summary": "GET deposits/instructions",
-        "security": [
-          {
-            "ApiKey": []
-          }
-        ],
-        "x-required-scopes": [
-          "read"
-        ],
-        "parameters": [
-          {
-            "name": "X-Request-Id",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/Response8"
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "402": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "410": {
-            "$ref": "#/components/responses/Error"
-          },
-          "422": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error"
-          },
-          "500": {
-            "$ref": "#/components/responses/Error"
-          },
-          "501": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "description": "Legacy test operation. Requires APP_ENV=staging and a sandbox key. Production rejects it. This is not the separate sandbox planned for Stage 6e.",
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get the money that arrived in your wallets and your customers' wallets."
       }
     },
     "/sandbox/deposits/simulate": {
@@ -2518,8 +2370,8 @@
         "tags": [
           "deposits"
         ],
-        "summary": "Simulate a sandbox deposit",
-        "description": "Credits an enrolled ledger wallet with simulated custody. Requires APP_ENV=staging, CORE_EXECUTION=TEST and a sandbox key. A repeat with the same key and body returns the original deposit and balance.",
+        "summary": "Simulate a deposit (sandbox)",
+        "description": "Add test money to a sandbox wallet with a test key. If you repeat the request with the same idempotency key and body, you get the original deposit and balance.",
         "security": [
           {
             "ApiKey": []
@@ -2535,7 +2387,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "Idempotency-Key",
@@ -2546,7 +2398,7 @@
               "minLength": 1,
               "pattern": "\\S"
             },
-            "description": "Tenant, environment and operation scoped. Different body with the same key returns 409. Financial identities are retained."
+            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
           }
         ],
         "requestBody": {
@@ -2620,129 +2472,6 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
-      }
-    },
-    "/deposits/simulate": {
-      "post": {
-        "operationId": "post_deposits_simulate",
-        "tags": [
-          "deposits"
-        ],
-        "summary": "POST deposits/simulate",
-        "security": [
-          {
-            "ApiKey": []
-          }
-        ],
-        "x-required-scopes": [
-          "deposits:write"
-        ],
-        "parameters": [
-          {
-            "name": "X-Request-Id",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "\\S"
-            },
-            "description": "Tenant, environment and operation scoped. Different body with the same key returns 409. Financial identities are retained."
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/Response8"
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "402": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "410": {
-            "$ref": "#/components/responses/Error"
-          },
-          "422": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error"
-          },
-          "500": {
-            "$ref": "#/components/responses/Error"
-          },
-          "501": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "amount": {
-                    "type": "number"
-                  },
-                  "currency": {
-                    "type": "string"
-                  },
-                  "reference": {
-                    "type": "string"
-                  },
-                  "description": {
-                    "type": "string"
-                  },
-                  "depositAccountId": {
-                    "type": "string"
-                  },
-                  "ownerType": {
-                    "enum": [
-                      "TENANT",
-                      "CUSTOMER"
-                    ]
-                  },
-                  "customerId": {
-                    "type": "string"
-                  },
-                  "senderName": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "amount"
-                ]
-              }
-            }
-          }
-        },
-        "description": "Credits an enrolled ledger wallet with simulated custody. Requires APP_ENV=staging, CORE_EXECUTION=TEST and a sandbox key. A repeat with the same key and body returns the original deposit and balance.",
         "x-response-format": "legacy"
       }
     },
@@ -2752,7 +2481,7 @@
         "tags": [
           "deposits"
         ],
-        "summary": "GET deposits/{id}",
+        "summary": "Get a deposit",
         "security": [
           {
             "ApiKey": []
@@ -2776,7 +2505,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -2820,7 +2549,8 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get one deposit, including its amount and status."
       }
     },
     "/payouts": {
@@ -2829,7 +2559,7 @@
         "tags": [
           "payouts"
         ],
-        "summary": "GET payouts",
+        "summary": "List payouts",
         "security": [
           {
             "ApiKey": []
@@ -2864,7 +2594,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "status",
@@ -2915,7 +2645,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Canonical Stage 5 orders use public txn_ identities and minor-unit amounts. Historic payout reads use a safe legacy projection. Execute is Operations-only.",
+        "description": "Get the payouts that you created, one page at a time.",
         "x-response-format": "legacy"
       },
       "post": {
@@ -2923,7 +2653,7 @@
         "tags": [
           "payouts"
         ],
-        "summary": "Admit a payout order",
+        "summary": "Create a payout",
         "security": [
           {
             "ApiKey": []
@@ -2946,7 +2676,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Public canonical order. Replay returns the same order.",
+            "description": "Success.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2971,7 +2701,7 @@
             }
           },
           "201": {
-            "description": "Public canonical order. Replay returns the same order.",
+            "description": "Created.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3032,7 +2762,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Reserve funds and persist a queued order. Collection proof and staff Execute are separate. This request never authorizes public Execute.",
+        "description": "Create a payout to a beneficiary at the price of a payout quote. Rojifi reserves the funds and queues collection. Subscribe to payout events to track its progress.",
         "x-response-format": "legacy",
         "requestBody": {
           "required": true,
@@ -3090,7 +2820,7 @@
         "tags": [
           "payouts"
         ],
-        "summary": "GET payouts/{id}",
+        "summary": "Get a payout",
         "security": [
           {
             "ApiKey": []
@@ -3114,7 +2844,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -3158,7 +2888,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Canonical Stage 5 orders use public txn_ identities and minor-unit amounts. Historic payout reads use a safe legacy projection. Execute is Operations-only.",
+        "description": "Get one payout and its status.",
         "x-response-format": "legacy"
       }
     },
@@ -3168,7 +2898,7 @@
         "tags": [
           "payouts"
         ],
-        "summary": "GET payouts/{id}/receipt",
+        "summary": "Download a payout receipt",
         "security": [
           {
             "ApiKey": []
@@ -3192,7 +2922,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -3236,7 +2966,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Download the official PDF when a canonical payout has completed and has a bound Checker withdrawal. The ID is scoped to the authenticated tenant. Historic receipt references are also supported.",
+        "description": "Download the payout receipt as a PDF when proof of payment is available.",
         "x-response-format": "legacy"
       }
     },
@@ -3246,7 +2976,7 @@
         "tags": [
           "transactions"
         ],
-        "summary": "GET transactions",
+        "summary": "List transactions",
         "security": [
           {
             "ApiKey": []
@@ -3281,7 +3011,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -3325,7 +3055,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Canonical Stage 5 orders use public txn_ identities and minor-unit amounts. Historic payout reads use a safe legacy projection. Execute is Operations-only.",
+        "description": "Get the history of all your payouts in one list, including payouts made before the current API version.",
         "x-response-format": "legacy"
       }
     },
@@ -3335,7 +3065,7 @@
         "tags": [
           "transactions"
         ],
-        "summary": "GET transactions/{id}",
+        "summary": "Get a transaction",
         "security": [
           {
             "ApiKey": []
@@ -3359,7 +3089,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -3403,7 +3133,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Canonical Stage 5 orders use public txn_ identities and minor-unit amounts. Historic payout reads use a safe legacy projection. Execute is Operations-only.",
+        "description": "Get one transaction from your payout history.",
         "x-response-format": "legacy"
       }
     },
@@ -3413,7 +3143,7 @@
         "tags": [
           "transactions"
         ],
-        "summary": "GET transactions/{id}/receipt",
+        "summary": "Download a transaction receipt",
         "security": [
           {
             "ApiKey": []
@@ -3437,7 +3167,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -3481,7 +3211,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Download the official PDF when a canonical payout has completed and has a bound Checker withdrawal. The ID is scoped to the authenticated tenant. Historic receipt references are also supported.",
+        "description": "Download the transaction receipt as a PDF when proof of payment is available.",
         "x-response-format": "legacy"
       }
     },
@@ -3491,7 +3221,7 @@
         "tags": [
           "swaps"
         ],
-        "summary": "POST swaps/quotes",
+        "summary": "Create a swap quote",
         "security": [
           {
             "ApiKey": []
@@ -3507,7 +3237,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "Idempotency-Key",
@@ -3518,7 +3248,7 @@
               "minLength": 1,
               "pattern": "\\S"
             },
-            "description": "Tenant, environment and operation scoped. Different body with the same key returns 409. Financial identities are retained."
+            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
           }
         ],
         "responses": {
@@ -3599,7 +3329,8 @@
             }
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get a price to convert money from one currency to another inside Rojifi."
       }
     },
     "/swaps": {
@@ -3608,7 +3339,7 @@
         "tags": [
           "swaps"
         ],
-        "summary": "POST swaps",
+        "summary": "Create a swap",
         "security": [
           {
             "ApiKey": []
@@ -3624,7 +3355,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "Idempotency-Key",
@@ -3635,7 +3366,7 @@
               "minLength": 1,
               "pattern": "\\S"
             },
-            "description": "Tenant, environment and operation scoped. Different body with the same key returns 409. Financial identities are retained."
+            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
           }
         ],
         "responses": {
@@ -3697,14 +3428,15 @@
             }
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Convert money from one currency to another, at the price of a swap quote."
       },
       "get": {
         "operationId": "get_swaps",
         "tags": [
           "swaps"
         ],
-        "summary": "GET swaps",
+        "summary": "List swaps",
         "security": [
           {
             "ApiKey": []
@@ -3739,7 +3471,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -3783,7 +3515,8 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get the currency conversions that you made."
       }
     },
     "/swaps/{id}": {
@@ -3792,7 +3525,7 @@
         "tags": [
           "swaps"
         ],
-        "summary": "GET swaps/{id}",
+        "summary": "Get a swap",
         "security": [
           {
             "ApiKey": []
@@ -3816,7 +3549,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -3860,7 +3593,8 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get one currency conversion and its status."
       }
     },
     "/transfers": {
@@ -3869,7 +3603,7 @@
         "tags": [
           "transfers"
         ],
-        "summary": "POST transfers",
+        "summary": "Create a transfer",
         "security": [
           {
             "ApiKey": []
@@ -3885,7 +3619,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "Idempotency-Key",
@@ -3896,7 +3630,7 @@
               "minLength": 1,
               "pattern": "\\S"
             },
-            "description": "Tenant, environment and operation scoped. Different body with the same key returns 409. Financial identities are retained."
+            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
           }
         ],
         "responses": {
@@ -3970,7 +3704,7 @@
                       {
                         "type": "number",
                         "exclusiveMinimum": 0,
-                        "description": "Legacy major-unit input."
+                        "description": "Enter the amount in whole currency units, such as dollars. Decimal values are allowed."
                       }
                     ]
                   },
@@ -3988,14 +3722,15 @@
             }
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Move money in one currency from your wallet to a customer's wallet, or from one customer's wallet to another. A transfer stays inside Rojifi."
       },
       "get": {
         "operationId": "get_transfers",
         "tags": [
           "transfers"
         ],
-        "summary": "GET transfers",
+        "summary": "List transfers",
         "security": [
           {
             "ApiKey": []
@@ -4030,7 +3765,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -4074,7 +3809,8 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get the transfers that you made to customers or between customers."
       }
     },
     "/transfers/{id}": {
@@ -4083,7 +3819,7 @@
         "tags": [
           "transfers"
         ],
-        "summary": "GET transfers/{id}",
+        "summary": "Get a transfer",
         "security": [
           {
             "ApiKey": []
@@ -4107,7 +3843,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -4151,7 +3887,8 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "x-response-format": "legacy"
+        "x-response-format": "legacy",
+        "description": "Get one transfer and its status."
       }
     },
     "/events": {
@@ -4160,7 +3897,7 @@
         "tags": [
           "events"
         ],
-        "summary": "GET events",
+        "summary": "List events",
         "security": [
           {
             "ApiKey": []
@@ -4193,7 +3930,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "type",
@@ -4259,7 +3996,8 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Get the events that happened on your account, newest first. Use it to catch up on events that your webhook endpoint did not receive."
       }
     },
     "/webhooks": {
@@ -4268,7 +4006,7 @@
         "tags": [
           "webhooks"
         ],
-        "summary": "GET webhooks",
+        "summary": "List webhook endpoints",
         "security": [
           {
             "ApiKey": []
@@ -4301,7 +4039,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "created_from",
@@ -4360,14 +4098,15 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Get the URLs that you set up to receive webhook events."
       },
       "post": {
         "operationId": "post_webhooks",
         "tags": [
           "webhooks"
         ],
-        "summary": "POST webhooks",
+        "summary": "Create a webhook endpoint",
         "security": [
           {
             "ApiKey": []
@@ -4383,12 +4122,13 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
           "201": {
-            "$ref": "#/components/responses/Response28"
+            "$ref": "#/components/responses/Response28",
+            "description": "Created."
           },
           "400": {
             "$ref": "#/components/responses/Error"
@@ -4490,7 +4230,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Add a URL where Rojifi sends events, and choose the event types that you want. The response includes the secret that you use to verify each event."
       }
     },
     "/webhooks/deliveries": {
@@ -4499,7 +4240,7 @@
         "tags": [
           "webhooks"
         ],
-        "summary": "GET webhooks/deliveries",
+        "summary": "List webhook deliveries",
         "security": [
           {
             "ApiKey": []
@@ -4532,7 +4273,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           },
           {
             "name": "endpoint_id",
@@ -4598,7 +4339,8 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Get the status and attempt count for each webhook delivery, with the last HTTP status code when available."
       }
     },
     "/webhooks/deliveries/{id}/resend": {
@@ -4607,7 +4349,7 @@
         "tags": [
           "webhooks"
         ],
-        "summary": "POST webhooks/deliveries/{id}/resend",
+        "summary": "Resend a webhook delivery",
         "security": [
           {
             "ApiKey": []
@@ -4631,7 +4373,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -4686,7 +4428,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Queue a delivered or failed webhook delivery to send it to your endpoint again."
       }
     },
     "/webhooks/{id}": {
@@ -4695,7 +4438,7 @@
         "tags": [
           "webhooks"
         ],
-        "summary": "GET webhooks/{id}",
+        "summary": "Get a webhook endpoint",
         "security": [
           {
             "ApiKey": []
@@ -4719,7 +4462,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -4762,14 +4505,15 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Get the settings of one webhook endpoint."
       },
       "patch": {
         "operationId": "patch_webhooks_id",
         "tags": [
           "webhooks"
         ],
-        "summary": "PATCH webhooks/{id}",
+        "summary": "Update a webhook endpoint",
         "security": [
           {
             "ApiKey": []
@@ -4793,7 +4537,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -4897,14 +4641,15 @@
               }
             }
           }
-        }
+        },
+        "description": "Change the URL or the event types of an endpoint, or turn it on or off."
       },
       "delete": {
         "operationId": "delete_webhooks_id",
         "tags": [
           "webhooks"
         ],
-        "summary": "DELETE webhooks/{id}",
+        "summary": "Delete a webhook endpoint",
         "security": [
           {
             "ApiKey": []
@@ -4928,7 +4673,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -4971,7 +4716,8 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Remove a webhook endpoint. Rojifi stops sending events to it."
       }
     },
     "/webhooks/{id}/rotate-secret": {
@@ -4980,7 +4726,7 @@
         "tags": [
           "webhooks"
         ],
-        "summary": "POST webhooks/{id}/rotate-secret",
+        "summary": "Rotate the signing secret",
         "security": [
           {
             "ApiKey": []
@@ -5004,7 +4750,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
@@ -5066,7 +4812,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Get a new signing secret for an endpoint, for example if the old secret was exposed. Update your server to use the new secret."
       }
     },
     "/webhooks/{id}/test": {
@@ -5075,7 +4822,7 @@
         "tags": [
           "webhooks"
         ],
-        "summary": "POST webhooks/{id}/test",
+        "summary": "Send a test event",
         "security": [
           {
             "ApiKey": []
@@ -5099,12 +4846,13 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
+            "description": "Optional request ID for tracking. Some endpoints generate a new ID."
           }
         ],
         "responses": {
           "201": {
-            "$ref": "#/components/responses/Response30"
+            "$ref": "#/components/responses/Response30",
+            "description": "Created."
           },
           "400": {
             "$ref": "#/components/responses/Error"
@@ -5154,82 +4902,8 @@
               }
             }
           }
-        }
-      }
-    },
-    "/payouts/{id}/execute": {
-      "post": {
-        "operationId": "post_payouts_id_execute",
-        "tags": [
-          "payouts"
-        ],
-        "summary": "Refuse public execution",
-        "security": [
-          {
-            "ApiKey": []
-          }
-        ],
-        "x-required-scopes": [
-          "money:write"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
-            }
-          },
-          {
-            "name": "X-Request-Id",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Optional correlation ID; some current handlers generate a replacement."
-          }
-        ],
-        "responses": {
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "402": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "410": {
-            "$ref": "#/components/responses/Error"
-          },
-          "422": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error"
-          },
-          "500": {
-            "$ref": "#/components/responses/Error"
-          },
-          "501": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          }
         },
-        "description": "Always returns 403 operations_only. Staff actions are under the admin API and require OWNER/ADMIN and session MFA.",
-        "x-response-format": "legacy"
+        "description": "Queue a test event for an active endpoint. Use it to check that your server can receive events and verify the signature."
       }
     }
   },
@@ -5238,7 +4912,7 @@
       "ApiKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "roji_test_ keys only on APP_ENV=staging; roji_live_ only on APP_ENV=production. Scopes are listed in x-required-scopes. Live money:write keys require an IP allowlist."
+        "description": "Use roji_test_ keys in the sandbox and roji_live_ keys in production. Each operation lists the permissions it needs in x-required-scopes. Live keys with money:write need an IP allowlist."
       }
     },
     "schemas": {
@@ -5781,7 +5455,7 @@
           },
           "destination_amount": {
             "$ref": "#/components/schemas/Amount",
-            "description": "For canonical payout events, this is the CNY price (same as price_amount)."
+            "description": "For current payout events, this is the CNY price. It matches price_amount."
           },
           "price_amount": {
             "$ref": "#/components/schemas/PayoutPriceAmount"
@@ -6101,12 +5775,12 @@
           "id": {
             "type": "string",
             "pattern": "^(cus_|roji_cust_).+",
-            "description": "Canonical public customer reference. Existing roji_cust_ references remain valid."
+            "description": "The public customer ID. You can also use an existing roji_cust_ reference."
           },
           "_id": {
             "type": "string",
             "pattern": "^(cus_|roji_cust_).+",
-            "description": "Compatibility alias for the public customer reference. Never a MongoDB ID."
+            "description": "Another field for the public customer ID."
           },
           "object": {
             "const": "customer"
@@ -6231,7 +5905,7 @@
           },
           "_id": {
             "$ref": "#/components/schemas/DepositAccountId",
-            "description": "Compatibility alias for the public ID. Never a MongoDB ID."
+            "description": "Another field for the public ID."
           },
           "object": {
             "const": "deposit_account"
@@ -6263,12 +5937,12 @@
               "amount": {
                 "type": "integer",
                 "minimum": 0,
-                "description": "Saved minor units in the legacy payout projection."
+                "description": "The original amount in minor units for an older payout."
               },
               "fee": {
                 "type": "integer",
                 "minimum": 0,
-                "description": "Saved minor units in the legacy payout projection."
+                "description": "The original amount in minor units for an older payout."
               }
             },
             "required": []
@@ -6287,7 +5961,7 @@
       "LegacyResourceId": {
         "type": "string",
         "minLength": 1,
-        "description": "Current resource reference. Some legacy readers also accept a Mongo ID; typed public IDs are the target contract."
+        "description": "Use the public ID shown in the resource response. Some endpoints also accept IDs from older responses."
       },
       "Address": {
         "type": "object",
@@ -6598,7 +6272,7 @@
           },
           "_id": {
             "type": "string",
-            "description": "Compatibility alias for depositReference. Never a MongoDB ID."
+            "description": "Another field for depositReference."
           },
           "object": {
             "const": "deposit"
@@ -6618,7 +6292,7 @@
           "customerId": {
             "type": "string",
             "pattern": "^(cus_|roji_cust_).+",
-            "description": "Canonical public customer reference. Existing roji_cust_ references remain valid."
+            "description": "The public customer ID. You can also use an existing roji_cust_ reference."
           },
           "ownerType": {
             "type": "string"
@@ -6707,7 +6381,7 @@
           },
           "target_amount": {
             "$ref": "#/components/schemas/PayoutPriceAmount",
-            "description": "Compatibility alias for price_amount."
+            "description": "Same value as price_amount."
           },
           "created_at": {
             "type": "string",
@@ -6772,7 +6446,7 @@
     },
     "responses": {
       "Error": {
-        "description": "Public error. Legacy resource handlers can return a string error and requestId; key errors can omit the request ID. No provider execution is implied.",
+        "description": "Some endpoints return the error as text and include requestId. Errors related to API keys may omit the request ID.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -6811,7 +6485,7 @@
         }
       },
       "Response1": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -6897,7 +6571,7 @@
         }
       },
       "Response2": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -6956,7 +6630,7 @@
         }
       },
       "Response3": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -7025,7 +6699,7 @@
         }
       },
       "Response4": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -7091,7 +6765,7 @@
         }
       },
       "Response5": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -7147,7 +6821,7 @@
         }
       },
       "Response6": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -7247,7 +6921,7 @@
         }
       },
       "Response7": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -7313,7 +6987,7 @@
         }
       },
       "Response8": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -7381,7 +7055,7 @@
         }
       },
       "Response9": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -7458,7 +7132,7 @@
         }
       },
       "Response10": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -7527,7 +7201,7 @@
         }
       },
       "Response11": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -7593,7 +7267,7 @@
         }
       },
       "Response12": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -7693,7 +7367,7 @@
         }
       },
       "Response13": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -7759,7 +7433,7 @@
         }
       },
       "Response14": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -7807,7 +7481,7 @@
         }
       },
       "Response15": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -7907,7 +7581,7 @@
         }
       },
       "Response16": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -7973,7 +7647,7 @@
         }
       },
       "Response17": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -8080,7 +7754,7 @@
         }
       },
       "Response18": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -8153,7 +7827,7 @@
         }
       },
       "Response19": {
-        "description": "Official receipt, when available.",
+        "description": "Success.",
         "content": {
           "application/pdf": {
             "schema": {
@@ -8187,7 +7861,7 @@
         }
       },
       "Response20": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -8294,7 +7968,7 @@
         }
       },
       "Response21": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -8388,7 +8062,7 @@
         }
       },
       "Response22": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -8454,7 +8128,7 @@
         }
       },
       "Response23": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -8554,7 +8228,7 @@
         }
       },
       "Response24": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -8620,7 +8294,7 @@
         }
       },
       "Response25": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -8720,7 +8394,7 @@
         }
       },
       "Response26": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -8791,7 +8465,7 @@
         }
       },
       "Response27": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -8862,7 +8536,7 @@
         }
       },
       "Response28": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -8918,7 +8592,7 @@
         }
       },
       "Response29": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -8989,7 +8663,7 @@
         }
       },
       "Response30": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -9047,7 +8721,7 @@
         }
       },
       "Response31": {
-        "description": "Accepted. Resource status describes the money state.",
+        "description": "Success.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -9121,13 +8795,13 @@
     },
     "headers": {
       "X-Request-Id": {
-        "description": "Request identifier where emitted. Legacy helpers also return requestId in the body.",
+        "description": "The request ID, when available. Some endpoints also include requestId in the response body.",
         "schema": {
           "type": "string"
         }
       },
       "RateLimit-Limit": {
-        "description": "Tighter key or tenant budget per 60 seconds.",
+        "description": "The smaller of the API key and account request limits over 60 seconds.",
         "schema": {
           "type": "integer"
         }
@@ -9145,19 +8819,19 @@
         }
       },
       "X-RateLimit-Limit": {
-        "description": "Compatibility alias.",
+        "description": "Alternate field name.",
         "schema": {
           "type": "integer"
         }
       },
       "X-RateLimit-Remaining": {
-        "description": "Compatibility alias.",
+        "description": "Alternate field name.",
         "schema": {
           "type": "integer"
         }
       },
       "X-RateLimit-Reset": {
-        "description": "Compatibility alias.",
+        "description": "Alternate field name.",
         "schema": {
           "type": "integer"
         }
@@ -9189,7 +8863,7 @@
               "type": "string",
               "pattern": "^t=\\d+,v1=[a-f0-9]{64}(,v1=[a-f0-9]{64})?$"
             },
-            "description": "HMAC-SHA256(dedicated signing secret, timestamp + \".\" + exact raw UTF-8 body). Verify before parsing; reject old timestamps and deduplicate by event id. Secret rotation has overlap."
+            "description": "Use your signing secret and HMAC-SHA256 to verify the timestamp, a period and the raw UTF-8 request body before you parse it. Reject old timestamps and process each event ID once. Both secrets can work for a short time after rotation."
           }
         ],
         "requestBody": {
@@ -9204,7 +8878,7 @@
         },
         "responses": {
           "200": {
-            "description": "Acknowledge after durable intake. Non-2xx and transport failure retry with backoff."
+            "description": "Return a 2xx status after you save the event. Rojifi retries later if your server returns an error or the request fails."
           }
         }
       }
@@ -9252,6 +8926,6 @@
       "invalid_time_filter",
       "webhook_request_failed"
     ],
-    "description": "Stable named codes. Legacy resource errors can also be free text; clients must use HTTP status and preserve unknown codes."
+    "description": "Some errors use a code and others use plain text. Use the HTTP status to handle the error and keep any code you do not recognize."
   }
 }

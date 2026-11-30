@@ -90,35 +90,10 @@
         "tab": "API Reference",
         "groups": [
           {
-            "group": "Health",
+            "group": "Status",
             "pages": [
-              "GET /health"
-            ]
-          },
-          {
-            "group": "Currencies",
-            "pages": [
+              "GET /health",
               "GET /currencies"
-            ]
-          },
-          {
-            "group": "Wallets",
-            "pages": [
-              "GET /wallets",
-              "GET /wallets/{id}"
-            ]
-          },
-          {
-            "group": "Balances",
-            "pages": [
-              "GET /balances"
-            ]
-          },
-          {
-            "group": "Quotes",
-            "pages": [
-              "POST /quotes",
-              "GET /quotes/{id}"
             ]
           },
           {
@@ -146,7 +121,15 @@
             ]
           },
           {
-            "group": "Deposit Accounts",
+            "group": "Wallets and balances",
+            "pages": [
+              "GET /wallets",
+              "GET /wallets/{id}",
+              "GET /balances"
+            ]
+          },
+          {
+            "group": "Deposit accounts",
             "pages": [
               "GET /deposit-accounts",
               "POST /deposit-accounts",
@@ -157,29 +140,8 @@
             "group": "Deposits",
             "pages": [
               "GET /deposits",
-              "POST /deposits",
-              "GET /deposits/instructions",
-              "POST /sandbox/deposits/simulate",
-              "POST /deposits/simulate",
-              "GET /deposits/{id}"
-            ]
-          },
-          {
-            "group": "Payouts",
-            "pages": [
-              "GET /payouts",
-              "POST /payouts",
-              "GET /payouts/{id}",
-              "GET /payouts/{id}/receipt",
-              "POST /payouts/{id}/execute"
-            ]
-          },
-          {
-            "group": "Transactions",
-            "pages": [
-              "GET /transactions",
-              "GET /transactions/{id}",
-              "GET /transactions/{id}/receipt"
+              "GET /deposits/{id}",
+              "POST /sandbox/deposits/simulate"
             ]
           },
           {
@@ -200,23 +162,47 @@
             ]
           },
           {
+            "group": "Quotes and payouts",
+            "pages": [
+              "POST /quotes",
+              "GET /quotes/{id}",
+              "GET /payouts",
+              "POST /payouts",
+              "GET /payouts/{id}",
+              "GET /payouts/{id}/receipt"
+            ]
+          },
+          {
+            "group": "Transactions",
+            "pages": [
+              "GET /transactions",
+              "GET /transactions/{id}",
+              "GET /transactions/{id}/receipt"
+            ]
+          },
+          {
             "group": "Events",
             "pages": [
               "GET /events"
             ]
           },
           {
-            "group": "Webhooks",
+            "group": "Webhook endpoints",
             "pages": [
               "GET /webhooks",
               "POST /webhooks",
-              "GET /webhooks/deliveries",
-              "POST /webhooks/deliveries/{id}/resend",
               "GET /webhooks/{id}",
               "PATCH /webhooks/{id}",
               "DELETE /webhooks/{id}",
               "POST /webhooks/{id}/rotate-secret",
               "POST /webhooks/{id}/test"
+            ]
+          },
+          {
+            "group": "Webhook deliveries",
+            "pages": [
+              "GET /webhooks/deliveries",
+              "POST /webhooks/deliveries/{id}/resend"
             ]
           }
         ],
@@ -416,6 +402,22 @@
     {
       "source": "/guides/webhooks-events",
       "destination": "/guides/webhooks/set-up-webhooks"
+    },
+    {
+      "source": "/api-reference/deposits/post-deposits",
+      "destination": "/api-reference/deposits/post-sandbox-deposits-simulate"
+    },
+    {
+      "source": "/api-reference/deposits/get-deposits-instructions",
+      "destination": "/api-reference/deposit-accounts/post-deposit-accounts"
+    },
+    {
+      "source": "/api-reference/deposits/post-deposits-simulate",
+      "destination": "/api-reference/deposits/post-sandbox-deposits-simulate"
+    },
+    {
+      "source": "/api-reference/payouts/post-payouts-id-execute",
+      "destination": "/api-reference/payouts/get-payouts-id"
     }
   ]
 }
