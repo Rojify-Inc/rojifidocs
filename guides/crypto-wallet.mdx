@@ -35,7 +35,7 @@ Only one wallet per customer per network is allowed. A `409 Conflict` is returne
 
 </Note>
 
-See API Reference: [Create a New Wallet](/api-reference/create-wallet)
+See API Reference: [Create a New Wallet](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -72,7 +72,7 @@ Save the `id` as your `walletId` and share the `address` from `cryptoDepositInst
 
 You can retrieve a wallet's deposit address at any time using its `walletId`. This is useful for displaying the deposit address to your customer on demand.
 
-See API Reference: [Get Single Wallet](/api-reference/get-wallet)
+See API Reference: [Get Single Wallet](https://docs.rojifi.com/)
 
 ```bash
 curl --request GET \
@@ -108,7 +108,7 @@ The `amount` field is in the token's smallest unit. For USDC/USDT (6 decimals), 
 
 </Note>
 
-See API Reference: [Mint Rojifi Token](/api-reference/mint-token)
+See API Reference: [Mint Rojifi Token](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -139,7 +139,7 @@ curl --request POST \
 
 Retrieve the current token balances held in a wallet. The response returns one entry per supported token and network.
 
-See API Reference: [Get Wallet Balances](/api-reference/get-wallet-balances)
+See API Reference: [Get Wallet Balances](https://docs.rojifi.com/)
 
 ```bash
 curl --request GET \
@@ -177,7 +177,7 @@ For a pure crypto-to-crypto withdrawal, only `source`, `destination` (with `toAd
 
 </Note>
 
-See API Reference: [Create a Transfer](/api-reference/create-transfer)
+See API Reference: [Create a Transfer](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -226,7 +226,7 @@ Save the `transactionId` from the response — you will use it to track the tran
 
 Poll the Get Single Transaction endpoint with the `transactionId` to check the current status of the withdrawal. The transfer will move through: `New` → `Processing` → `Completed` or `Failed`.
 
-See API Reference: [Get Single Transaction](/api-reference/get-transaction)
+See API Reference: [Get Single Transaction](https://docs.rojifi.com/)
 
 ```bash
 curl --request GET \
