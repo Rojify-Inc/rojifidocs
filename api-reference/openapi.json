@@ -811,7 +811,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -887,7 +887,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -978,7 +978,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Change the details of a customer who has yet to be approved. Send only the fields that you want to change."
+        "description": "Send only the fields that you want to change. If you edit a customer during review, the API returns HTTP 409 with customer_under_review."
       }
     },
     "/customers/{id}/documents": {
@@ -1002,7 +1002,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -1079,7 +1079,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Upload one identity or business document for a customer, such as a passport or a certificate of incorporation. Send one file of 20 MB or less, and set documentType."
+        "description": "Upload one identity or business document, such as a passport or certificate of incorporation. Send one file of 20 MiB or less and set documentType. Uploads during review return HTTP 409 with customer_under_review."
       }
     },
     "/customers/{id}/submit": {
@@ -1103,7 +1103,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -1141,7 +1141,45 @@
             "$ref": "#/components/responses/Error"
           },
           "422": {
-            "$ref": "#/components/responses/Error"
+            "description": "Customer onboarding is incomplete.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "const": "customer_onboarding_incomplete"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "missing": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "minItems": 1
+                            }
+                          },
+                          "required": [
+                            "missing"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "error",
+                        "data"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -1169,7 +1207,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Send a customer to Rojifi for review after you add their details and documents. Subscribe to customer events to get an update on the review."
+        "description": "Send a complete customer to Rojifi for review. Repeating the request during review returns the original submission time. Subscribe to customer events to track the review."
       }
     },
     "/customers/{id}/wallets": {
@@ -1193,7 +1231,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -1271,7 +1309,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -1354,7 +1392,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -1703,7 +1741,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -1779,7 +1817,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -1906,7 +1944,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -2197,7 +2235,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -2496,7 +2534,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -2689,7 +2727,7 @@
                       "type": "string"
                     },
                     "data": {
-                      "$ref": "#/components/schemas/CanonicalTransaction"
+                      "$ref": "#/components/schemas/Transaction"
                     }
                   },
                   "required": [
@@ -2714,7 +2752,7 @@
                       "type": "string"
                     },
                     "data": {
-                      "$ref": "#/components/schemas/CanonicalTransaction"
+                      "$ref": "#/components/schemas/Transaction"
                     }
                   },
                   "required": [
@@ -2835,7 +2873,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -2913,7 +2951,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -3080,7 +3118,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -3158,7 +3196,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -3540,7 +3578,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -3834,7 +3872,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           },
           {
@@ -4976,9 +5014,10 @@
         "type": "string",
         "pattern": "^rfd_.+"
       },
-      "TenantId": {
+      "AccountId": {
         "type": "string",
-        "pattern": "^ten_.+"
+        "pattern": "^ten_.+",
+        "title": "AccountId"
       },
       "KeyId": {
         "type": "string",
@@ -5748,7 +5787,7 @@
           "previous_cursor"
         ]
       },
-      "LegacyCustomer": {
+      "Customer": {
         "type": "object",
         "properties": {
           "customerReference": {
@@ -5803,7 +5842,7 @@
           "documents": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PublicCustomerDocument"
+              "$ref": "#/components/schemas/CustomerDocument"
             }
           },
           "rojifiApproval": {
@@ -5829,6 +5868,24 @@
                 ]
               }
             }
+          },
+          "onboarding_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "submitted",
+              "under_review",
+              "approved",
+              "rejected"
+            ],
+            "description": "Rojifi onboarding review status. Submitted means the record is complete and ready for submission from your account."
+          },
+          "onboarding_missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Present only for pending customers. Contains paths for missing or invalid required fields and document types."
           }
         },
         "required": [
@@ -5838,11 +5895,13 @@
           "email",
           "id",
           "_id",
-          "object"
+          "object",
+          "onboarding_status"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "title": "Customer"
       },
-      "LegacyBeneficiary": {
+      "Beneficiary": {
         "type": "object",
         "properties": {
           "beneficiaryId": {
@@ -5877,9 +5936,10 @@
         "required": [
           "beneficiaryId",
           "name"
-        ]
+        ],
+        "title": "Beneficiary"
       },
-      "LegacyDepositAccount": {
+      "DepositAccount": {
         "type": "object",
         "properties": {
           "depositAccountId": {
@@ -5917,9 +5977,10 @@
           "id",
           "_id",
           "object"
-        ]
+        ],
+        "title": "DepositAccount"
       },
-      "LegacyPayout": {
+      "Payout": {
         "type": "object",
         "properties": {
           "payoutReference": {
@@ -5956,12 +6017,14 @@
         "required": [
           "payoutReference",
           "status"
-        ]
+        ],
+        "title": "Payout"
       },
-      "LegacyResourceId": {
+      "ResourceId": {
         "type": "string",
         "minLength": 1,
-        "description": "Use the public ID shown in the resource response. Some endpoints also accept IDs from older responses."
+        "description": "Use the public ID shown in the resource response. Some endpoints also accept IDs from older responses.",
+        "title": "ResourceId"
       },
       "Address": {
         "type": "object",
@@ -6264,7 +6327,7 @@
         },
         "required": []
       },
-      "PublicDeposit": {
+      "Deposit": {
         "type": "object",
         "properties": {
           "id": {
@@ -6330,9 +6393,10 @@
           "currency",
           "amount"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "title": "Deposit"
       },
-      "PublicCustomerDocument": {
+      "CustomerDocument": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -6358,9 +6422,10 @@
           "displayName",
           "type",
           "verificationStatus"
-        ]
+        ],
+        "title": "CustomerDocument"
       },
-      "CanonicalTransaction": {
+      "Transaction": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -6409,7 +6474,8 @@
           "created_at",
           "price_amount",
           "exchange_rate"
-        ]
+        ],
+        "title": "Transaction"
       },
       "PayoutPriceAmount": {
         "description": "Customer-facing payout price in CNY minor units.",
@@ -6865,7 +6931,7 @@
                     "customers": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/LegacyCustomer"
+                        "$ref": "#/components/schemas/Customer"
                       }
                     },
                     "pagination": {
@@ -6960,7 +7026,7 @@
                   "type": "string"
                 },
                 "data": {
-                  "$ref": "#/components/schemas/LegacyCustomer"
+                  "$ref": "#/components/schemas/Customer"
                 },
                 "code": {
                   "type": "integer"
@@ -7173,7 +7239,7 @@
                 "data": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/LegacyDepositAccount"
+                    "$ref": "#/components/schemas/DepositAccount"
                   }
                 },
                 "code": {
@@ -7240,7 +7306,7 @@
                   "type": "string"
                 },
                 "data": {
-                  "$ref": "#/components/schemas/LegacyDepositAccount"
+                  "$ref": "#/components/schemas/DepositAccount"
                 },
                 "code": {
                   "type": "integer"
@@ -7333,7 +7399,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/LegacyBeneficiary"
+                        "$ref": "#/components/schemas/Beneficiary"
                       }
                     }
                   },
@@ -7406,7 +7472,7 @@
                   "type": "string"
                 },
                 "data": {
-                  "$ref": "#/components/schemas/LegacyBeneficiary"
+                  "$ref": "#/components/schemas/Beneficiary"
                 },
                 "code": {
                   "type": "integer"
@@ -7525,7 +7591,7 @@
                     "deposits": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/PublicDeposit"
+                        "$ref": "#/components/schemas/Deposit"
                       }
                     },
                     "pagination": {
@@ -7620,7 +7686,7 @@
                   "type": "string"
                 },
                 "data": {
-                  "$ref": "#/components/schemas/PublicDeposit"
+                  "$ref": "#/components/schemas/Deposit"
                 },
                 "code": {
                   "type": "integer"
@@ -7693,10 +7759,10 @@
                       "items": {
                         "anyOf": [
                           {
-                            "$ref": "#/components/schemas/LegacyPayout"
+                            "$ref": "#/components/schemas/Payout"
                           },
                           {
-                            "$ref": "#/components/schemas/CanonicalTransaction"
+                            "$ref": "#/components/schemas/Transaction"
                           }
                         ]
                       }
@@ -7795,10 +7861,10 @@
                 "data": {
                   "anyOf": [
                     {
-                      "$ref": "#/components/schemas/LegacyPayout"
+                      "$ref": "#/components/schemas/Payout"
                     },
                     {
-                      "$ref": "#/components/schemas/CanonicalTransaction"
+                      "$ref": "#/components/schemas/Transaction"
                     }
                   ]
                 },
@@ -7907,10 +7973,10 @@
                       "items": {
                         "anyOf": [
                           {
-                            "$ref": "#/components/schemas/LegacyPayout"
+                            "$ref": "#/components/schemas/Payout"
                           },
                           {
-                            "$ref": "#/components/schemas/CanonicalTransaction"
+                            "$ref": "#/components/schemas/Transaction"
                           }
                         ]
                       }
