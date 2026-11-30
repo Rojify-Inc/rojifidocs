@@ -440,7 +440,8 @@
                 "type": "object",
                 "properties": {
                   "source_currency": {
-                    "$ref": "#/components/schemas/Currency"
+                    "$ref": "#/components/schemas/Currency",
+                    "description": "The three-letter code of the currency used to fund the transaction."
                   },
                   "target_currency": {
                     "$ref": "#/components/schemas/Currency",
@@ -452,10 +453,12 @@
                       "payout",
                       "SWAP",
                       "PAYOUT"
-                    ]
+                    ],
+                    "description": "The action this quote supports.\n\n- `swap`: Exchange funds between currencies.\n- `payout`: Send funds to a beneficiary.\n- `SWAP`: Exchange funds between currencies.\n- `PAYOUT`: Send funds to a beneficiary."
                   },
                   "amount": {
-                    "$ref": "#/components/schemas/Amount"
+                    "$ref": "#/components/schemas/Amount",
+                    "description": "The amount to quote in minor units of the selected currency."
                   },
                   "amount_type": {
                     "enum": [
@@ -463,16 +466,20 @@
                       "TARGET",
                       "source",
                       "target"
-                    ]
+                    ],
+                    "description": "The currency side the amount represents, defaulting to the source when omitted.\n\n- `SOURCE`: The amount is in the source currency.\n- `TARGET`: The amount is in the target currency.\n- `source`: The amount is in the source currency.\n- `target`: The amount is in the target currency."
                   },
                   "customer_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The customer ID with prefix `cus_` or `roji_cust_`, if the quote belongs to a customer."
                   },
                   "beneficiary_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The `ben_` ID of the saved beneficiary, if you quote a payout to one."
                   },
                   "destination": {
-                    "$ref": "#/components/schemas/QuoteDestination"
+                    "$ref": "#/components/schemas/QuoteDestination",
+                    "description": "The bank details to use for a payout quote when you supply them."
                   }
                 },
                 "required": [
@@ -752,28 +759,34 @@
                 "type": "object",
                 "properties": {
                   "externalReference": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The reference your account assigns to the customer."
                   },
                   "type": {
                     "enum": [
                       "INDIVIDUAL",
                       "BUSINESS"
-                    ]
+                    ],
+                    "description": "The type of customer.\n\n- `INDIVIDUAL`: A person.\n- `BUSINESS`: A business."
                   },
                   "email": {
                     "type": "string",
-                    "format": "email"
+                    "format": "email",
+                    "description": "The customer email address."
                   },
                   "phone": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The customer phone number, if supplied."
                   },
                   "profile": {
-                    "$ref": "#/components/schemas/CustomerProfile"
+                    "$ref": "#/components/schemas/CustomerProfile",
+                    "description": "The personal or business details supplied for the customer."
                   },
                   "metadata": {
                     "type": "object",
                     "properties": {},
-                    "required": []
+                    "required": [],
+                    "description": "The extra information your account supplies for the customer."
                   }
                 },
                 "required": [
@@ -948,28 +961,34 @@
                 "type": "object",
                 "properties": {
                   "externalReference": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The new customer reference, if you supply one."
                   },
                   "type": {
                     "enum": [
                       "INDIVIDUAL",
                       "BUSINESS"
-                    ]
+                    ],
+                    "description": "The customer type shown in the request schema, which this endpoint does not update.\n\n- `INDIVIDUAL`: A person.\n- `BUSINESS`: A business."
                   },
                   "email": {
                     "type": "string",
-                    "format": "email"
+                    "format": "email",
+                    "description": "The new customer email address, if you supply one."
                   },
                   "phone": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The new customer phone number, if you supply one."
                   },
                   "profile": {
-                    "$ref": "#/components/schemas/CustomerProfile"
+                    "$ref": "#/components/schemas/CustomerProfile",
+                    "description": "The customer details to update, if you supply them."
                   },
                   "metadata": {
                     "type": "object",
                     "properties": {},
-                    "required": []
+                    "required": [],
+                    "description": "The customer metadata shown in the request schema, which this endpoint does not update."
                   }
                 },
                 "required": []
@@ -1064,10 +1083,12 @@
                 "properties": {
                   "file": {
                     "type": "string",
-                    "format": "binary"
+                    "format": "binary",
+                    "description": "The document file to upload as binary data."
                   },
                   "documentType": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The type of document in the uploaded file."
                   }
                 },
                 "required": [
@@ -1153,7 +1174,8 @@
                       "type": "object",
                       "properties": {
                         "error": {
-                          "const": "customer_onboarding_incomplete"
+                          "const": "customer_onboarding_incomplete",
+                          "description": "The error code for an incomplete customer record, always `customer_onboarding_incomplete`."
                         },
                         "data": {
                           "type": "object",
@@ -1163,12 +1185,14 @@
                               "items": {
                                 "type": "string"
                               },
-                              "minItems": 1
+                              "minItems": 1,
+                              "description": "The paths of missing or invalid required fields and document types."
                             }
                           },
                           "required": [
                             "missing"
-                          ]
+                          ],
+                          "description": "The details of what the customer needs to complete before review."
                         }
                       },
                       "required": [
@@ -1465,19 +1489,24 @@
                 "type": "object",
                 "properties": {
                   "customerId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The customer identifier shown in the request schema, while the endpoint uses the customer ID from the URL."
                   },
                   "currency": {
-                    "$ref": "#/components/schemas/Currency"
+                    "$ref": "#/components/schemas/Currency",
+                    "description": "The three-letter code of the requested deposit currency."
                   },
                   "method": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The requested deposit method, which defaults to bank transfer when omitted."
                   },
                   "railOrNetwork": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The requested payment network for receiving deposits, if you supply one."
                   },
                   "beneficiaryName": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The requested account holder name, which this endpoint ignores."
                   }
                 },
                 "required": [
@@ -1671,42 +1700,53 @@
                 "type": "object",
                 "properties": {
                   "customerId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The customer ID with prefix `cus_` or `roji_cust_`, if the beneficiary belongs to a customer."
                   },
                   "type": {
                     "enum": [
                       "INDIVIDUAL",
                       "ENTERPRISE"
-                    ]
+                    ],
+                    "description": "The type of beneficiary, which defaults to an individual when omitted.\n\n- `INDIVIDUAL`: A person.\n- `ENTERPRISE`: A business."
                   },
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The name of the beneficiary."
                   },
                   "currency": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The three-letter currency code of the beneficiary, which defaults to CNY when omitted."
                   },
                   "bankName": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The name of the beneficiary bank, if available."
                   },
                   "accountNumber": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The beneficiary bank account number, if available."
                   },
                   "cnapsCode": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The Chinese bank clearing code, if supplied."
                   },
                   "swiftBic": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The SWIFT business identifier code for the beneficiary bank, if supplied."
                   },
                   "country": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The beneficiary country code, which defaults to CN when omitted."
                   },
                   "address": {
                     "type": "object",
                     "properties": {},
-                    "required": []
+                    "required": [],
+                    "description": "The beneficiary address, if supplied."
                   },
                   "paymentPurpose": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The reason supplied for the payout, if one is given."
                   }
                 },
                 "required": [
@@ -1878,42 +1918,53 @@
                 "type": "object",
                 "properties": {
                   "customerId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The customer identifier shown in the request schema, which this endpoint does not update."
                   },
                   "type": {
                     "enum": [
                       "INDIVIDUAL",
                       "ENTERPRISE"
-                    ]
+                    ],
+                    "description": "The beneficiary type shown in the request schema, which this endpoint does not update.\n\n- `INDIVIDUAL`: A person.\n- `ENTERPRISE`: A business."
                   },
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The new name of the beneficiary, if supplied."
                   },
                   "currency": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The currency code shown in the request schema, which this endpoint does not update."
                   },
                   "bankName": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The name of the beneficiary bank, if available."
                   },
                   "accountNumber": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The beneficiary bank account number, if available."
                   },
                   "cnapsCode": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The Chinese bank clearing code, if supplied."
                   },
                   "swiftBic": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The SWIFT business identifier code for the beneficiary bank, if supplied."
                   },
                   "country": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The country code shown in the request schema, which this endpoint does not update."
                   },
                   "address": {
                     "type": "object",
                     "properties": {},
-                    "required": []
+                    "required": [],
+                    "description": "The beneficiary address, if supplied."
                   },
                   "paymentPurpose": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The reason supplied for the payout, if one is given."
                   }
                 },
                 "required": []
@@ -2188,19 +2239,24 @@
                 "type": "object",
                 "properties": {
                   "customerId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The customer ID with prefix `cus_` or `roji_cust_`, if the deposit account is for a customer."
                   },
                   "currency": {
-                    "$ref": "#/components/schemas/Currency"
+                    "$ref": "#/components/schemas/Currency",
+                    "description": "The three-letter code of the requested deposit currency."
                   },
                   "method": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The requested deposit method, which defaults to bank transfer when omitted."
                   },
                   "railOrNetwork": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The requested payment network for receiving deposits, if you supply one."
                   },
                   "beneficiaryName": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The requested name of the deposit account holder, if you supply one."
                   }
                 },
                 "required": [
@@ -2447,31 +2503,39 @@
                 "type": "object",
                 "properties": {
                   "amount": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "The deposit amount in major units."
                   },
                   "currency": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The three-letter deposit currency code, which defaults to NGN if no deposit account or currency is supplied."
                   },
                   "reference": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The reference for the deposit, which Rojifi generates when omitted."
                   },
                   "description": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "An optional note that the simulation endpoint ignores."
                   },
                   "depositAccountId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The `dva_` ID of the receiving deposit account, if you choose one."
                   },
                   "ownerType": {
                     "enum": [
                       "TENANT",
                       "CUSTOMER"
-                    ]
+                    ],
+                    "description": "The wallet owner, defaulting to your account when you omit both the owner and deposit account.\n\n- `TENANT`: Your account owns the wallet.\n- `CUSTOMER`: A customer owns the wallet."
                   },
                   "customerId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The customer ID with prefix `cus_` or `roji_cust_`, needed for customer deposits without a deposit account."
                   },
                   "senderName": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The simulated sender name, or a default name if omitted."
                   }
                 },
                 "required": [
@@ -2721,13 +2785,16 @@
                   "type": "object",
                   "properties": {
                     "status": {
-                      "const": "success"
+                      "const": "success",
+                      "description": "The result of the request, always `success`."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "A short message about the result of the request, if included."
                     },
                     "data": {
-                      "$ref": "#/components/schemas/Transaction"
+                      "$ref": "#/components/schemas/Transaction",
+                      "description": "The payout details."
                     }
                   },
                   "required": [
@@ -2746,13 +2813,16 @@
                   "type": "object",
                   "properties": {
                     "status": {
-                      "const": "success"
+                      "const": "success",
+                      "description": "The result of the request, always `success`."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "A short message about the result of the request, if included."
                     },
                     "data": {
-                      "$ref": "#/components/schemas/Transaction"
+                      "$ref": "#/components/schemas/Transaction",
+                      "description": "The payout details."
                     }
                   },
                   "required": [
@@ -2816,13 +2886,16 @@
                 ],
                 "properties": {
                   "customerId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The `cus_` or `roji_cust_` ID of the customer funding the payout."
                   },
                   "quoteId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The `qte_` ID of the quote."
                   },
                   "beneficiaryId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The `ben_` ID of the saved beneficiary, if the payout uses one."
                   },
                   "source": {
                     "type": "object",
@@ -2833,13 +2906,16 @@
                     ],
                     "properties": {
                       "currency": {
-                        "const": "USD"
+                        "const": "USD",
+                        "description": "The three-letter code of the funding currency, always `USD`."
                       },
                       "amount": {
                         "type": "number",
-                        "exclusiveMinimum": 0
+                        "exclusiveMinimum": 0,
+                        "description": "The payout amount in USD major units before fees."
                       }
-                    }
+                    },
+                    "description": "The payout funding currency and amount."
                   },
                   "destination": {
                     "type": "object",
@@ -3341,22 +3417,28 @@
                     "enum": [
                       "TENANT",
                       "CUSTOMER"
-                    ]
+                    ],
+                    "description": "The owner of the wallet for the quote, defaulting to your account when omitted.\n\n- `TENANT`: Your account owns the wallet.\n- `CUSTOMER`: A customer owns the wallet."
                   },
                   "customerId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The customer ID with prefix `cus_` or `roji_cust_`, required when the customer owns the wallet."
                   },
                   "fromCurrency": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The three-letter code of the currency to exchange."
                   },
                   "toCurrency": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The three-letter code of the currency to receive."
                   },
                   "fromAmount": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "The requested source amount in major units, omitted when you specify a target amount instead."
                   },
                   "toAmount": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "The requested target amount in major units, omitted when you specify a source amount instead."
                   }
                 },
                 "required": [
@@ -3456,7 +3538,8 @@
                 "type": "object",
                 "properties": {
                   "quoteId": {
-                    "$ref": "#/components/schemas/QuoteId"
+                    "$ref": "#/components/schemas/QuoteId",
+                    "description": "The `qte_` ID of the quote."
                   }
                 },
                 "required": [
@@ -3723,16 +3806,20 @@
                     "enum": [
                       "TENANT_TO_CUSTOMER",
                       "CUSTOMER_TO_CUSTOMER"
-                    ]
+                    ],
+                    "description": "The direction of the transfer.\n\n- `TENANT_TO_CUSTOMER`: Move funds from your account to a customer.\n- `CUSTOMER_TO_CUSTOMER`: Move funds between two customers."
                   },
                   "sourceCustomerId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The source customer ID with prefix `cus_` or `roji_cust_`, needed for transfers between customers."
                   },
                   "destinationCustomerId": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The destination customer ID with prefix `cus_` or `roji_cust_`."
                   },
                   "currency": {
-                    "$ref": "#/components/schemas/Currency"
+                    "$ref": "#/components/schemas/Currency",
+                    "description": "The three-letter code of the currency to transfer."
                   },
                   "amount": {
                     "oneOf": [
@@ -3744,10 +3831,12 @@
                         "exclusiveMinimum": 0,
                         "description": "Enter the amount in whole currency units, such as dollars. Decimal values are allowed."
                       }
-                    ]
+                    ],
+                    "description": "The transfer amount in major units as a number, or in minor units as an amount object."
                   },
                   "purpose": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The reason supplied for the transfer, if one is given."
                   }
                 },
                 "required": [
@@ -4214,7 +4303,8 @@
                 "properties": {
                   "url": {
                     "type": "string",
-                    "format": "uri"
+                    "format": "uri",
+                    "description": "The HTTPS URL that receives webhook events."
                   },
                   "events": {
                     "type": "array",
@@ -4252,13 +4342,15 @@
                         "payout.cancelled",
                         "ping.test"
                       ]
-                    }
+                    },
+                    "description": "The event types that this endpoint receives."
                   },
                   "status": {
                     "enum": [
                       "active",
                       "disabled"
-                    ]
+                    ],
+                    "description": "The endpoint status shown in the request schema, which this endpoint always sets to active.\n\n- `active`: The endpoint receives events.\n- `disabled`: The endpoint is disabled."
                   }
                 },
                 "required": [
@@ -4628,7 +4720,8 @@
                 "properties": {
                   "url": {
                     "type": "string",
-                    "format": "uri"
+                    "format": "uri",
+                    "description": "The HTTPS URL that receives webhook events, if you supply a new one."
                   },
                   "events": {
                     "type": "array",
@@ -4666,13 +4759,15 @@
                         "payout.cancelled",
                         "ping.test"
                       ]
-                    }
+                    },
+                    "description": "The event types that this endpoint receives, if you supply a new one."
                   },
                   "status": {
                     "enum": [
                       "active",
                       "disabled"
-                    ]
+                    ],
+                    "description": "The new endpoint status, if you change it.\n\n- `active`: The endpoint receives events.\n- `disabled`: The endpoint is disabled."
                   }
                 },
                 "required": []
@@ -4843,7 +4938,8 @@
                     "type": "integer",
                     "minimum": 60,
                     "maximum": 86400,
-                    "default": 3600
+                    "default": 3600,
+                    "description": "The time in seconds that the previous secret stays valid, defaulting to 3600 when omitted."
                   }
                 },
                 "required": []
@@ -5039,10 +5135,12 @@
           "value": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991
+            "maximum": 9007199254740991,
+            "description": "The integer amount in minor units."
           },
           "currency": {
-            "$ref": "#/components/schemas/Currency"
+            "$ref": "#/components/schemas/Currency",
+            "description": "The three-letter currency code."
           }
         },
         "required": [
@@ -5055,25 +5153,32 @@
         "type": "object",
         "properties": {
           "id": {
-            "$ref": "#/components/schemas/WalletId"
+            "$ref": "#/components/schemas/WalletId",
+            "description": "The `wal_` ID of the wallet."
           },
           "object": {
-            "const": "wallet"
+            "const": "wallet",
+            "description": "The object type, always `wallet`."
           },
           "currency": {
-            "$ref": "#/components/schemas/Currency"
+            "$ref": "#/components/schemas/Currency",
+            "description": "The three-letter currency code."
           },
           "available": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The balance you can use, in minor units."
           },
           "reserved": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The balance set aside for pending activity, in minor units."
           },
           "posted": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The sum of the available and reserved balances, in minor units."
           },
           "status": {
-            "const": "active"
+            "const": "active",
+            "description": "The wallet status, always `active`."
           }
         },
         "required": [
@@ -5090,53 +5195,64 @@
         "type": "object",
         "properties": {
           "id": {
-            "$ref": "#/components/schemas/QuoteId"
+            "$ref": "#/components/schemas/QuoteId",
+            "description": "The `qte_` ID of the quote."
           },
           "object": {
-            "const": "quote"
+            "const": "quote",
+            "description": "The object type, always `quote`."
           },
           "purpose": {
             "enum": [
               "swap",
               "payout"
-            ]
+            ],
+            "description": "The action this quote supports.\n\n- `swap`: Exchange funds between currencies.\n- `payout`: Send funds to a beneficiary."
           },
           "status": {
             "enum": [
               "active",
               "expired",
               "consumed"
-            ]
+            ],
+            "description": "The status of the quote.\n\n- `active`: The quote is available to use.\n- `expired`: The quote has passed its expiry time.\n- `consumed`: The quote has already been used."
           },
           "source_amount": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The quoted amount in the source currency, in minor units."
           },
           "target_amount": {
             "$ref": "#/components/schemas/Amount",
             "description": "For payout quotes, this is the CNY price (same as price_amount). For swaps, this is the amount bought."
           },
           "fee": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The quoted fee in minor units of the source currency."
           },
           "exchange_rate": {
             "type": "string",
-            "pattern": "^\\d+(\\.\\d+)?$"
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "description": "The quoted rate as a decimal string in target currency units per source currency unit."
           },
           "created_at": {
             "type": "string",
             "format": "date-time",
-            "pattern": "Z$"
+            "pattern": "Z$",
+            "description": "The time Rojifi created the quote, as an ISO 8601 date and time in UTC."
           },
           "expires_at": {
             "type": "string",
             "format": "date-time",
-            "pattern": "Z$"
+            "pattern": "Z$",
+            "description": "The time the quote expires, as an ISO 8601 date and time in UTC."
           },
           "price_amount": {
-            "$ref": "#/components/schemas/PayoutPriceAmount"
+            "$ref": "#/components/schemas/PayoutPriceAmount",
+            "description": "The CNY price in minor units, present for payout quotes."
           },
           "delivery_amount": {
-            "$ref": "#/components/schemas/PayoutDeliveryAmount"
+            "$ref": "#/components/schemas/PayoutDeliveryAmount",
+            "description": "The USD amount for the beneficiary in minor units, present for payout quotes."
           }
         },
         "required": [
@@ -5156,7 +5272,8 @@
             "if": {
               "properties": {
                 "purpose": {
-                  "const": "payout"
+                  "const": "payout",
+                  "description": "The purpose value that identifies a payout quote."
                 }
               },
               "required": [
@@ -5176,33 +5293,41 @@
         "type": "object",
         "properties": {
           "id": {
-            "$ref": "#/components/schemas/TransferId"
+            "$ref": "#/components/schemas/TransferId",
+            "description": "The `trf_` ID of the transfer."
           },
           "object": {
-            "const": "transfer"
+            "const": "transfer",
+            "description": "The object type, always `transfer`."
           },
           "amount": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The amount transferred, in minor units."
           },
           "fee": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The transfer fee in minor units, currently zero."
           },
           "direction": {
             "enum": [
               "tenant_to_customer",
               "customer_to_customer"
-            ]
+            ],
+            "description": "The direction of the transfer.\n\n- `tenant_to_customer`: Move funds from your account to a customer.\n- `customer_to_customer`: Move funds between two customers."
           },
           "status": {
-            "const": "completed"
+            "const": "completed",
+            "description": "The transfer status, always `completed`."
           },
           "purpose": {
-            "type": "string"
+            "type": "string",
+            "description": "The reason supplied for the transfer, if one is given."
           },
           "created_at": {
             "type": "string",
             "format": "date-time",
-            "pattern": "Z$"
+            "pattern": "Z$",
+            "description": "The time Rojifi created the transfer, as an ISO 8601 date and time in UTC."
           }
         },
         "required": [
@@ -5219,33 +5344,42 @@
         "type": "object",
         "properties": {
           "id": {
-            "$ref": "#/components/schemas/SwapId"
+            "$ref": "#/components/schemas/SwapId",
+            "description": "The `swp_` ID of the swap."
           },
           "object": {
-            "const": "swap"
+            "const": "swap",
+            "description": "The object type, always `swap`."
           },
           "quote_id": {
-            "$ref": "#/components/schemas/QuoteId"
+            "$ref": "#/components/schemas/QuoteId",
+            "description": "The `qte_` ID of the quote."
           },
           "source_amount": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The amount exchanged from the source currency, in minor units."
           },
           "target_amount": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The amount received in the target currency, in minor units."
           },
           "fee": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The swap fee in minor units of the fee currency."
           },
           "exchange_rate": {
-            "type": "string"
+            "type": "string",
+            "description": "The swap rate as a decimal string in target currency units per source currency unit."
           },
           "status": {
-            "const": "completed"
+            "const": "completed",
+            "description": "The swap status, always `completed`."
           },
           "created_at": {
             "type": "string",
             "format": "date-time",
-            "pattern": "Z$"
+            "pattern": "Z$",
+            "description": "The time Rojifi created the swap, as an ISO 8601 date and time in UTC."
           }
         },
         "required": [
@@ -5264,7 +5398,8 @@
         "type": "object",
         "properties": {
           "source_currency": {
-            "$ref": "#/components/schemas/Currency"
+            "$ref": "#/components/schemas/Currency",
+            "description": "The three-letter code of the currency used to fund the transaction."
           },
           "target_currency": {
             "$ref": "#/components/schemas/Currency",
@@ -5274,13 +5409,15 @@
             "enum": [
               "swap",
               "payout"
-            ]
+            ],
+            "description": "The action this currency pair supports.\n\n- `swap`: Exchange funds between currencies.\n- `payout`: Send funds to a beneficiary."
           },
           "corridor": {
             "enum": [
               "CHINA_OFFRAMP",
               null
-            ]
+            ],
+            "description": "The route for the transaction.\n\n- `CHINA_OFFRAMP`: Send a payout to a bank account in China.\n- `null`: A swap has no payout route."
           }
         },
         "required": [
@@ -5294,25 +5431,30 @@
         "type": "object",
         "properties": {
           "currency": {
-            "$ref": "#/components/schemas/Currency"
+            "$ref": "#/components/schemas/Currency",
+            "description": "The three-letter currency code."
           },
           "scale": {
-            "const": 2
+            "const": 2,
+            "description": "The number of decimal places between major and minor units."
           },
           "wallet_supported": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether Rojifi supports wallets in this currency."
           },
           "environment": {
             "enum": [
               "sandbox",
               "production"
-            ]
+            ],
+            "description": "The environment for this resource.\n\n- `sandbox`: The test environment.\n- `production`: The live environment."
           },
           "enabled_corridors": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Corridor"
-            }
+            },
+            "description": "The currency pairs for which your account can request quotes in this currency."
           }
         },
         "required": [
@@ -5327,10 +5469,12 @@
         "type": "object",
         "properties": {
           "id": {
-            "$ref": "#/components/schemas/EventId"
+            "$ref": "#/components/schemas/EventId",
+            "description": "The `evt_` ID of the event."
           },
           "object": {
-            "const": "event"
+            "const": "event",
+            "description": "The object type, always `event`."
           },
           "type": {
             "enum": [
@@ -5365,18 +5509,21 @@
               "payout.reversed",
               "payout.cancelled",
               "ping.test"
-            ]
+            ],
+            "description": "The change or action that causes the event.\n\n- `customer.created`: Rojifi creates the customer.\n- `customer.updated`: Customer details or status change.\n- `customer.under_review`: Rojifi reviews the customer.\n- `customer.verified`: Customer verification succeeds.\n- `customer.rejected`: Rojifi rejects the customer review or verification.\n- `customer.action_required`: Customer verification needs more information or action.\n- `deposit.received`: Rojifi records a pending deposit.\n- `deposit.successful`: The deposit completes.\n- `deposit.failed`: The deposit fails.\n- `beneficiary.created`: Rojifi creates the beneficiary.\n- `beneficiary.updated`: Beneficiary details or status change.\n- `beneficiary.deleted`: Rojifi deletes the beneficiary.\n- `payout.created`: Rojifi creates the payout.\n- `payout.collection_failed`: Rojifi cannot collect the funds for the payout.\n- `payout.accepted`: The payout is accepted for processing.\n- `payout.reconciliation_required`: Rojifi needs to confirm the payout or its funding.\n- `payout.refunded`: Rojifi issues a refund for the payout.\n- `payout.returned`: Funds from the payout return to Rojifi.\n- `payout.queued`: The payout waits for processing.\n- `payout.collecting`: Rojifi is collecting the funds for the payout.\n- `payout.awaiting_execution`: The payout has funds and waits to be sent.\n- `payout.executing`: Rojifi is sending the payout.\n- `payout.unknown`: The payout outcome is unknown.\n- `payout.reserved`: Rojifi sets aside the funds for the payout.\n- `payout.submitted`: Rojifi submits the payout for processing.\n- `payout.processing`: The payout is in progress.\n- `payout.completed`: The payout completes.\n- `payout.failed`: The payout fails.\n- `payout.reversed`: The payout is reversed.\n- `payout.cancelled`: The payout is cancelled.\n- `ping.test`: Rojifi sends a webhook test."
           },
           "environment": {
             "enum": [
               "sandbox",
               "production"
-            ]
+            ],
+            "description": "The environment for this resource.\n\n- `sandbox`: The test environment.\n- `production`: The live environment."
           },
           "created_at": {
             "type": "string",
             "format": "date-time",
-            "pattern": "Z$"
+            "pattern": "Z$",
+            "description": "The time Rojifi created the event, as an ISO 8601 date and time in UTC."
           },
           "data": {
             "oneOf": [
@@ -5396,14 +5543,16 @@
                 "type": "object",
                 "properties": {
                   "message": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The text Rojifi sends to test the webhook endpoint."
                   }
                 },
                 "required": [
                   "message"
                 ]
               }
-            ]
+            ],
+            "description": "The details of the resource or test that causes the event."
           }
         },
         "required": [
@@ -5419,22 +5568,28 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "The `cus_` or `roji_cust_` ID of the customer."
           },
           "object": {
-            "const": "customer"
+            "const": "customer",
+            "description": "The object type, always `customer`."
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "The customer status at the time of the event."
           },
           "reference": {
-            "type": "string"
+            "type": "string",
+            "description": "The reference your account assigns to the customer, if available."
           },
           "review_status": {
-            "type": "string"
+            "type": "string",
+            "description": "The Rojifi review status, if the event includes it."
           },
           "verification_status": {
-            "type": "string"
+            "type": "string",
+            "description": "The customer verification status, if the event includes it."
           }
         },
         "required": [
@@ -5447,22 +5602,28 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "The deposit ID, which can start with `dep_`, `DEP-` or `SIM-DEP-`, or use a supplied reference."
           },
           "object": {
-            "const": "deposit"
+            "const": "deposit",
+            "description": "The object type, always `deposit`."
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "The deposit status at the time of the event."
           },
           "reference": {
-            "type": "string"
+            "type": "string",
+            "description": "The deposit ID, which can start with `dep_`, `DEP-` or `SIM-DEP-`, or use a supplied reference."
           },
           "amount": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The deposit amount in minor units, if the event includes it."
           },
           "simulated": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the deposit is a simulation, if the event includes this flag."
           }
         },
         "required": [
@@ -5475,29 +5636,36 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "The `txn_` ID or the original reference of the payout."
           },
           "object": {
-            "const": "payout"
+            "const": "payout",
+            "description": "The object type, always `payout`."
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "The payout status at the time of the event."
           },
           "reference": {
-            "type": "string"
+            "type": "string",
+            "description": "The original payout reference, absent when the payout uses a transaction ID."
           },
           "amount": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The payout amount in minor units of the source currency, if the event includes it."
           },
           "fee": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The payout fee in minor units of the source currency, if the event includes it."
           },
           "destination_amount": {
             "$ref": "#/components/schemas/Amount",
             "description": "For current payout events, this is the CNY price. It matches price_amount."
           },
           "price_amount": {
-            "$ref": "#/components/schemas/PayoutPriceAmount"
+            "$ref": "#/components/schemas/PayoutPriceAmount",
+            "description": "The CNY payout price in minor units, if recorded separately."
           },
           "exchange_rate": {
             "type": "string",
@@ -5505,7 +5673,8 @@
             "description": "Customer payout price rate in CNY per USD, before fees."
           },
           "delivery_amount": {
-            "$ref": "#/components/schemas/PayoutDeliveryAmount"
+            "$ref": "#/components/schemas/PayoutDeliveryAmount",
+            "description": "The USD amount for the beneficiary in minor units, absent if the payout has no saved USD delivery amount."
           }
         },
         "required": [
@@ -5518,16 +5687,20 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "The `ben_` ID of the beneficiary."
           },
           "object": {
-            "const": "beneficiary"
+            "const": "beneficiary",
+            "description": "The object type, always `beneficiary`."
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "The beneficiary status at the time of the event."
           },
           "currency": {
-            "type": "string"
+            "type": "string",
+            "description": "The three-letter currency code of the beneficiary, if available."
           }
         },
         "required": [
@@ -5540,14 +5713,17 @@
         "type": "object",
         "properties": {
           "id": {
-            "$ref": "#/components/schemas/WebhookId"
+            "$ref": "#/components/schemas/WebhookId",
+            "description": "The `whk_` ID of the webhook endpoint."
           },
           "object": {
-            "const": "webhook_endpoint"
+            "const": "webhook_endpoint",
+            "description": "The object type, always `webhook_endpoint`."
           },
           "url": {
             "type": "string",
-            "format": "uri"
+            "format": "uri",
+            "description": "The HTTPS URL that receives webhook events."
           },
           "events": {
             "type": "array",
@@ -5585,32 +5761,38 @@
                 "payout.cancelled",
                 "ping.test"
               ]
-            }
+            },
+            "description": "The event types that this endpoint receives."
           },
           "status": {
             "enum": [
               "active",
               "disabled"
-            ]
+            ],
+            "description": "The status of the webhook endpoint.\n\n- `active`: The endpoint receives events.\n- `disabled`: The endpoint is disabled."
           },
           "environment": {
             "enum": [
               "sandbox",
               "production"
-            ]
+            ],
+            "description": "The environment for this resource.\n\n- `sandbox`: The test environment.\n- `production`: The live environment."
           },
           "created_at": {
             "type": "string",
             "format": "date-time",
-            "pattern": "Z$"
+            "pattern": "Z$",
+            "description": "The time Rojifi created the webhook endpoint, as an ISO 8601 date and time in UTC."
           },
           "signing_secret": {
-            "type": "string"
+            "type": "string",
+            "description": "The `whsec_` secret used to verify signatures, returned only when you create the endpoint or rotate its secret."
           },
           "previous_secret_expires_at": {
             "type": "string",
             "format": "date-time",
-            "pattern": "Z$"
+            "pattern": "Z$",
+            "description": "The time the previous secret expires, as an ISO 8601 date and time in UTC, returned only after rotation."
           }
         },
         "required": [
@@ -5627,16 +5809,20 @@
         "type": "object",
         "properties": {
           "id": {
-            "$ref": "#/components/schemas/DeliveryId"
+            "$ref": "#/components/schemas/DeliveryId",
+            "description": "The `dlv_` ID of the webhook delivery."
           },
           "object": {
-            "const": "webhook_delivery"
+            "const": "webhook_delivery",
+            "description": "The object type, always `webhook_delivery`."
           },
           "event_id": {
-            "$ref": "#/components/schemas/EventId"
+            "$ref": "#/components/schemas/EventId",
+            "description": "The `evt_` ID of the event."
           },
           "endpoint_id": {
-            "$ref": "#/components/schemas/WebhookId"
+            "$ref": "#/components/schemas/WebhookId",
+            "description": "The `whk_` ID of the webhook endpoint."
           },
           "status": {
             "enum": [
@@ -5644,29 +5830,34 @@
               "sending",
               "delivered",
               "failed"
-            ]
+            ],
+            "description": "The status of the delivery.\n\n- `pending`: The delivery waits for an attempt.\n- `sending`: Rojifi is sending the event.\n- `delivered`: The endpoint accepts the event.\n- `failed`: Rojifi stops retrying the delivery."
           },
           "attempts": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991
+            "maximum": 9007199254740991,
+            "description": "The number of delivery attempts."
           },
           "status_code": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991
+            "maximum": 9007199254740991,
+            "description": "The last HTTP status code from the endpoint, if Rojifi records one."
           },
           "created_at": {
             "type": "string",
             "format": "date-time",
-            "pattern": "Z$"
+            "pattern": "Z$",
+            "description": "The time Rojifi created the delivery, as an ISO 8601 date and time in UTC."
           },
           "next_attempt_at": {
             "type": [
               "string",
               "null"
             ],
-            "format": "date-time"
+            "format": "date-time",
+            "description": "The time the next attempt is due, as an ISO 8601 date and time in UTC, or null when the delivery is no longer pending."
           }
         },
         "required": [
@@ -5696,20 +5887,25 @@
               "insufficient_funds",
               "provider_error",
               "api_error"
-            ]
+            ],
+            "description": "The category of the error.\n\n- `authentication_error`: The request lacks valid credentials.\n- `permission_error`: Your credentials do not grant access to this action.\n- `validation_error`: The request contains missing or invalid input.\n- `not_found`: The requested resource is unavailable.\n- `conflict`: The request conflicts with the current state.\n- `idempotency_error`: The idempotency key is missing or invalid for this request.\n- `rate_limit_error`: The request exceeds a rate limit.\n- `compliance_hold`: A review prevents the request from proceeding.\n- `insufficient_funds`: The available balance is too low.\n- `provider_error`: An external service cannot complete the request.\n- `api_error`: Rojifi cannot complete the request."
           },
           "code": {
-            "type": "string"
+            "type": "string",
+            "description": "The machine-readable code that identifies the error."
           },
           "fields": {
             "type": "array",
-            "items": {}
+            "items": {},
+            "description": "The names or paths of fields with errors, if the response identifies them."
           },
           "next_step": {
-            "type": "string"
+            "type": "string",
+            "description": "The suggested action, if the error includes one."
           },
           "doc_url": {
-            "type": "string"
+            "type": "string",
+            "description": "The URL of help for this error, if the error includes one."
           }
         },
         "required": [
@@ -5721,10 +5917,12 @@
         "type": "object",
         "properties": {
           "status": {
-            "const": "error"
+            "const": "error",
+            "description": "The result of the request, always `error`."
           },
           "message": {
-            "type": "string"
+            "type": "string",
+            "description": "A short message about the result of the request."
           },
           "error": {
             "anyOf": [
@@ -5742,13 +5940,16 @@
                 "properties": {},
                 "required": []
               }
-            ]
+            ],
+            "description": "More details about the error, or null or absent when the response has no details."
           },
           "request_id": {
-            "type": "string"
+            "type": "string",
+            "description": "The `req_` ID that identifies this request, if the response includes it."
           },
           "requestId": {
-            "type": "string"
+            "type": "string",
+            "description": "The `req-` ID that identifies this request, if the response includes it."
           }
         },
         "required": [
@@ -5762,22 +5963,26 @@
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 100
+            "maximum": 100,
+            "description": "The maximum number of results requested per page."
           },
           "has_more": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether more results are available after this page."
           },
           "next_cursor": {
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "The opaque token for the next page, or null when there are no more results."
           },
           "previous_cursor": {
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "The cursor for the previous page, currently always null because paging only moves forward."
           }
         },
         "required": [
@@ -5791,25 +5996,31 @@
         "type": "object",
         "properties": {
           "customerReference": {
-            "type": "string"
+            "type": "string",
+            "description": "The `cus_` or `roji_cust_` ID of the customer."
           },
           "externalReference": {
-            "type": "string"
+            "type": "string",
+            "description": "The reference your account assigns to the customer."
           },
           "type": {
             "enum": [
               "INDIVIDUAL",
               "BUSINESS"
-            ]
+            ],
+            "description": "The type of customer.\n\n- `INDIVIDUAL`: A person.\n- `BUSINESS`: A business."
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "description": "The customer email address."
           },
           "profile": {
-            "$ref": "#/components/schemas/CustomerProfile"
+            "$ref": "#/components/schemas/CustomerProfile",
+            "description": "The personal or business details supplied for the customer."
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "The customer account status, if recorded."
           },
           "id": {
             "type": "string",
@@ -5819,55 +6030,67 @@
           "_id": {
             "type": "string",
             "pattern": "^(cus_|roji_cust_).+",
-            "description": "Another field for the public customer ID."
+            "description": "The same value as `id`, kept for older integrations."
           },
           "object": {
-            "const": "customer"
+            "const": "customer",
+            "description": "The object type, always `customer`."
           },
           "phone": {
-            "type": "string"
+            "type": "string",
+            "description": "The customer phone number, if supplied."
           },
           "checkerStatus": {
-            "type": "string"
+            "type": "string",
+            "description": "The customer verification status, if recorded."
           },
           "metadata": {
-            "type": "object"
+            "type": "object",
+            "description": "The extra information your account supplies for the customer."
           },
           "createdAt": {
-            "type": "string"
+            "type": "string",
+            "description": "The time Rojifi created the customer, as an ISO 8601 date and time in UTC, if recorded."
           },
           "updatedAt": {
-            "type": "string"
+            "type": "string",
+            "description": "The time Rojifi last updated the customer, as an ISO 8601 date and time in UTC, if recorded."
           },
           "documents": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CustomerDocument"
-            }
+            },
+            "description": "The documents uploaded for the customer."
           },
           "rojifiApproval": {
             "type": "object",
             "additionalProperties": false,
             "properties": {
               "approved": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether Rojifi approved the customer, if a decision flag is recorded."
               },
               "status": {
-                "type": "string"
+                "type": "string",
+                "description": "The Rojifi review status, if recorded."
               },
               "approvedAt": {
                 "type": [
                   "string",
                   "null"
-                ]
+                ],
+                "description": "The time Rojifi approved the customer, as an ISO 8601 date and time in UTC, or null or absent if approval is not recorded."
               },
               "submittedAt": {
                 "type": [
                   "string",
                   "null"
-                ]
+                ],
+                "description": "The time you submitted the customer for review, as an ISO 8601 date and time in UTC, or null or absent if submission is not recorded."
               }
-            }
+            },
+            "description": "The review details Rojifi records for the customer."
           },
           "onboarding_status": {
             "type": "string",
@@ -5878,7 +6101,7 @@
               "approved",
               "rejected"
             ],
-            "description": "Rojifi onboarding review status. Submitted means the record is complete and ready for submission from your account."
+            "description": "Rojifi onboarding review status. Submitted means the record is complete and ready for you to submit for review."
           },
           "onboarding_missing": {
             "type": "array",
@@ -5905,32 +6128,43 @@
         "type": "object",
         "properties": {
           "beneficiaryId": {
-            "type": "string"
+            "type": "string",
+            "description": "The `ben_` ID of the beneficiary."
           },
-          "customerId": {},
+          "customerId": {
+            "description": "The customer identifier, when the response includes a customer linked to this beneficiary."
+          },
           "type": {
-            "type": "string"
+            "type": "string",
+            "description": "The person or business type of the beneficiary, if supplied."
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "The name of the beneficiary."
           },
           "currency": {
-            "type": "string"
+            "type": "string",
+            "description": "The three-letter currency code of the beneficiary, if returned."
           },
           "bankName": {
-            "type": "string"
+            "type": "string",
+            "description": "The name of the beneficiary bank, if available."
           },
           "accountNumber": {
-            "type": "string"
+            "type": "string",
+            "description": "The beneficiary bank account number, if available."
           },
           "cnapsCode": {
-            "type": "string"
+            "type": "string",
+            "description": "The Chinese bank clearing code, if supplied."
           },
           "country": {
-            "type": "string"
+            "type": "string",
+            "description": "The country code recorded for the beneficiary, if returned."
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "The beneficiary status, if returned."
           }
         },
         "required": [
@@ -5943,32 +6177,40 @@
         "type": "object",
         "properties": {
           "depositAccountId": {
-            "type": "string"
+            "type": "string",
+            "description": "The `dva_` ID of the deposit account."
           },
           "currency": {
-            "type": "string"
+            "type": "string",
+            "description": "The three-letter currency code."
           },
           "method": {
-            "type": "string"
+            "type": "string",
+            "description": "The method used to receive deposits, if recorded."
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "The deposit account status, if recorded."
           },
           "accountNumber": {
-            "type": "string"
+            "type": "string",
+            "description": "The deposit account number, or null or absent when no account number is assigned."
           },
           "bankName": {
-            "type": "string"
+            "type": "string",
+            "description": "The deposit bank name, or null or absent when no bank name is assigned."
           },
           "id": {
-            "$ref": "#/components/schemas/DepositAccountId"
+            "$ref": "#/components/schemas/DepositAccountId",
+            "description": "The `dva_` ID of the deposit account."
           },
           "_id": {
             "$ref": "#/components/schemas/DepositAccountId",
-            "description": "Another field for the public ID."
+            "description": "The same value as `id`, kept for older integrations."
           },
           "object": {
-            "const": "deposit_account"
+            "const": "deposit_account",
+            "description": "The object type, always `deposit_account`."
           }
         },
         "required": [
@@ -5984,16 +6226,19 @@
         "type": "object",
         "properties": {
           "payoutReference": {
-            "type": "string"
+            "type": "string",
+            "description": "The original reference of the payout."
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "The current status of the payout."
           },
           "source": {
             "type": "object",
             "properties": {
               "currency": {
-                "type": "string"
+                "type": "string",
+                "description": "The three-letter code of the funding currency, if recorded."
               },
               "amount": {
                 "type": "integer",
@@ -6003,15 +6248,17 @@
               "fee": {
                 "type": "integer",
                 "minimum": 0,
-                "description": "The original amount in minor units for an older payout."
+                "description": "The original fee in minor units for an older payout."
               }
             },
-            "required": []
+            "required": [],
+            "description": "The payout funding details, if recorded."
           },
           "destination": {
             "type": "object",
             "properties": {},
-            "required": []
+            "required": [],
+            "description": "The details of where the payout goes, if recorded."
           }
         },
         "required": [
@@ -6030,22 +6277,28 @@
         "type": "object",
         "properties": {
           "line1": {
-            "type": "string"
+            "type": "string",
+            "description": "The first line of the street address, if supplied."
           },
           "line2": {
-            "type": "string"
+            "type": "string",
+            "description": "The second line of the street address, if supplied."
           },
           "city": {
-            "type": "string"
+            "type": "string",
+            "description": "The city in the address, if supplied."
           },
           "state": {
-            "type": "string"
+            "type": "string",
+            "description": "The state or region in the address, if supplied."
           },
           "postalCode": {
-            "type": "string"
+            "type": "string",
+            "description": "The postal code in the address, if supplied."
           },
           "country": {
-            "type": "string"
+            "type": "string",
+            "description": "The country in the address, if supplied."
           }
         },
         "required": [],
@@ -6055,88 +6308,115 @@
         "type": "object",
         "properties": {
           "firstName": {
-            "type": "string"
+            "type": "string",
+            "description": "The person's first name, if supplied."
           },
           "lastName": {
-            "type": "string"
+            "type": "string",
+            "description": "The person's last name, if supplied."
           },
           "middleName": {
-            "type": "string"
+            "type": "string",
+            "description": "The person's middle name, if supplied."
           },
           "dateOfBirth": {
-            "type": "string"
+            "type": "string",
+            "description": "The person's date of birth as a string, if supplied."
           },
           "nationality": {
-            "type": "string"
+            "type": "string",
+            "description": "The person's nationality, if supplied."
           },
           "identificationType": {
-            "type": "string"
+            "type": "string",
+            "description": "The type of identity document, if supplied."
           },
           "identificationNumber": {
-            "type": "string"
+            "type": "string",
+            "description": "The number on the identity document, if supplied."
           },
           "idIssueDate": {
-            "type": "string"
+            "type": "string",
+            "description": "The date the identity document is issued, if supplied."
           },
           "idExpiryDate": {
-            "type": "string"
+            "type": "string",
+            "description": "The date the identity document expires, if supplied."
           },
           "issuedCountry": {
-            "type": "string"
+            "type": "string",
+            "description": "The country that issues the identity document, if supplied."
           },
           "bvn": {
-            "type": "string"
+            "type": "string",
+            "description": "The person's Nigerian Bank Verification Number, if supplied."
           },
           "ssn": {
-            "type": "string"
+            "type": "string",
+            "description": "The person's Social Security number, if supplied."
           },
           "companyName": {
-            "type": "string"
+            "type": "string",
+            "description": "The company's name, if supplied."
           },
           "tradingName": {
-            "type": "string"
+            "type": "string",
+            "description": "The name the business trades under, if supplied."
           },
           "registrationNumber": {
-            "type": "string"
+            "type": "string",
+            "description": "The business registration number, if supplied."
           },
           "businessEntityType": {
-            "type": "string"
+            "type": "string",
+            "description": "The business entity type, if supplied."
           },
           "legalForm": {
-            "type": "string"
+            "type": "string",
+            "description": "The legal form of the business, if supplied."
           },
           "incorporationCountry": {
-            "type": "string"
+            "type": "string",
+            "description": "The country where the company is incorporated, if supplied."
           },
           "dateOfIncorporation": {
-            "type": "string"
+            "type": "string",
+            "description": "The company's incorporation date, if supplied."
           },
           "registrationDate": {
-            "type": "string"
+            "type": "string",
+            "description": "The company's registration date, if supplied."
           },
           "taxIdentificationNumber": {
-            "type": "string"
+            "type": "string",
+            "description": "The business tax identification number, if supplied."
           },
           "businessIndustryType": {
-            "type": "string"
+            "type": "string",
+            "description": "The industry the business reports, if supplied."
           },
           "website": {
-            "type": "string"
+            "type": "string",
+            "description": "The company website address, if supplied."
           },
           "gender": {
             "enum": [
               "Female",
               "Male"
-            ]
+            ],
+            "description": "The gender the person reports, if supplied.\n\n- `Female`: Female.\n- `Male`: Male."
           },
           "residentialAddress": {
-            "$ref": "#/components/schemas/Address"
+            "$ref": "#/components/schemas/Address",
+            "description": "The person's home address, if supplied."
           },
           "registeredAddress": {
-            "$ref": "#/components/schemas/Address"
+            "$ref": "#/components/schemas/Address",
+            "description": "The company's registered address, if supplied."
           },
           "actualOperationsAddress": {
-            "$ref": "#/components/schemas/Address"
+            "$ref": "#/components/schemas/Address",
+            "description": "The address where the company does business, if supplied."
           },
           "directors": {
             "type": "array",
@@ -6144,153 +6424,197 @@
               "type": "object",
               "properties": {
                 "firstName": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The person's first name, if supplied."
                 },
                 "lastName": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The person's last name, if supplied."
                 },
                 "dateOfBirth": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The person's date of birth as a string, if supplied."
                 },
                 "nationality": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The person's nationality, if supplied."
                 },
                 "idNumber": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The number on the identity document, if supplied."
                 },
                 "isDirector": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Whether the person is a director, if recorded."
                 },
                 "isUBO": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Whether the person ultimately owns or controls the company, if recorded."
                 },
                 "middleName": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The person's middle name, if supplied."
                 },
                 "email": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The person's email address, if supplied."
                 },
                 "jobTitle": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The person's job title, if supplied."
                 },
                 "role": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The person's role in the company, if recorded."
                 },
                 "gender": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The gender the person reports, if supplied."
                 },
                 "phoneCode": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The country calling code for the person's phone number, if supplied."
                 },
                 "phoneNumber": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The person's phone number, if supplied."
                 },
                 "idType": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The type of identity document, if supplied."
                 },
                 "bvn": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The person's Nigerian Bank Verification Number, if supplied."
                 },
                 "ssn": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The person's Social Security number, if supplied."
                 },
                 "issuedCountry": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The country that issues the identity document, if supplied."
                 },
                 "streetAddress": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The person's street address, if supplied."
                 },
                 "city": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The city in the address, if supplied."
                 },
                 "state": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The state or region in the address, if supplied."
                 },
                 "postalCode": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The postal code in the address, if supplied."
                 },
                 "country": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The country in the address, if supplied."
                 },
                 "isShareholder": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Whether the person is a shareholder, if recorded."
                 },
                 "isBusinessContact": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Whether the person is a contact for the company, if recorded."
                 },
                 "isVerificationComplete": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Whether verification is complete for the person, if recorded."
                 },
                 "shareholderPercentage": {
-                  "type": "number"
+                  "type": "number",
+                  "description": "The person's share of ownership as a percentage from 0 to 100, if recorded."
                 },
                 "sourceOfWealthExplanation": {
                   "type": "array",
                   "items": {
                     "type": "string"
-                  }
+                  },
+                  "description": "The explanations the person gives for their sources of wealth, if supplied."
                 },
                 "issueDate": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The date the identity document is issued, if supplied."
                 },
                 "expiryDate": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The date the identity document expires, if supplied."
                 }
               },
               "required": [],
               "additionalProperties": false
-            }
+            },
+            "description": "The people associated with the company, such as directors or beneficial owners, if recorded."
           },
           "companyActivity": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "The activities the company reports, if supplied."
           },
           "sourceOfWealth": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "The sources of wealth the company reports, if supplied."
           },
           "anticipatedSourceOfFunds": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "The expected sources of the company's funds, if supplied."
           },
           "countriesOfOperations": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "The countries where the company does business, if supplied."
           },
           "shareCapital": {
-            "type": "number"
+            "type": "number",
+            "description": "The share capital the company reports, if supplied."
           },
           "lastYearTurnover": {
-            "type": "number"
+            "type": "number",
+            "description": "The turnover the company reports for the previous year, if supplied."
           },
           "companyAssets": {
-            "type": "number"
+            "type": "number",
+            "description": "The value of the assets the company reports, if supplied."
           },
           "expectedMonthlyInboundFiatPayments": {
-            "type": "number"
+            "type": "number",
+            "description": "The expected monthly value of incoming payments in government-issued currency, if supplied."
           },
           "expectedMonthlyOutboundFiatPayments": {
-            "type": "number"
+            "type": "number",
+            "description": "The expected monthly value of outgoing payments in government-issued currency, if supplied."
           },
           "taxIdentificationNumberVerified": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the business tax identification number is verified, if recorded."
           },
           "actualOperationsAndRegisteredAddressesMatch": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the company's place of business and registered address are the same, if recorded."
           },
           "companyProvideRegulatedFinancialServices": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the company provides regulated financial services, if recorded."
           },
           "directorOrBeneficialOwnerIsPEPOrUSPerson": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a director or beneficial owner is a politically exposed person or a US person, if recorded."
           }
         },
         "required": [],
@@ -6301,28 +6625,36 @@
         "type": "object",
         "properties": {
           "corridor": {
-            "type": "string"
+            "type": "string",
+            "description": "The payout route, if supplied."
           },
           "currency": {
-            "type": "string"
+            "type": "string",
+            "description": "The three-letter code of the payout pricing currency, if supplied."
           },
           "beneficiary_type": {
-            "type": "string"
+            "type": "string",
+            "description": "The person or business type of the beneficiary, if supplied."
           },
           "beneficiary_name": {
-            "type": "string"
+            "type": "string",
+            "description": "The name of the beneficiary, if supplied."
           },
           "bank_name": {
-            "type": "string"
+            "type": "string",
+            "description": "The name of the beneficiary bank, if available."
           },
           "account_number": {
-            "type": "string"
+            "type": "string",
+            "description": "The beneficiary bank account number, if available."
           },
           "cnaps_code": {
-            "type": "string"
+            "type": "string",
+            "description": "The Chinese bank clearing code, if supplied."
           },
           "payment_purpose": {
-            "type": "string"
+            "type": "string",
+            "description": "The reason supplied for the payout, if one is given."
           }
         },
         "required": []
@@ -6331,26 +6663,32 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "The deposit ID, which can start with `dep_`, `DEP-` or `SIM-DEP-`, or use a supplied reference."
           },
           "_id": {
             "type": "string",
-            "description": "Another field for depositReference."
+            "description": "The same value as `depositReference`, kept for older integrations."
           },
           "object": {
-            "const": "deposit"
+            "const": "deposit",
+            "description": "The object type, always `deposit`."
           },
           "depositReference": {
-            "type": "string"
+            "type": "string",
+            "description": "The deposit ID, which can start with `dep_`, `DEP-` or `SIM-DEP-`, or use a supplied reference."
           },
           "currency": {
-            "type": "string"
+            "type": "string",
+            "description": "The three-letter currency code."
           },
           "amount": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The deposit amount in minor units."
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "The current status of the deposit, if recorded."
           },
           "customerId": {
             "type": "string",
@@ -6358,31 +6696,40 @@
             "description": "The public customer ID. You can also use an existing roji_cust_ reference."
           },
           "ownerType": {
-            "type": "string"
+            "type": "string",
+            "description": "Whether the deposit belongs to your account or a customer, if recorded."
           },
           "depositAccountId": {
-            "type": "string"
+            "type": "string",
+            "description": "The `dva_` ID of the receiving deposit account, absent if the deposit has no assigned account."
           },
           "accountNumber": {
-            "type": "string"
+            "type": "string",
+            "description": "The receiving bank account number, absent when the deposit has no account details."
           },
           "bankName": {
-            "type": "string"
+            "type": "string",
+            "description": "The receiving bank name, absent when the deposit has no bank details."
           },
           "senderName": {
-            "type": "string"
+            "type": "string",
+            "description": "The name recorded for the sender, if available."
           },
           "reference": {
-            "type": "string"
+            "type": "string",
+            "description": "The payment reference recorded for the deposit, if available."
           },
           "settledAt": {
-            "type": "string"
+            "type": "string",
+            "description": "The time the deposit settled, as an ISO 8601 date and time in UTC, if recorded."
           },
           "createdAt": {
-            "type": "string"
+            "type": "string",
+            "description": "The time Rojifi created the deposit, as an ISO 8601 date and time in UTC, if recorded."
           },
           "simulated": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the deposit is a simulation, if this flag is recorded."
           }
         },
         "required": [
@@ -6402,19 +6749,24 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^doc_"
+            "pattern": "^doc_",
+            "description": "The `doc_` ID of the customer document."
           },
           "displayName": {
-            "type": "string"
+            "type": "string",
+            "description": "The display name recorded for the document or a name based on its type."
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "description": "The type of customer document."
           },
           "verificationStatus": {
-            "type": "string"
+            "type": "string",
+            "description": "The verification status of the customer document."
           },
           "uploadedAt": {
-            "type": "string"
+            "type": "string",
+            "description": "The time you uploaded the document, as an ISO 8601 date and time in UTC, if recorded."
           }
         },
         "required": [
@@ -6430,30 +6782,37 @@
         "additionalProperties": false,
         "properties": {
           "id": {
-            "$ref": "#/components/schemas/TransactionId"
+            "$ref": "#/components/schemas/TransactionId",
+            "description": "The `txn_` ID of the transaction."
           },
           "object": {
-            "const": "transaction"
+            "const": "transaction",
+            "description": "The object type, always `transaction`."
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "The current status of the payout."
           },
           "source_amount": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The payout amount in USD minor units before fees."
           },
           "fee": {
-            "$ref": "#/components/schemas/Amount"
+            "$ref": "#/components/schemas/Amount",
+            "description": "The payout fee in USD minor units."
           },
           "target_amount": {
             "$ref": "#/components/schemas/PayoutPriceAmount",
-            "description": "Same value as price_amount."
+            "description": "The CNY payout price in minor units, the same value as `price_amount`."
           },
           "created_at": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "The time Rojifi created the payout, as an ISO 8601 date and time in UTC."
           },
           "price_amount": {
-            "$ref": "#/components/schemas/PayoutPriceAmount"
+            "$ref": "#/components/schemas/PayoutPriceAmount",
+            "description": "The CNY payout price in minor units."
           },
           "exchange_rate": {
             "type": "string",
@@ -6461,7 +6820,8 @@
             "description": "Customer payout price rate in CNY per USD, before fees."
           },
           "delivery_amount": {
-            "$ref": "#/components/schemas/PayoutDeliveryAmount"
+            "$ref": "#/components/schemas/PayoutDeliveryAmount",
+            "description": "The USD amount for the beneficiary in minor units, absent if the payout has no saved USD delivery amount."
           }
         },
         "required": [
@@ -6487,7 +6847,8 @@
             "type": "object",
             "properties": {
               "currency": {
-                "const": "CNY"
+                "const": "CNY",
+                "description": "The three-letter payout pricing currency code, always `CNY`."
               }
             }
           }
@@ -6503,7 +6864,8 @@
             "type": "object",
             "properties": {
               "currency": {
-                "const": "USD"
+                "const": "USD",
+                "description": "The three-letter payout delivery currency code, always `USD`."
               }
             }
           }
@@ -6584,47 +6946,59 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "object",
                   "properties": {
                     "service": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The name of the API service, if returned."
                     },
                     "version": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The version of the API, if returned."
                     },
                     "corridor": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The payout route reported by the health check, if returned."
                     },
                     "provider": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The name of the external service, if the health check includes it."
                     },
                     "timestamp": {
                       "type": "string",
                       "format": "date-time",
-                      "pattern": "Z$"
+                      "pattern": "Z$",
+                      "description": "The time Rojifi checks the API, as an ISO 8601 date and time in UTC, if returned."
                     }
                   },
-                  "required": []
+                  "required": [],
+                  "description": "The API health information."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -6670,19 +7044,23 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/CurrencyEntry"
-                  }
+                  },
+                  "description": "The currencies and available quote routes for your account."
                 },
                 "request_id": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req_` ID that identifies this request."
                 }
               },
               "required": [
@@ -6729,30 +7107,37 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/Wallet"
-                  }
+                  },
+                  "description": "The wallets and balances for your account."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -6798,27 +7183,34 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "$ref": "#/components/schemas/Wallet"
+                  "$ref": "#/components/schemas/Wallet",
+                  "description": "The requested wallet and its balances."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -6864,16 +7256,20 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "$ref": "#/components/schemas/Quote"
+                  "$ref": "#/components/schemas/Quote",
+                  "description": "The quote and its pricing details."
                 },
                 "request_id": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req_` ID that identifies this request."
                 }
               },
               "required": [
@@ -6920,10 +7316,12 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "object",
@@ -6932,49 +7330,60 @@
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Customer"
-                      }
+                      },
+                      "description": "The customers on this page."
                     },
                     "pagination": {
                       "type": "object",
                       "properties": {
                         "page": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "The current page number, starting at 1."
                         },
                         "limit": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "The maximum number of results requested per page."
                         },
                         "total": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 9007199254740991,
+                          "description": "The total number of results that match the request."
                         },
                         "pages": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 9007199254740991,
+                          "description": "The total number of pages of matching results."
                         }
                       },
-                      "required": []
+                      "required": [],
+                      "description": "The page number, page size and total counts."
                     }
                   },
                   "required": [
                     "customers",
                     "pagination"
-                  ]
+                  ],
+                  "description": "The results on this page and the page details."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -7020,27 +7429,34 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "$ref": "#/components/schemas/Customer"
+                  "$ref": "#/components/schemas/Customer",
+                  "description": "The customer details."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -7086,29 +7502,36 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The result of the document upload, deposit request or request for deposit instructions."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -7154,10 +7577,12 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "object",
@@ -7166,26 +7591,32 @@
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Wallet"
-                      }
+                      },
+                      "description": "The wallets and balances for the customer."
                     }
                   },
                   "required": [
                     "wallets"
-                  ]
+                  ],
+                  "description": "The wallets and balances for the customer."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -7231,30 +7662,37 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/DepositAccount"
-                  }
+                  },
+                  "description": "The deposit accounts that match the request."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -7300,27 +7738,34 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "$ref": "#/components/schemas/DepositAccount"
+                  "$ref": "#/components/schemas/DepositAccount",
+                  "description": "The deposit account details."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -7366,10 +7811,12 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "object",
@@ -7378,49 +7825,60 @@
                       "type": "object",
                       "properties": {
                         "page": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "The current page number, starting at 1."
                         },
                         "limit": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "The maximum number of results requested per page."
                         },
                         "total": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 9007199254740991,
+                          "description": "The total number of results that match the request."
                         },
                         "pages": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 9007199254740991,
+                          "description": "The total number of pages of matching results."
                         }
                       },
-                      "required": []
+                      "required": [],
+                      "description": "The page number, page size and total counts."
                     },
                     "items": {
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Beneficiary"
-                      }
+                      },
+                      "description": "The beneficiaries on this page."
                     }
                   },
                   "required": [
                     "items",
                     "pagination"
-                  ]
+                  ],
+                  "description": "The results on this page and the page details."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -7466,27 +7924,34 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "$ref": "#/components/schemas/Beneficiary"
+                  "$ref": "#/components/schemas/Beneficiary",
+                  "description": "The beneficiary details."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -7532,10 +7997,12 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 }
               },
               "required": [
@@ -7580,10 +8047,12 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "object",
@@ -7592,49 +8061,60 @@
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Deposit"
-                      }
+                      },
+                      "description": "The deposits on this page."
                     },
                     "pagination": {
                       "type": "object",
                       "properties": {
                         "page": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "The current page number, starting at 1."
                         },
                         "limit": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "The maximum number of results requested per page."
                         },
                         "total": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 9007199254740991,
+                          "description": "The total number of results that match the request."
                         },
                         "pages": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 9007199254740991,
+                          "description": "The total number of pages of matching results."
                         }
                       },
-                      "required": []
+                      "required": [],
+                      "description": "The page details, absent when the response puts page fields directly under data."
                     }
                   },
                   "required": [
                     "deposits",
                     "pagination"
-                  ]
+                  ],
+                  "description": "The results on this page and the page details."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -7680,27 +8160,34 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "$ref": "#/components/schemas/Deposit"
+                  "$ref": "#/components/schemas/Deposit",
+                  "description": "The deposit details."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -7746,10 +8233,12 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "object",
@@ -7765,49 +8254,60 @@
                             "$ref": "#/components/schemas/Transaction"
                           }
                         ]
-                      }
+                      },
+                      "description": "The payouts on this page."
                     },
                     "pagination": {
                       "type": "object",
                       "properties": {
                         "page": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "The current page number, starting at 1, absent when the payout list omits page numbers."
                         },
                         "limit": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "The maximum number of payouts in the list."
                         },
                         "total": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 9007199254740991,
+                          "description": "The total number of results that match the request."
                         },
                         "pages": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 9007199254740991,
+                          "description": "The total number of pages of matching results, absent when the payout list omits page numbers."
                         }
                       },
-                      "required": []
+                      "required": [],
+                      "description": "The result limit and counts for the payout list."
                     }
                   },
                   "required": [
                     "payouts",
                     "pagination"
-                  ]
+                  ],
+                  "description": "The results on this page and the page details."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -7853,10 +8353,12 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "anyOf": [
@@ -7866,21 +8368,26 @@
                     {
                       "$ref": "#/components/schemas/Transaction"
                     }
-                  ]
+                  ],
+                  "description": "The payout details."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -7960,10 +8467,12 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "object",
@@ -7979,49 +8488,60 @@
                             "$ref": "#/components/schemas/Transaction"
                           }
                         ]
-                      }
+                      },
+                      "description": "The transactions on this page."
                     },
                     "pagination": {
                       "type": "object",
                       "properties": {
                         "page": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "The current page number, starting at 1."
                         },
                         "limit": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "The maximum number of results requested per page."
                         },
                         "total": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 9007199254740991,
+                          "description": "The total number of results that match the request."
                         },
                         "pages": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 9007199254740991,
+                          "description": "The total number of pages of matching results."
                         }
                       },
-                      "required": []
+                      "required": [],
+                      "description": "The page number, page size and total counts."
                     }
                   },
                   "required": [
                     "transactions",
                     "pagination"
-                  ]
+                  ],
+                  "description": "The results on this page and the page details."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -8067,33 +8587,41 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "object",
                   "properties": {
                     "quoteId": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The `qte_` ID of the quote."
                     },
                     "fromAmount": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "The quoted source amount in major units."
                     },
                     "toAmount": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "The quoted target amount in major units."
                     },
                     "rate": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "The quoted rate as a number in target currency units per source currency unit."
                     },
                     "fee": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "The quoted fee in major units of the source currency, if returned."
                     },
                     "expiresAt": {
                       "type": "string",
                       "format": "date-time",
-                      "pattern": "Z$"
+                      "pattern": "Z$",
+                      "description": "The time the quote expires, as an ISO 8601 date and time in UTC, if returned."
                     }
                   },
                   "required": [
@@ -8101,21 +8629,26 @@
                     "fromAmount",
                     "toAmount",
                     "rate"
-                  ]
+                  ],
+                  "description": "The quote and its pricing details."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -8161,27 +8694,34 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "$ref": "#/components/schemas/Swap"
+                  "$ref": "#/components/schemas/Swap",
+                  "description": "The swap details."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -8227,10 +8767,12 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "object",
@@ -8239,49 +8781,60 @@
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Swap"
-                      }
+                      },
+                      "description": "The swaps on this page."
                     },
                     "pagination": {
                       "type": "object",
                       "properties": {
                         "page": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "The current page number, starting at 1."
                         },
                         "limit": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "The maximum number of results requested per page."
                         },
                         "total": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 9007199254740991,
+                          "description": "The total number of results that match the request."
                         },
                         "pages": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 9007199254740991,
+                          "description": "The total number of pages of matching results."
                         }
                       },
-                      "required": []
+                      "required": [],
+                      "description": "The page number, page size and total counts."
                     }
                   },
                   "required": [
                     "items",
                     "pagination"
-                  ]
+                  ],
+                  "description": "The results on this page and the page details."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -8327,27 +8880,34 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "$ref": "#/components/schemas/Transfer"
+                  "$ref": "#/components/schemas/Transfer",
+                  "description": "The transfer details."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -8393,10 +8953,12 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "object",
@@ -8405,49 +8967,60 @@
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Transfer"
-                      }
+                      },
+                      "description": "The transfers on this page."
                     },
                     "pagination": {
                       "type": "object",
                       "properties": {
                         "page": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "The current page number, starting at 1."
                         },
                         "limit": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "The maximum number of results requested per page."
                         },
                         "total": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 9007199254740991,
+                          "description": "The total number of results that match the request."
                         },
                         "pages": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 9007199254740991,
+                          "description": "The total number of pages of matching results."
                         }
                       },
-                      "required": []
+                      "required": [],
+                      "description": "The page number, page size and total counts."
                     }
                   },
                   "required": [
                     "items",
                     "pagination"
-                  ]
+                  ],
+                  "description": "The results on this page and the page details."
                 },
                 "code": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "The success code in the response body, if included."
                 },
                 "requestId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req-` ID that identifies this request, if the response includes it."
                 },
                 "timestamp": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format, if included."
                 },
                 "pagination": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The page details, if the response includes them here."
                 }
               },
               "required": [
@@ -8493,30 +9066,36 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/Event"
-                  }
+                  },
+                  "description": "The events on this page."
                 },
                 "request_id": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req_` ID that identifies this request."
                 },
                 "meta": {
                   "type": "object",
                   "properties": {
                     "pagination": {
-                      "$ref": "#/components/schemas/Pagination"
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "The page limit and cursors for this list."
                     }
                   },
                   "required": [
                     "pagination"
-                  ]
+                  ],
+                  "description": "The page details for this list."
                 }
               },
               "required": [
@@ -8564,30 +9143,36 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/Webhook"
-                  }
+                  },
+                  "description": "The webhook endpoints on this page."
                 },
                 "request_id": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req_` ID that identifies this request."
                 },
                 "meta": {
                   "type": "object",
                   "properties": {
                     "pagination": {
-                      "$ref": "#/components/schemas/Pagination"
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "The page limit and cursors for this list."
                     }
                   },
                   "required": [
                     "pagination"
-                  ]
+                  ],
+                  "description": "The page details for this list."
                 }
               },
               "required": [
@@ -8635,16 +9220,20 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "$ref": "#/components/schemas/Webhook"
+                  "$ref": "#/components/schemas/Webhook",
+                  "description": "The webhook endpoint details."
                 },
                 "request_id": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req_` ID that identifies this request."
                 }
               },
               "required": [
@@ -8691,30 +9280,36 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/Delivery"
-                  }
+                  },
+                  "description": "The webhook deliveries on this page."
                 },
                 "request_id": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req_` ID that identifies this request."
                 },
                 "meta": {
                   "type": "object",
                   "properties": {
                     "pagination": {
-                      "$ref": "#/components/schemas/Pagination"
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "The page limit and cursors for this list."
                     }
                   },
                   "required": [
                     "pagination"
-                  ]
+                  ],
+                  "description": "The page details for this list."
                 }
               },
               "required": [
@@ -8762,18 +9357,22 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "required": []
+                  "required": [],
+                  "description": "The queued webhook test or retry details."
                 },
                 "request_id": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req_` ID that identifies this request."
                 }
               },
               "required": [
@@ -8820,32 +9419,39 @@
               "type": "object",
               "properties": {
                 "status": {
-                  "const": "success"
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
                 },
                 "message": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "A short message about the result of the request."
                 },
                 "data": {
                   "type": "object",
                   "properties": {
                     "id": {
-                      "$ref": "#/components/schemas/WebhookId"
+                      "$ref": "#/components/schemas/WebhookId",
+                      "description": "The `whk_` ID of the webhook endpoint."
                     },
                     "object": {
-                      "const": "webhook_endpoint"
+                      "const": "webhook_endpoint",
+                      "description": "The object type, always `webhook_endpoint`."
                     },
                     "deleted": {
-                      "const": true
+                      "const": true,
+                      "description": "Whether Rojifi deletes the endpoint, always true."
                     }
                   },
                   "required": [
                     "id",
                     "object",
                     "deleted"
-                  ]
+                  ],
+                  "description": "The details of the deleted webhook endpoint."
                 },
                 "request_id": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The `req_` ID that identifies this request."
                 }
               },
               "required": [
