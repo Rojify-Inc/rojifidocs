@@ -3,25 +3,30 @@ title: "Documents and review"
 description: "Update the profile, upload documents and check the review status."
 ---
 
-After you [create a customer](/guides/customers/create-a-customer), supply the profile and documents for review.
+After you [create a customer](/guides/customers/create-a-customer), complete the business profile and upload the files for review.
 
 ## Update the profile and upload documents
 
 Use [Update customer](/api-reference/customers/patch-customers-id) to change contact details and profile fields before approval. If you send `profile.directors`, send the full replacement array.
 
-Use [Upload document](/api-reference/customers/post-customers-id-documents) to send one file at a time. The multipart fields are `file` and `documentType`. The maximum file size is 20 MiB. Use synthetic documents in sandbox.
+Use [Upload document](/api-reference/customers/post-customers-id-documents) to send one file at a time. Send `file` and `documentType` as multipart fields. The maximum file size is 20 MiB. Use synthetic documents in sandbox.
+
+The business checklist requires `CERT_INCORPORATION`, `MEMORANDUM_OF_ASSOCIATION`, `STATUS_REPORT`, `PROOF_OF_ADDRESS` for the company, `PROOF_OF_WEALTH`, `PROOF_OF_FUNDS`, and `DIRECTORS_REGISTRY`.
+
+Upload a `DIRECTOR_ID` for each director. Set the multipart field `directorId` to the person's `id` from `profile.directors`. You can omit `directorId` when the business has one director. Use `DIRECTOR_ID_BACK` and `DIRECTOR_PROOF_OF_ADDRESS` for additional director files when needed.
 
 ```bash
 curl --fail-with-body "https://sandbox.rojifi.com/v1/customers/${CUSTOMER_ID}/documents" \
   -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
-  -F 'documentType=PASSPORT' \
-  -F 'file=@./sample-passport.pdf;type=application/pdf'
+  -F 'documentType=DIRECTOR_ID' \
+  -F "directorId=${DIRECTOR_ID}" \
+  -F 'file=@./specimen-director-id.png;type=image/png'
 ```
 
 ## Submit and monitor review
 
-Call [Submit customer](/api-reference/customers/post-customers-id-submit) when the profile and documents are ready. This puts the Rojifi review into `UNDER_REVIEW`. A submission does not establish approval or downstream verification. When a rejected profile needs correction, update it before you submit again.
+Call [Submit customer](/api-reference/customers/post-customers-id-submit) when the business profile and documents are ready. The response shows `onboarding_status: under_review`. An incomplete business returns HTTP 422 with `customer_onboarding_incomplete` and `data.missing`. Submitting an individual returns HTTP 422 with `individual_onboarding_not_supported`. When a rejected profile needs correction, update it before you submit again.
 
-Use [Get customer](/api-reference/customers/get-customers-id) to check both `rojifiApproval` and `checkerStatus` before you rely on a customer's eligibility. Some money operations also check the customer's active or frozen state when you submit the request.
+Use [Get customer](/api-reference/customers/get-customers-id) to check `onboarding_status` and `checkerStatus` before you rely on a customer's eligibility. Some money operations also check the customer's active or frozen state when you submit the request.
 
 Subscribe to `customer.created`, `customer.updated`, `customer.under_review`, `customer.verified`, `customer.rejected` and `customer.action_required` as needed. See [Webhook events](/guides/webhooks/event-types/customer-events) for the difference between review and verification in an event snapshot. Read the latest customer record if events arrive out of order.
