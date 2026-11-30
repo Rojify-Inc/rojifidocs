@@ -1,0 +1,31 @@
+---
+title: "Set up webhooks"
+description: "Register a webhook endpoint and select event types."
+---
+
+Call [Create webhook endpoint](/api-reference/webhooks/post-webhooks) with a public receiver URL and an array of [event types](/guides/webhooks/set-up-webhooks#event-types). Use HTTPS.
+
+Sandbox also accepts HTTP. The service refuses local and private addresses.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhooks' \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -H 'Content-Type: application/json' \
+  --data '{"url":"https://hooks.example.com/rojifi","events":["customer.verified","deposit.successful"],"status":"active"}'
+```
+
+Save `data.id` and `data.signing_secret` securely. Each endpoint has its own secret. The API returns it only on creation or rotation. Use [List](/api-reference/webhooks/get-webhooks), [Get](/api-reference/webhooks/get-webhooks-id), [Update](/api-reference/webhooks/patch-webhooks-id) and [Delete endpoint](/api-reference/webhooks/delete-webhooks-id) to manage subscriptions. New endpoints receive matching events created after registration. Use [Send test webhook](/api-reference/webhooks/post-webhooks-id-test) to queue a test.
+
+## Event types
+
+[Register an endpoint](/api-reference/webhooks/post-webhooks) with the types you want to receive. [List events](/api-reference/events/get-events) returns the same event objects sent to webhooks. It supports `type`, `created_from`, `created_to`, `limit` and `cursor`.
+
+An event includes `id`, `object: "event"`, `type`, `environment`, `created_at` in UTC and a resource snapshot in `data`. Deduplicate by the top-level `id`. Use `data.id` for the resource lookup. The examples show the data sent for each resource family.
+
+- [Customer events](/guides/webhooks/event-types/customer-events)
+- [Deposit events](/guides/webhooks/event-types/deposit-events)
+- [Beneficiary events](/guides/webhooks/event-types/beneficiary-events)
+- [Payout events](/guides/webhooks/event-types/payout-events)
+- [Test event](/guides/webhooks/event-types/test-event)
+
+Next, [verify webhook signatures](/guides/webhooks/verify-signatures).

@@ -1,0 +1,20 @@
+---
+title: "Transfers"
+description: "Move one currency between eligible wallets."
+---
+
+[Create transfer](/api-reference/transfers/post-transfers) moves one currency between eligible wallets. Use `TENANT_TO_CUSTOMER` with a `destinationCustomerId`, or `CUSTOMER_TO_CUSTOMER` with both `sourceCustomerId` and `destinationCustomerId`.
+
+The currency in the amount object must match `currency`. Customer-to-tenant transfers are unavailable.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/transfers' \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -H 'Idempotency-Key: transfer-001' \
+  -H 'Content-Type: application/json' \
+  --data "{\"direction\":\"TENANT_TO_CUSTOMER\",\"destinationCustomerId\":\"${CUSTOMER_ID}\",\"currency\":\"NGN\",\"amount\":{\"value\":125000,\"currency\":\"NGN\"}}"
+```
+
+Use [List transfers](/api-reference/transfers/get-transfers) and [Get transfer](/api-reference/transfers/get-transfers-id) to read the result.
+
+See [Balances](/guides/balances-and-transactions/balances) for the funds available to transfer.

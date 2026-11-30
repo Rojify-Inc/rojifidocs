@@ -1,0 +1,48 @@
+---
+title: "Verify signatures"
+description: "Check webhook signatures with the endpoint signing secret."
+---
+
+Read `Rojifi-Signature`, which has the form `t=<unix-seconds>,v1=<hex>`. Compute HMAC-SHA256 with the endpoint secret over the exact bytes of the timestamp, a dot, and the raw request body.
+
+During rotation the header can include two `v1` entries. Accept a match against any active secret for that endpoint.
+
+This Node.js function takes the unparsed body as a `Buffer`, the signature header as a string, and the active endpoint secrets as an array of strings. It uses a five-minute tolerance as an example receiver policy.
+
+```javascript
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+export function verifyRojifiWebhook(rawBody, header, secrets) {
+  if (!Buffer.isBuffer(rawBody) || typeof header !== 'string') return false;
+
+  const fields = header.split(',').map((field) => field.trim());
+  const timestamps = fields.filter((field) => field.startsWith('t='));
+  if (timestamps.length !== 1) return false;
+
+  const timestamp = timestamps[0].slice(2);
+  if (!/^\d+$/.test(timestamp)) return false;
+
+  const seconds = Number(timestamp);
+  const now = Math.floor(Date.now() / 1000);
+  if (!Number.isSafeInteger(seconds) || Math.abs(now - seconds) > 300) {
+    return false;
+  }
+
+  const signatures = fields
+    .filter((field) => /^v1=[a-f0-9]{64}$/i.test(field))
+    .map((field) => Buffer.from(field.slice(3), 'hex'));
+
+  return secrets.some((secret) => {
+    const expected = createHmac('sha256', secret)
+      .update(`${timestamp}.`)
+      .update(rawBody)
+      .digest();
+
+    return signatures.some((signature) => timingSafeEqual(signature, expected));
+  });
+}
+```
+
+Verify before you parse JSON. Store the event `id` with your processing record and apply the handler only once for each ID. Return 2xx after you accept the event. [Rotate secret](/api-reference/webhooks/post-webhooks-id-rotate-secret) accepts `overlap_seconds` from 60 to 86,400 and defaults to 3,600. Keep accepting the old secret during the overlap.
+
+See [Retries and replay](/guides/webhooks/retries-and-replay) for repeat deliveries.

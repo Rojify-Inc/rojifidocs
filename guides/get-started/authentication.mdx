@@ -3,7 +3,9 @@ title: "Authentication"
 description: "Use a sandbox API key and assign the scopes your integration needs."
 ---
 
-Create and manage API keys in the Rojifi dashboard. A sandbox key starts with `roji_test_`. Store its secret on your server and send it directly as `Authorization: Bearer <key>`. The secret appears once when you create or rotate the key. The [health check](/api-reference/health/get-health) needs no key.
+Create and manage API keys in the Rojifi dashboard. A sandbox key starts with `roji_test_`.
+
+Store its secret on your server. Send it directly as `Authorization: Bearer <key>`. The secret appears once when you create or rotate the key. The [health check](/api-reference/health/get-health) needs no key.
 
 Set `ROJIFI_API_KEY` in your server environment. This Node.js example calls [List currencies](/api-reference/currencies/get-currencies):
 
@@ -43,3 +45,5 @@ HTTP 401 can indicate an invalid, expired, revoked or wrong-environment key. HTT
 Send `Content-Type: application/json` for JSON bodies. For document upload, let your HTTP client set the multipart content type and boundary. Add `Idempotency-Key` where the reference requires it. You can send `X-Request-Id` on operations that document it.
 
 Rotate the key in the dashboard and store the replacement secret when it appears. The replacement keeps the scopes, IP restrictions and expiry. You can configure an overlap of up to seven days, subject to the original key's expiry. Deploy and test the replacement during that interval, then revoke the old key if it is still active.
+
+Next, [test in the sandbox](/guides/get-started/sandbox-testing).

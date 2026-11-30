@@ -1,0 +1,12 @@
+---
+title: "Swaps"
+description: "Use a quote to exchange funds between NGN and USD."
+---
+
+Request `purpose: "swap"` for NGN to USD or USD to NGN when the [currency catalogue](/api-reference/currencies/get-currencies) shows the corridor is enabled.
+
+Omit `customer_id` for a tenant-owned quote. Set it for a customer-owned quote. Send the returned quote ID as `quoteId` to [Create swap](/api-reference/swaps/post-swaps) with a new idempotency key. The service debits the source principal and source-currency fee and credits the target wallet.
+
+[Create legacy swap quote](/api-reference/swaps/post-swaps-quotes) also supports swap quotes with numeric major-unit inputs. Use [List swaps](/api-reference/swaps/get-swaps) and [Get swap](/api-reference/swaps/get-swaps-id) to read the result.
+
+See [Quotes](/guides/move-money/quotes) for amount types and quote expiry.

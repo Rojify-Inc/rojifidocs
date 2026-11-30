@@ -1,0 +1,27 @@
+---
+title: "Documents and review"
+description: "Update the profile, upload documents and check the review status."
+---
+
+After you [create a customer](/guides/customers/create-a-customer), supply the profile and documents for review.
+
+## Update the profile and upload documents
+
+Use [Update customer](/api-reference/customers/patch-customers-id) to change contact details and profile fields before approval. If you send `profile.directors`, send the full replacement array.
+
+Use [Upload document](/api-reference/customers/post-customers-id-documents) to send one file at a time. The multipart fields are `file` and `documentType`. The maximum file size is 20 MiB. Use synthetic documents in sandbox.
+
+```bash
+curl --fail-with-body "https://sandbox.rojifi.com/v1/customers/${CUSTOMER_ID}/documents" \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -F 'documentType=PASSPORT' \
+  -F 'file=@./sample-passport.pdf;type=application/pdf'
+```
+
+## Submit and monitor review
+
+Call [Submit customer](/api-reference/customers/post-customers-id-submit) when the profile and documents are ready. This puts the Rojifi review into `UNDER_REVIEW`. A submission does not establish approval or downstream verification. When a rejected profile needs correction, update it before you submit again.
+
+Use [Get customer](/api-reference/customers/get-customers-id) to check both `rojifiApproval` and `checkerStatus` before you rely on a customer's eligibility. Some money operations also check the customer's active or frozen state when you submit the request.
+
+Subscribe to `customer.created`, `customer.updated`, `customer.under_review`, `customer.verified`, `customer.rejected` and `customer.action_required` as needed. See [Webhook events](/guides/webhooks/event-types/customer-events) for the difference between review and verification in an event snapshot. Read the latest customer record if events arrive out of order.

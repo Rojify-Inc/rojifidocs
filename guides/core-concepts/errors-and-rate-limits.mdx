@@ -1,0 +1,12 @@
+---
+title: "Errors and rate limits"
+description: "Read API errors, request IDs and rate limit headers."
+---
+
+Check the HTTP status before you use the response. Standard errors can include `error.type`, `error.code` and `error.fields`.
+
+Legacy errors can use a string or another error shape. Save the response request ID when available.
+
+Authenticated traffic counts toward a per-key and a per-tenant budget. The defaults are 120 per key and 600 per tenant per 60 seconds. The service can configure these limits. `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` describe the tighter budget. Reset uses UTC epoch seconds. HTTP 429 means `rate_limited`. Wait for the number of seconds in `Retry-After` before you retry.
+
+See [Authentication](/guides/get-started/authentication) for headers and scopes.

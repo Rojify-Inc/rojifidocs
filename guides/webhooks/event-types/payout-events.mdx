@@ -1,0 +1,98 @@
+---
+title: "Payout events"
+description: "Read payout snapshots and track status changes."
+---
+
+Use payout events to track the status of a payout.
+
+Use `data.id` with [Get payout](/api-reference/payouts/get-payouts-id). A current order uses a `txn_` ID. In a current China payout, `amount` and `fee` are USD, `price_amount` and `destination_amount` show the CNY price, and `exchange_rate` is CNY per USD. `delivery_amount`, if present, is USD. Older records can include `reference` and omit the newer price and delivery fields. Amount objects use minor units.
+
+```json
+{
+  "id": "txn_example",
+  "object": "payout",
+  "status": "queued",
+  "amount": {"value": 10000, "currency": "USD"},
+  "fee": {"value": 175, "currency": "USD"},
+  "destination_amount": {"value": 72350, "currency": "CNY"},
+  "price_amount": {"value": 72350, "currency": "CNY"},
+  "exchange_rate": "7.235",
+  "delivery_amount": {"value": 10000, "currency": "USD"}
+}
+```
+
+## `payout.created`
+
+Rojifi admitted the payout order and reserved funds.
+
+## `payout.collection_failed`
+
+Collection for the order failed.
+
+## `payout.accepted`
+
+The payout provider accepted the withdrawal. Track the order for later completion.
+
+## `payout.reconciliation_required`
+
+The payout requires reconciliation before Rojifi can resolve its state.
+
+## `payout.refunded`
+
+Rojifi released the reservation as a refund.
+
+## `payout.returned`
+
+Rojifi posted a linked credit for a settled payout. The original payout can still show `completed`.
+
+The catalogue also includes these status events for payout records. The list does not define a required sequence for a current order.
+
+## `payout.queued`
+
+The payout state is `queued`.
+
+## `payout.collecting`
+
+The payout state is `collecting`.
+
+## `payout.awaiting_execution`
+
+The payout state is `awaiting_execution`.
+
+## `payout.executing`
+
+The payout state is `executing`.
+
+## `payout.unknown`
+
+The payout state is `unknown`.
+
+## `payout.reserved`
+
+The payout state is `reserved`.
+
+## `payout.submitted`
+
+The payout state is `submitted`.
+
+## `payout.processing`
+
+The payout state is `processing`.
+
+## `payout.completed`
+
+The payout state is `completed`.
+
+## `payout.failed`
+
+The payout state is `failed`.
+
+## `payout.reversed`
+
+The payout state is `reversed`.
+
+## `payout.cancelled`
+
+The payout state is `cancelled`.
+
+See the [event envelope](/guides/webhooks/set-up-webhooks#event-types) for shared fields.

@@ -1,0 +1,19 @@
+---
+title: "Overview"
+description: "Connect to the Rojifi sandbox API and make your first request."
+---
+
+Use the Rojifi public API to onboard customers, read wallets and balances, simulate deposits, move funds between eligible wallets, request quotes, place payout orders, and receive webhook events.
+
+Use `https://sandbox.rojifi.com/v1` as your base URL. Production access opens at release.
+
+The public route version is `/v1`. The current OpenAPI contract version is `0.6.0`. The router also accepts the deprecated `/api/v0` alias. Use `/v1` for new integrations.
+
+Set `ROJIFI_API_KEY` in your server environment before you run authenticated examples. [Health](/api-reference/health/get-health) is public. [List currencies](/api-reference/currencies/get-currencies) requires a key with `read`.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/currencies' \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}"
+```
+
+Next, [set up authentication](/guides/get-started/authentication).

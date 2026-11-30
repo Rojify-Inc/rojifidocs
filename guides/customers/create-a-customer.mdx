@@ -1,0 +1,25 @@
+---
+title: "Create a customer"
+description: "Create an individual or business customer in the sandbox."
+---
+
+Use [Create customer](/api-reference/customers/post-customers) with your own `externalReference`, a `type`, an `email` and a nested `profile`. An `INDIVIDUAL` profile needs `firstName` and `lastName`.
+
+A `BUSINESS` profile needs `companyName` and `registrationNumber`. These fields create the record. Supply the applicable review information before submission.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/customers' \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -H 'Idempotency-Key: create-customer-001' \
+  -H 'Content-Type: application/json' \
+  --data '{
+    "externalReference": "customer-001",
+    "type": "INDIVIDUAL",
+    "email": "alex@example.com",
+    "profile": {"firstName": "Alex", "lastName": "Example"}
+  }'
+```
+
+Save `data.id` as `CUSTOMER_ID` for later requests. [Get customer](/api-reference/customers/get-customers-id) and [List customers](/api-reference/customers/get-customers) return the public customer view.
+
+Next, [add documents and submit for review](/guides/customers/documents-and-review).

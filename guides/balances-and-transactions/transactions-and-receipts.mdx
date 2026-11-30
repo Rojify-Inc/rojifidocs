@@ -1,14 +1,9 @@
 ---
-title: "Balances and transactions"
-description: "Read wallet amounts, look up payouts, and download available receipts."
+title: "Transactions and receipts"
+description: "Look up transactions and download available payout receipts."
 ---
 
-[Get balances](/api-reference/balances/get-balances) returns tenant wallet balances. [List customer wallets](/api-reference/customers/get-customers-id-wallets) returns a customer's wallets. The wallet view uses minor-unit amount objects for `available`, `reserved` and `posted`. Use `available` to read funds available to spend, and `reserved` to track funds held for pending operations. `posted` is the posted wallet balance.
-
-```bash
-curl --fail-with-body 'https://sandbox.rojifi.com/v1/balances' \
-  -H "Authorization: Bearer ${ROJIFI_API_KEY}"
-```
+Use the transaction ID to look up a payout and download its receipt when available.
 
 ## Look up transactions
 

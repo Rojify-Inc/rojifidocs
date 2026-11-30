@@ -14,7 +14,7 @@ const operations = Object.entries(spec.paths).map(([route, methods]) => ({
 let checked = 0;
 let hasErrors = false;
 
-for (const name of readdirSync(guides).filter((file) => file.endsWith('.mdx'))) {
+for (const name of readdirSync(guides, { recursive: true }).filter((file) => file.endsWith('.mdx'))) {
   const guide = readFileSync(new URL(name, guides), 'utf8');
   for (const fence of guide.matchAll(/^```[^\n]*\n([\s\S]*?)^```[ \t]*$/gm)) {
     const code = fence[1];

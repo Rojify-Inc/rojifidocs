@@ -1,0 +1,33 @@
+---
+title: "Deposit events"
+description: "Read deposit snapshots and track test credits."
+---
+
+Use deposit events to track changes to a deposit.
+
+Use `data.id` with [Get deposit](/api-reference/deposits/get-deposits-id). The `amount` uses minor units. `simulated` identifies a test credit.
+
+```json
+{
+  "id": "SIM-DEP-example",
+  "object": "deposit",
+  "status": "completed",
+  "reference": "SIM-DEP-example",
+  "amount": {"value": 125050, "currency": "NGN"},
+  "simulated": true
+}
+```
+
+## `deposit.received`
+
+The deposit entered `pending` state.
+
+## `deposit.successful`
+
+The deposit entered `completed` state. A sandbox simulation can create this event directly.
+
+## `deposit.failed`
+
+The deposit entered `failed` state.
+
+See the [event envelope](/guides/webhooks/set-up-webhooks#event-types) for shared fields.

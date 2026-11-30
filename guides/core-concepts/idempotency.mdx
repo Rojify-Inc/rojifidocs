@@ -1,0 +1,10 @@
+---
+title: "Idempotency"
+description: "Use idempotency keys to retry requests with uncertain results."
+---
+
+Send a unique `Idempotency-Key` for each new operation that requires it. These include customer and beneficiary creation, deposit account creation, deposit simulation, quotes, swaps, transfers and payout creation.
+
+If the result is uncertain, retry the same operation with the same key and body. Reuse with a changed body can return HTTP 409. Some endpoints include `Idempotent-Replayed: true` on replay. See each operation for its response status and error format.
+
+See [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits) for response codes and retry headers.
