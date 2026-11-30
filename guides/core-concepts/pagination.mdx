@@ -5,7 +5,7 @@ description: "Read response envelopes and request the next page of a list."
 
 Check each list operation for its filters and page size.
 
-- For [List customers](/api-reference/customers/get-customers), [List transactions](/api-reference/transactions/get-transactions) and [List deposits](/api-reference/deposits/get-deposits), send `page` and `limit`. The default page is 1 and the maximum limit is 100. Customers and transactions default to 20 items per page. Deposits default to 50.
+- For [List customers](/api-reference/customers/get-customers) and [List deposits](/api-reference/deposits/get-deposits), send `page` and `limit`. The default page is 1 and the maximum limit is 100. Customers default to 20 items per page. Deposits default to 50.
 - [List deposits](/api-reference/deposits/get-deposits) returns `deposits`, `total`, `page`, `limit` and `totalPages` in `data`.
-- [List payouts](/api-reference/payouts/get-payouts) checks up to 100 recent payouts and applies the optional `status` filter to them. It returns the limit and the number of matching payouts in `data.pagination`.
+- For [List payouts](/api-reference/payouts/get-payouts) and [List transactions](/api-reference/transactions/get-transactions), send `limit` from 1 to 100. The default is 20. Results are newest first. If `data.pagination.has_more` is true, pass `data.pagination.next_cursor` as `cursor` to get the next page. `data.pagination.total` is the number of results on all pages. These lists do not accept `page`. List payouts also accepts an optional `status` filter; send the same filter with each cursor.
 - For [List events](/api-reference/events/get-events), [List webhook endpoints](/api-reference/webhooks/get-webhooks) and [List deliveries](/api-reference/webhooks/get-webhooks-deliveries), send `limit` from 1 to 100. The default is 20. If `meta.pagination.has_more` is true, pass `meta.pagination.next_cursor` as `cursor` with the same filters.
