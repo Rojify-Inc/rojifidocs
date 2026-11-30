@@ -28,7 +28,7 @@ spec.servers = spec.servers?.filter(({ url }) => url === sandboxServer);
 if (spec.servers?.length !== 1) {
   throw new Error('Expected one sandbox server in the source contract.');
 }
-spec.info.description = 'Rojifi public API v1 sandbox. Migrated resources use typed IDs and integer minor-unit amounts. Legacy response formats and pagination are marked on the relevant operations. Production access opens at release.';
+spec.info.description = 'Use the Rojifi sandbox to test customer onboarding, deposits and payments. Production access opens at release.';
 
 // Resolve the simulator alias's legacy path references to the public operation.
 // Mintlify renders the request body reliably when it is present on this operation.
@@ -47,6 +47,19 @@ if (simulator && deposits) {
   }
   if (deposits.requestBody && target('requestBody').includes(simulator.requestBody?.$ref)) {
     simulator.requestBody = deposits.requestBody;
+  }
+}
+
+// Remove hidden operations after resolving references to the simulator alias.
+const methods = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
+for (const [path, item] of Object.entries(spec.paths)) {
+  for (const method of methods) {
+    if (item[method]?.['x-public-docs'] === false) {
+      delete item[method];
+    }
+  }
+  if (!methods.some((method) => item[method])) {
+    delete spec.paths[path];
   }
 }
 
