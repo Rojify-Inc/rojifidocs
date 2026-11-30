@@ -98,10 +98,31 @@
         "x-required-scopes": [
           "read"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "$ref": "#/components/responses/Response3"
+            "$ref": "#/components/responses/WalletList"
           },
           "400": {
             "$ref": "#/components/responses/Error"
@@ -126,7 +147,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the wallets that belong to your account. Use the customer wallets endpoint to list a customer’s wallets."
+        "description": "Get the wallets of your own account, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       }
     },
     "/wallets/{id}": {
@@ -460,6 +481,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -468,12 +490,12 @@
             }
           },
           {
-            "name": "page",
+            "name": "cursor",
             "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
+              "type": "string",
+              "maxLength": 512
             }
           },
           {
@@ -481,14 +503,16 @@
             "in": "query",
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Return only customers with this status."
           },
           {
             "name": "type",
             "in": "query",
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Return only customers of this type."
           }
         ],
         "responses": {
@@ -518,7 +542,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the customers that you created, one page at a time."
+        "description": "Get your customers, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       },
       "post": {
         "operationId": "post_customers",
@@ -1003,6 +1027,26 @@
               "$ref": "#/components/schemas/ResourceId"
             },
             "description": "A customer ID or external reference."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
           }
         ],
         "responses": {
@@ -1032,7 +1076,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the wallets that belong to one customer."
+        "description": "Get the wallets of one customer, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       }
     },
     "/customers/{id}/deposit-accounts": {
@@ -1064,6 +1108,26 @@
             "description": "A customer ID or external reference."
           },
           {
+            "name": "limit",
+            "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
             "name": "currency",
             "in": "query",
             "schema": {
@@ -1073,7 +1137,7 @@
         ],
         "responses": {
           "200": {
-            "$ref": "#/components/responses/Response10"
+            "$ref": "#/components/responses/DepositAccountList"
           },
           "400": {
             "$ref": "#/components/responses/Error"
@@ -1098,7 +1162,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the deposit accounts that a customer can use to receive money."
+        "description": "Get the deposit accounts of one customer, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       },
       "post": {
         "operationId": "post_customers_id_deposit-accounts",
@@ -1236,23 +1300,22 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "default": 50
-            },
-            "description": "The number of results per page, from 1 to 100. Other values return HTTP 400 with code `invalid_limit`."
+              "default": 20
+            }
           },
           {
-            "name": "page",
+            "name": "cursor",
             "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
-            },
-            "description": "The page number, starting at 1. Other values return HTTP 400 with code `invalid_page`."
+              "type": "string",
+              "maxLength": 512
+            }
           },
           {
             "name": "customerId",
@@ -1290,7 +1353,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the saved people and businesses that you can pay out to."
+        "description": "Get your active beneficiaries, one page at a time. Each item has the same fields as Get a beneficiary. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       },
       "post": {
         "operationId": "post_beneficiaries",
@@ -1667,6 +1730,26 @@
         ],
         "parameters": [
           {
+            "name": "limit",
+            "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
             "name": "customerId",
             "in": "query",
             "schema": {
@@ -1683,7 +1766,7 @@
         ],
         "responses": {
           "200": {
-            "$ref": "#/components/responses/Response10"
+            "$ref": "#/components/responses/DepositAccountList"
           },
           "400": {
             "$ref": "#/components/responses/Error"
@@ -1708,7 +1791,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get all deposit accounts for your account and your customers."
+        "description": "Get the deposit accounts of your account or of one customer, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       },
       "post": {
         "operationId": "post_deposit_accounts",
@@ -1903,20 +1986,21 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "default": 50
+              "default": 20
             }
           },
           {
-            "name": "page",
+            "name": "cursor",
             "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
+              "type": "string",
+              "maxLength": 512
             }
           },
           {
@@ -1968,7 +2052,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the money that arrived in your wallets and your customers' wallets."
+        "description": "Get your deposits, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       }
     },
     "/sandbox/deposits/simulate": {
@@ -3154,23 +3238,22 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "default": 50
-            },
-            "description": "The number of results per page, from 1 to 100. Other values return HTTP 400 with code `invalid_limit`."
+              "default": 20
+            }
           },
           {
-            "name": "page",
+            "name": "cursor",
             "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
-            },
-            "description": "The page number, starting at 1. Other values return HTTP 400 with code `invalid_page`."
+              "type": "string",
+              "maxLength": 512
+            }
           }
         ],
         "responses": {
@@ -3200,7 +3283,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the currency conversions that you made."
+        "description": "Get your swaps, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       }
     },
     "/swaps/{id}": {
@@ -3432,23 +3515,22 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "default": 50
-            },
-            "description": "The number of results per page, from 1 to 100. Other values return HTTP 400 with code `invalid_limit`."
+              "default": 20
+            }
           },
           {
-            "name": "page",
+            "name": "cursor",
             "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
-            },
-            "description": "The page number, starting at 1. Other values return HTTP 400 with code `invalid_page`."
+              "type": "string",
+              "maxLength": 512
+            }
           }
         ],
         "responses": {
@@ -3478,7 +3560,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the transfers that you made to customers or between customers."
+        "description": "Get your transfers, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       }
     },
     "/transfers/{id}": {
@@ -3566,7 +3648,8 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
-            }
+            },
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`."
           },
           {
             "name": "cursor",
@@ -3574,7 +3657,8 @@
             "schema": {
               "type": "string",
               "maxLength": 512
-            }
+            },
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`."
           },
           {
             "name": "type",
@@ -3628,7 +3712,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Get the events that happened on your account, newest first. Use it to catch up on events that your webhook endpoint did not receive."
+        "description": "Get the events that happened on your account, newest first. Use it to catch up on events that your webhook endpoint did not receive. Results are newest first. Use `meta.pagination.next_cursor` to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       }
     },
     "/webhooks": {
@@ -3658,7 +3742,8 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
-            }
+            },
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`."
           },
           {
             "name": "cursor",
@@ -3666,7 +3751,8 @@
             "schema": {
               "type": "string",
               "maxLength": 512
-            }
+            },
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`."
           },
           {
             "name": "created_from",
@@ -3713,7 +3799,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Get the URLs that you set up to receive webhook events."
+        "description": "Get the URLs that you set up to receive webhook events. Results are newest first. Use `meta.pagination.next_cursor` to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       },
       "post": {
         "operationId": "post_webhooks",
@@ -3858,7 +3944,8 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
-            }
+            },
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`."
           },
           {
             "name": "cursor",
@@ -3866,7 +3953,8 @@
             "schema": {
               "type": "string",
               "maxLength": 512
-            }
+            },
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`."
           },
           {
             "name": "endpoint_id",
@@ -3920,7 +4008,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Get the status and attempt count for each webhook delivery, with the last HTTP status code when available."
+        "description": "Get the status and attempt count for each webhook delivery, with the last HTTP status code when available. Results are newest first. Use `meta.pagination.next_cursor` to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       }
     },
     "/webhooks/deliveries/{id}/resend": {
@@ -7019,36 +7107,8 @@
                       "description": "The customers on this page."
                     },
                     "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "page": {
-                          "type": "integer",
-                          "description": "The current page number, starting at 1."
-                        },
-                        "limit": {
-                          "type": "integer",
-                          "description": "The maximum number of results requested per page."
-                        },
-                        "total": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of results that match the request."
-                        },
-                        "pages": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of pages of matching results."
-                        }
-                      },
-                      "required": [
-                        "page",
-                        "limit",
-                        "total",
-                        "pages"
-                      ],
-                      "description": "The page number, page size, and total number of results and pages."
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
                     }
                   },
                   "required": [
@@ -7278,7 +7338,7 @@
                       "items": {
                         "$ref": "#/components/schemas/Wallet"
                       },
-                      "description": "The customer's wallets and balances."
+                      "description": "The customer's wallets on this page."
                     },
                     "customerId": {
                       "type": "string",
@@ -7291,13 +7351,18 @@
                     "externalReference": {
                       "type": "string",
                       "description": "The reference you assigned to the customer."
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
                     }
                   },
                   "required": [
                     "wallets",
                     "customerId",
                     "customerReference",
-                    "externalReference"
+                    "externalReference",
+                    "pagination"
                   ],
                   "description": "The wallets and balances for the customer."
                 },
@@ -7625,36 +7690,8 @@
                   "type": "object",
                   "properties": {
                     "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "page": {
-                          "type": "integer",
-                          "description": "The current page number, starting at 1."
-                        },
-                        "limit": {
-                          "type": "integer",
-                          "description": "The maximum number of results per page."
-                        },
-                        "total": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of results that match the request."
-                        },
-                        "pages": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of pages of matching results."
-                        }
-                      },
-                      "required": [
-                        "page",
-                        "limit",
-                        "total",
-                        "pages"
-                      ],
-                      "description": "The page number, page size, and total number of results and pages."
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
                     },
                     "items": {
                       "type": "array",
@@ -7995,33 +8032,14 @@
                       },
                       "description": "The deposits on this page."
                     },
-                    "total": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 9007199254740991,
-                      "description": "The total number of results that match the request."
-                    },
-                    "page": {
-                      "type": "integer",
-                      "description": "The current page number, starting at 1."
-                    },
-                    "limit": {
-                      "type": "integer",
-                      "description": "The maximum number of results requested per page."
-                    },
-                    "totalPages": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 9007199254740991,
-                      "description": "The total number of pages of matching results."
+                    "pagination": {
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
                     }
                   },
                   "required": [
                     "deposits",
-                    "total",
-                    "page",
-                    "limit",
-                    "totalPages"
+                    "pagination"
                   ],
                   "description": "The results on this page and the page details."
                 },
@@ -8927,36 +8945,8 @@
                       "description": "The swaps on this page."
                     },
                     "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "page": {
-                          "type": "integer",
-                          "description": "The current page number, starting at 1."
-                        },
-                        "limit": {
-                          "type": "integer",
-                          "description": "The maximum number of results requested per page."
-                        },
-                        "total": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of results that match the request."
-                        },
-                        "pages": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of pages of matching results."
-                        }
-                      },
-                      "required": [
-                        "page",
-                        "limit",
-                        "total",
-                        "pages"
-                      ],
-                      "description": "The page number, page size, and total number of results and pages."
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
                     }
                   },
                   "required": [
@@ -9186,36 +9176,8 @@
                       "description": "The transfers on this page."
                     },
                     "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "page": {
-                          "type": "integer",
-                          "description": "The current page number, starting at 1."
-                        },
-                        "limit": {
-                          "type": "integer",
-                          "description": "The maximum number of results requested per page."
-                        },
-                        "total": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of results that match the request."
-                        },
-                        "pages": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of pages of matching results."
-                        }
-                      },
-                      "required": [
-                        "page",
-                        "limit",
-                        "total",
-                        "pages"
-                      ],
-                      "description": "The page number, page size, and total number of results and pages."
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
                     }
                   },
                   "required": [
@@ -10893,6 +10855,254 @@
             }
           }
         }
+      },
+      "DepositAccountList": {
+        "description": "Success.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "A short message about the result of the request."
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "deposit_accounts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DepositAccount"
+                      },
+                      "description": "The deposit accounts on this page."
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
+                    }
+                  },
+                  "required": [
+                    "deposit_accounts",
+                    "pagination"
+                  ],
+                  "description": "The results on this page and the page details."
+                },
+                "code": {
+                  "const": 200,
+                  "description": "The success code in the body, always 200."
+                },
+                "requestId": {
+                  "type": "string",
+                  "description": "The response ID for support."
+                },
+                "timestamp": {
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format."
+                },
+                "help": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The contact addresses for support."
+                },
+                "docs": {
+                  "type": "string",
+                  "description": "The URL of the documentation."
+                },
+                "version": {
+                  "type": "string",
+                  "description": "The response version."
+                },
+                "copyright": {
+                  "type": "object",
+                  "properties": {
+                    "year": {
+                      "type": "string",
+                      "description": "The copyright years."
+                    },
+                    "holder": {
+                      "type": "string",
+                      "description": "The copyright holder."
+                    },
+                    "license": {
+                      "type": "string",
+                      "description": "The name of the license."
+                    },
+                    "licenseUrl": {
+                      "type": "string",
+                      "description": "The URL of the license."
+                    }
+                  },
+                  "required": [
+                    "year",
+                    "holder",
+                    "license",
+                    "licenseUrl"
+                  ],
+                  "description": "The copyright and license information."
+                }
+              },
+              "required": [
+                "status",
+                "message",
+                "data"
+              ]
+            }
+          }
+        }
+      },
+      "WalletList": {
+        "description": "Success.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "A short message about the result of the request."
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "wallets": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Wallet"
+                      },
+                      "description": "The wallets on this page."
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
+                    }
+                  },
+                  "required": [
+                    "wallets",
+                    "pagination"
+                  ],
+                  "description": "The results on this page and the page details."
+                },
+                "code": {
+                  "const": 200,
+                  "description": "The success code in the body, always 200."
+                },
+                "requestId": {
+                  "type": "string",
+                  "description": "The response ID for support."
+                },
+                "timestamp": {
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format."
+                },
+                "help": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The contact addresses for support."
+                },
+                "docs": {
+                  "type": "string",
+                  "description": "The URL of the documentation."
+                },
+                "version": {
+                  "type": "string",
+                  "description": "The response version."
+                },
+                "copyright": {
+                  "type": "object",
+                  "properties": {
+                    "year": {
+                      "type": "string",
+                      "description": "The copyright years."
+                    },
+                    "holder": {
+                      "type": "string",
+                      "description": "The copyright holder."
+                    },
+                    "license": {
+                      "type": "string",
+                      "description": "The name of the license."
+                    },
+                    "licenseUrl": {
+                      "type": "string",
+                      "description": "The URL of the license."
+                    }
+                  },
+                  "required": [
+                    "year",
+                    "holder",
+                    "license",
+                    "licenseUrl"
+                  ],
+                  "description": "The copyright and license information."
+                }
+              },
+              "required": [
+                "status",
+                "message",
+                "data"
+              ]
+            }
+          }
+        }
       }
     },
     "headers": {
@@ -11022,10 +11232,13 @@
       "field_not_allowed",
       "tenant_mismatch",
       "invalid_limit",
-      "invalid_page",
       "page_not_supported",
       "invalid_cursor",
       "invalid_status",
+      "invalid_type",
+      "invalid_customer_id",
+      "invalid_currency",
+      "invalid_owner_type",
       "invalid_time_filter",
       "invalid_query",
       "invalid_id",
