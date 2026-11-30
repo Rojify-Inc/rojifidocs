@@ -1,0 +1,629 @@
+---
+title: "SWIFT Payments on Behalf of Customers"
+description: "End-to-end guide: onboard a customer, fund a wallet, and send a POBO SWIFT wire."
+---
+
+This guide walks through the complete flow for making SWIFT payments on behalf of your business customers using the Rojifi API. These are POBO (Pay On Behalf Of) payments — your customer's name appears as the sender on the wire.
+
+## Overview
+
+1. Create a Customer
+2. Create a Wallet
+3. Check Wallet Balance
+4. Initiate a SWIFT Transfer
+5. Monitor Transfer Status
+
+## Step 1: Create a Customer
+
+<Note>
+
+Instead of integrating the Customer API directly, you can generate an Onboarding Link for a faster setup. See the [Onboarding Links guide](/guides/onboarding-links).
+
+</Note>
+
+<Warning>
+
+Customer onboarding is currently unavailable for U.S. residents. If withLivenessCheck is false, identityDocumentFront must be provided in Step 1b, and directorsLivenessCheck and shareHoldersLivenessCheck must be provided in Step 1d.
+
+</Warning>
+
+[See Create Customer API reference →](/api-reference/create-customer)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/customers \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "businessLegalName": "string",
+  "businessTradeName": "string",
+  "taxIdentificationNumber": "string",
+  "website": "string",
+  "incorporationDate": "1999-03-21",
+  "companyRegistrationNumber": "string",
+  "businessIndustries": ["AccountFunding"],
+  "businessModel": "string",
+  "customerJurisdictions": ["NG", "GB"],
+  "regulatedEntity": "string",
+  "notRegulatedReason": "string",
+  "sourceOfFunds": "string",
+  "accountPurpose": "string",
+  "email": "string",
+  "transactionOriginCountries": ["GB"],
+  "transactionDestinationCountries": ["GB", "NG"],
+  "companySourceOfWealthExplanation": "string",
+  "companySourceOfWealthEvidence": "Base64String",
+  "shareholdersSourceOfWealthExplanation": "string",
+  "shareholdersSourceOfWealthEvidence": "Base64String",
+  "fundingSourceEvidence": "Base64String",
+  "fundingSourceExplanation": "string",
+  "countryOfIncorporation": "GA",
+  "registeredAddress": {
+    "street1": "string",
+    "city": "string",
+    "country": "CA"
+  },
+  "operationalAddress": {
+    "street1": "string",
+    "city": "string",
+    "country": "CA"
+  },
+  "contactPerson": {
+    "firstName": "string",
+    "lastName": "string",
+    "phoneNumber": "+44791234560",
+    "email": "string"
+  },
+  "businessIndustryType": "CorporateOrMerchant",
+  "withLivenessCheck": true,
+  "termsOfServiceAcceptance": {
+    "date": "2025-07-28T20:00:44.191Z",
+    "ipAddress": "201.221.240.218"
+  },
+  "customerBaseBreakdown": "Retail",
+  "isBusinessRegulated": true,
+  "compliance": {
+    "hasFinancialCrimeHistoryLast5Years": false,
+    "isNegativeNewsAndSanctionsScreeningPerformed": false,
+    "isTransactionMonitoringOrBlockchainAnalyticsPerformed": true,
+    "isKYCPerformed": true,
+    "financialCrimeProceedingsDescription": "string",
+    "negativeNewsAndSanctionsVendor": "string",
+    "transactionMonitoringOrBlockchainAnalyticsVendor": "string",
+    "kycVendor": "string"
+  },
+  "transactionBreakdown": {
+    "stablecoinTxCountMonthly": "Range1To10",
+    "incomingStablecoinAvgUsdValue": "Usd15kTo50k",
+    "outgoingStablecoinTxCountMonthly": "Range1To10",
+    "outgoingStablecoinAvgUsdValue": "Usd15kTo50k",
+    "incomingAchTxCountMonthly": "Range1To10",
+    "incomingAchAvgUsdValue": "Usd15kTo50k",
+    "outgoingAchTxCountMonthly": "Range1To10",
+    "outgoingAchAvgUsdValue": "Usd15kTo50k",
+    "incomingDomesticWireTxCountMonthly": "Range1To10",
+    "incomingDomesticWireAvgUsdValue": "Usd15kTo50k",
+    "outgoingDomesticWireTxCountMonthly": "Range1To10",
+    "outgoingDomesticWireAvgUsdValue": "Usd15kTo50k",
+    "incomingInternationalWireTxCountMonthly": "Range1To10",
+    "incomingInternationalWireAvgUsdValue": "Usd15kTo50k",
+    "outgoingInternationalWireTxCountMonthly": "Range1To10",
+    "outgoingInternationalWireAvgUsdValue": "Usd15kTo50k",
+    "estimatedMonthlyVolumeUsd": "Usd500kTo1m",
+    "transactionTypes": ["StablecoinTransactions"],
+    "preferredSettlementCurrencies": ["USD"]
+  }
+}'
+```
+
+## Successful response:
+
+```json
+{
+  "customerId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+}
+```
+
+## Step 1b: Add Associated Persons
+
+Required if withLivenessCheck is false — identityDocumentFront must be provided. [See Associated Persons API reference →](/api-reference/associated-persons)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/customers/{customerId}/associated-persons \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "firstName": "string",
+  "lastName": "string",
+  "email": "string",
+  "dateOfBirth": "1988-10-28",
+  "shareHolderPercentage": 25,
+  "isDirector": true,
+  "address": {
+    "street1": "string",
+    "city": "string",
+    "state": "string",
+    "country": "string"
+  },
+  "identity": {
+    "type": "Passport",
+    "countryCode": "JP",
+    "identityNumber": "string",
+    "identityDocumentFront": "data:application/pdf;base64,abdcxxxx",
+    "identityDocumentBack": "data:application/pdf;base64,abdcxxxx"
+  }
+}'
+```
+
+## Successful response:
+
+```json
+{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "verificationUrl": "string"
+}
+```
+
+## Step 1c: Add Associated Entities
+
+[See Add Associated Entity API reference →](/api-reference/add-associated-entity)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/customers/{customerId}/associated-entities \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "entityLegalName": "string",
+  "shareHolderPercentage": 25,
+  "businessTradeName": "string",
+  "incorporationNumber": "string",
+  "relationshipEstablishedAt": "1988-10-28",
+  "countryOfRegistration": "AL",
+  "registeredAddress": {
+    "street1": "string",
+    "city": "string",
+    "state": "string",
+    "country": "CA"
+  }
+}'
+```
+
+## Successful response:
+
+```json
+{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+}
+```
+
+## Step 1d: Upload Documents
+
+Required file types: organizationChart, shareholdersProofOfAddress, directorsProofOfAddress, ownershipChart, shareholdersRegistry, directorsRegistry, companyProofOfAddress, businessRegistrationDocument, articlesOfAssociationOrMemorandum. If withLivenessCheck is false, directorsLivenessCheck and shareHoldersLivenessCheck must also be provided. [See Add Customer Documents API reference →](/api-reference/add-customer-documents)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/customers/{customerId}/documents \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "fileType": "organizationChart",
+  "fileName": "OrganizationChart.pdf",
+  "fileBlob": "data:application/pdf;base64,abdcxxxx"
+}'
+```
+
+## Step 1e: Submit Onboarding
+
+Finalise and submit the full onboarding package for compliance review. [See Complete Customer Creation API reference →](/api-reference/complete-customer-creation)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/customers/{customerId}/submit \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json'
+```
+
+<Note>
+
+In sandbox you can fast-forward the onboarding status using the simulation endpoint. [See Change Customer Status →](/api-reference/change-customer-status)
+
+</Note>
+
+## Monitor Customer Onboarding Status
+
+[See Get Customer API reference →](/api-reference/get-customer)
+
+```bash
+curl --request GET \
+     --url https://api.sandbox.rojifi.com/api/v1/customers/{customerId} \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json'
+```
+
+## Customer Webhooks
+
+Ensure your webhook configuration is set up before proceeding. [See Webhooks setup guide →](/guides/webhooks-overview)
+
+Webhook type: Identity — resourceId references the customer ID.
+
+<CodeGroup>
+
+```json JSON
+// Approved
+{
+  "tenantId": "36a6deef-8d5a-4560-b17d-e73f1dd3cd88",
+  "action": "Update",
+  "id": "05dfa0a6-0e9a-4891-9b20-42b5b2c39dbd",
+  "resourceId": "d0ffaf3b-a73b-461b-a82b-c2cff911cb13",
+  "resourceType": "Identity",
+  "createdAtUtc": "2025-07-29T13:58:56.845Z",
+  "changes": {
+    "complianceStatus": "Approved"
+  }
+}
+```
+
+```json JSON 2
+// Rejected
+{
+  "tenantId": "36a6deef-8d5a-4560-b17d-e73f1dd3cd88",
+  "action": "Update",
+  "id": "c7f89968-d91f-4b2f-80c6-9ea2e1d6ad8a",
+  "resourceId": "d0ffaf3b-a73b-461b-a82b-c2cff911cb13",
+  "resourceType": "Identity",
+  "createdAtUtc": "2025-07-29T14:00:26.145Z",
+  "changes": {
+    "complianceStatus": "Rejected",
+    "rejectionReasons": []
+  }
+}
+```
+
+</CodeGroup>
+
+## Step 2: Create a Wallet
+
+Create a crypto wallet to hold funds for the customer. [See Create Wallet API reference →](/api-reference/create-wallet)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/wallets \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "customerId": "f3675f2e-da61-42e9-a9db-eef8bd4fb4e2",
+  "network": "Sepolia"
+}'
+```
+
+## Successful response:
+
+```json
+{
+  "id": "d3a685f1-5803-4dc4-b63f-d9281879a686",
+  "createdAtUtc": "2025-08-21T09:03:35.356Z",
+  "status": "Active",
+  "customerId": "6da60529-9ba5-4370-88f7-a23e96041707",
+  "cryptoDepositInstructions": [
+    {
+      "network": "Sepolia",
+      "address": "0xafabec37213042e92af9d88e81dd00ea6120ab7d"
+    }
+  ]
+}
+```
+
+## Top Up Wallet Balance (Sandbox only)
+
+[See Mint Token API reference →](/api-reference/mint-token)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/wallets/simulate-balance \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "walletAddress": "0x4d0280da2f2fDA5103914bCc5aad114743152A9c",
+  "amount": "50000000",
+  "tokenType": "USDC"
+}'
+```
+
+## Step 3: Check Wallet Balance
+
+[See Get Wallet Balances API reference →](/api-reference/get-wallet-balances)
+
+```bash
+curl --request GET \
+     --url https://api.sandbox.rojifi.com/api/v1/wallets/{walletId}/balance \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json'
+```
+
+## Successful response:
+
+```json
+[
+  { "currency": "USDT", "network": "Sepolia", "total": 0 },
+  { "currency": "USDC", "network": "Sepolia", "total": 0 }
+]
+```
+
+<Note>
+
+You can transfer funds between a customer wallet and a tenant wallet using the Internal Transfer endpoint. [See Create Internal Transfer →](/api-reference/create-internal-transfer)
+
+</Note>
+
+## Wallet Deposit Webhook
+
+Webhook type: Transaction — resourceId references the transaction ID.
+
+```json
+// Crypto Deposited
+{
+  "tenantId": "2711ad4d-2c6b-4238-9f9d-2381d7a6d214",
+  "action": "Update",
+  "id": "d58d77b2-396e-44b1-a918-90ca655d498b",
+  "resourceId": "58a8bedd-7bda-4471-936d-f9d32191524f",
+  "resourceType": "Transaction",
+  "createdAtUtc": "2025-07-29T14:15:25.733Z",
+  "changes": {
+    "transactionStatus": "Completed",
+    "transactionType": "DepositCrypto"
+  }
+}
+```
+
+## Step 4: Initiate SWIFT Transfer
+
+Send funds from the customer wallet to an external bank account via SWIFT. Choose the approach that fits your use case:
+
+<Tabs>
+<Tab title="Without creating a beneficiary">
+
+Provide the beneficiary details inline in the transfer request. Best for one-off payments. [See Create Transfer API reference →](/api-reference/create-transfer)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/transfers \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "customerId": "string",
+  "source": {
+    "currency": "USDC",
+    "network": "Sepolia",
+    "walletId": "string"
+  },
+  "destination": {
+    "currency": "GBP",
+    "receiver": {
+      "name": "string",
+      "phone": "+447912345678",
+      "address": {
+        "street1": "string",
+        "city": "string",
+        "country": "string"
+      }
+    },
+    "bank": {
+      "name": "string",
+      "address": {
+        "street1": "string",
+        "city": "string",
+        "country": "string"
+      },
+      "iban": "string",
+      "bic": "string"
+    }
+  },
+  "purposeOfPayment": "PaymentForGoods",
+  "receiverAmount": 5000.00,
+  "memo": "INV-001",
+  "documents": ["data:image/png;base64,abdcxxxx"]
+}'
+```
+
+Successful response:
+
+```json
+{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "transactionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "status": "New"
+}
+```
+
+</Tab>
+<Tab title="With a saved beneficiary">
+
+First create an External Account to save the beneficiary, then reference it by ID. Best for recurring payments. [See Create External Account API reference →](/api-reference/create-external-account)
+
+```bash
+# Step A: Create External Account
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/external-accounts \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "customerId": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+  "name": "ABC LTD",
+  "phone": "+447934758009",
+  "address": {
+    "street1": "1 Main Road",
+    "city": "London",
+    "country": "GB"
+  },
+  "bankName": "Barclays Bank",
+  "bankAddress": {
+    "street1": "5 Money Lane",
+    "city": "London",
+    "country": "GB"
+  },
+  "swift": {
+    "iban": "GB29NWBK60161331926819",
+    "bic": "NWBKGB2L"
+  }
+}'
+```
+
+Successful response:
+
+```json
+{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "accountNumberLast4": "6819",
+  "receiverName": "ABC LTD",
+  "accountName": "ABC LTD",
+  "swiftCode": "NWBKGB2L",
+  "iban": "GB29NWBK60161331926819",
+  "createdAtUtc": "2025-05-22T18:04:27.272Z"
+}
+```
+
+Then create the transfer referencing the saved account. [See Create Transfer API reference →](/api-reference/create-transfer)
+
+```bash
+# Step B: Create Transfer using externalAccountId
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/transfers \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "customerId": "string",
+  "source": {
+    "currency": "USDC",
+    "network": "Sepolia",
+    "walletId": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+  },
+  "destination": {
+    "currency": "GBP",
+    "externalAccountId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+  },
+  "purposeOfPayment": "PaymentForGoods",
+  "receiverAmount": 15000.00,
+  "memo": "INV-002",
+  "documents": ["data:image/png;base64,abdcxxxx"]
+}'
+```
+
+Successful response:
+
+```json
+{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "transactionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "status": "New"
+}
+```
+
+</Tab>
+</Tabs>
+
+<Note>
+
+Use the Transfer Quote endpoint to preview the exchange rate and fees before creating a transfer. [See Calculate Transfer Quote →](/api-reference/calculate-transfer-quote)
+
+</Note>
+
+## Step 5: Monitor Transfer Status
+
+[See Get Transaction API reference →](/api-reference/get-transaction)
+
+```bash
+curl --request GET \
+     --url https://api.sandbox.rojifi.com/api/v1/transactions/{transactionId} \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json'
+```
+
+## Successful response:
+
+```json
+{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "transactionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "status": "Processing",
+  "trackingStatus": "string",
+  "trackingReference": "string",
+  "currency": "GBP",
+  "sourceCurrency": "USDC",
+  "destinationCurrency": "GBP",
+  "network": "Sepolia",
+  "amount": 15000,
+  "cryptoAmount": 0,
+  "transactionFee": 0,
+  "appliedFee": 0,
+  "totalAmount": 15000,
+  "memo": "INV-002",
+  "purposeOfPayment": "PaymentForGoods"
+}
+```
+
+## Transfer Webhooks
+
+Webhook type: Transaction — resourceId references the transaction ID. [See Webhooks setup guide →](/guides/webhooks-overview)
+
+<CodeGroup>
+
+```json JSON
+// Processing
+{
+  "tenantId": "2711ad4d-2c6b-4238-9f9d-2381d7a6d214",
+  "action": "Create",
+  "id": "e95503c4-f8bb-4f6b-89d3-42f10307a6bc",
+  "resourceId": "b5787a92-82ba-4f09-bacc-02f57ea601ed",
+  "resourceType": "Transaction",
+  "createdAtUtc": "2025-07-29T13:47:04.771Z",
+  "changes": {
+    "transactionStatus": "Processing",
+    "transactionType": "SwiftUsdc"
+  }
+}
+```
+
+```json JSON 2
+// Completed
+{
+  "tenantId": "36a6deef-8d5a-4560-b17d-e73f1dd3cd88",
+  "action": "Update",
+  "id": "4c01fdd9-923d-4ad9-9508-48a39cc85a3b",
+  "resourceId": "6470d2bd-89e3-4e10-a3ff-605d820f8da3",
+  "resourceType": "Transaction",
+  "createdAtUtc": "2025-07-29T14:06:04.180Z",
+  "changes": {
+    "transactionStatus": "Completed",
+    "transactionType": "SwiftUsdc"
+  }
+}
+```
+
+```json JSON 3
+// Failed
+{
+  "tenantId": "36a6deef-8d5a-4560-b17d-e73f1dd3cd88",
+  "action": "Update",
+  "id": "44110cf3-05c4-4652-b718-fc0d6475453f",
+  "resourceId": "6470d2bd-89e3-4e10-a3ff-605d820f8da3",
+  "resourceType": "Transaction",
+  "createdAtUtc": "2025-07-29T14:07:01.671Z",
+  "changes": {
+    "transactionStatus": "Failed",
+    "transactionType": "SwiftUsdc"
+  }
+}
+```
+
+</CodeGroup>

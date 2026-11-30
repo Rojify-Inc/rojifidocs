@@ -1,0 +1,212 @@
+---
+title: "Webhook Events"
+description: "Payload structure and event types for all Rojifi webhook notifications."
+---
+
+## Webhook Structure
+
+Every webhook Rojifi sends shares the same top-level envelope. The resourceType identifies which API object triggered the event, and the changes object contains event-specific field deltas.
+
+### Webhook Envelope Fields
+
+<ResponseField name="tenantId" type="uuid" required>
+
+The ID of your tenant account.
+
+</ResponseField>
+
+<ResponseField name="action" type="string" required>
+
+Description of the event that triggered the webhook — e.g. Create or Update.
+
+</ResponseField>
+
+<ResponseField name="id" type="uuid" required>
+
+Unique ID of this webhook delivery.
+
+</ResponseField>
+
+<ResponseField name="resourceId" type="uuid" required>
+
+ID of the object related to the resourceType.
+
+</ResponseField>
+
+<ResponseField name="resourceType" type="string" required>
+
+The API resource type that triggered the event — e.g. Transaction, Identity, Document, ExternalAccount.
+
+</ResponseField>
+
+<ResponseField name="createdAtUtc" type="string" required>
+
+ISO 8601 UTC timestamp of when this webhook was created.
+
+</ResponseField>
+
+<ResponseField name="changes" type="string" required>
+
+Event-specific data object. Fields vary by resource type and action — see below.
+
+</ResponseField>
+
+## Identity Events
+
+Resource Type: Identity
+
+Fired when a customer's identity record is created or their compliance status changes.
+
+### Create — changes
+
+<ResponseField name="action" type="string" required>
+
+Always: Create
+
+</ResponseField>
+
+<ResponseField name="changes" type="object" required>
+
+Empty object — no field deltas on creation.
+
+</ResponseField>
+
+### Update — changes
+
+<ResponseField name="action" type="string" required>
+
+Always: Update
+
+</ResponseField>
+
+<ResponseField name="complianceStatus" type="string">
+
+The updated compliance status of the identity, if it changed.
+
+</ResponseField>
+
+<ResponseField name="rejectionReasons" type="string[]">
+
+Array of rejection reason strings, if the identity was rejected.
+
+</ResponseField>
+
+## Document Events
+
+Resource Type: Document
+
+Fired when a compliance document is uploaded against a customer or tenant.
+
+### Create — changes
+
+<ResponseField name="action" type="string" required>
+
+Always: Create
+
+</ResponseField>
+
+<ResponseField name="changes" type="object" required>
+
+Empty object — no field deltas on creation.
+
+</ResponseField>
+
+## Transaction Events
+
+Resource Type: Transaction
+
+Fired when a transfer is initiated or its status changes. This is the most common webhook type.
+
+### Create — changes
+
+<ResponseField name="action" type="string" required>
+
+Always: Create
+
+</ResponseField>
+
+<ResponseField name="transactionStatus" type="string" required>
+
+Initial status of the transaction at creation.
+
+</ResponseField>
+
+<ResponseField name="transactionType" type="string" required>
+
+The type of transaction — e.g. Swift, Internal, CryptoDeposit.
+
+</ResponseField>
+
+<ResponseField name="createdAt" type="string" required>
+
+ISO 8601 timestamp of when the transaction was created.
+
+</ResponseField>
+
+<ResponseField name="paymentId" type="uuid" required>
+
+UUID of the associated payment.
+
+</ResponseField>
+
+<ResponseField name="returnCode" type="string">
+
+Return code if the transaction was returned or rejected.
+
+</ResponseField>
+
+<ResponseField name="transactionHash" type="string">
+
+On-chain transaction hash for crypto transactions.
+
+</ResponseField>
+
+### Update — changes
+
+<ResponseField name="action" type="string" required>
+
+Always: Update
+
+</ResponseField>
+
+<ResponseField name="transactionStatus" type="string" required>
+
+The new status of the transaction after the update.
+
+</ResponseField>
+
+<ResponseField name="transactionType" type="string" required>
+
+The type of transaction.
+
+</ResponseField>
+
+<ResponseField name="createdAt" type="string" required>
+
+ISO 8601 timestamp of original transaction creation.
+
+</ResponseField>
+
+<ResponseField name="paymentId" type="uuid" required>
+
+UUID of the associated payment.
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type="string" required>
+
+ISO 8601 timestamp of when this update occurred.
+
+</ResponseField>
+
+<ResponseField name="returnCode" type="string">
+
+Return code if the transaction was returned or rejected.
+
+</ResponseField>
+
+<Note>
+
+You will only receive webhooks for the resourceTypes listed in your webhookTypes config. Make sure Transaction, Identity, Document, or ExternalAccount are added before expecting those events.
+
+</Note>

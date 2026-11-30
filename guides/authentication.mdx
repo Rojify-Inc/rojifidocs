@@ -1,0 +1,86 @@
+---
+title: "Authentication"
+description: "How authentication works with the Rojifi API."
+---
+
+Rojifi integrates with Auth0 to provide secure, token-based authentication across all API endpoints. When you make a request to the Rojifi Auth server using your tenant credentials, a short-lived bearer token is returned. This token must be included in the Authorization header of every subsequent API call.
+
+You will need the following credentials from your [Rojifi dashboard](https://dashboard.rojifi.com):
+
+- client_id — Your application's client identifier. This value differs between sandbox and production environments.
+- API Key — Your Rojifi API Key, used as the username in the token request.
+- API Secret — Your Rojifi API Secret, used as the password in the token request.
+
+<Note>
+
+Your client_id, API Key, and API Secret are environment-specific. The values used for sandbox will not work in production and vice versa. Always retrieve fresh credentials from your dashboard for each environment.
+
+</Note>
+
+## Generating an Access Token
+
+Initiate the following request to obtain your bearer token. The token is valid for 24 hours, after which you must request a new one.
+
+<Warning>
+
+You must include Content-Type: application/json on this request. Requests without it will be rejected.
+
+</Warning>
+
+```bash
+curl --request POST \
+  --url 'https://auth.sandbox.rojifi.com/oauth/token' \
+  --header 'Accept: application/json' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "grant_type": "http://auth0.com/oauth/grant-type/password-realm",
+    "realm": "Api-Key-Authentication",
+    "audience": "https://api.sandbox.rojifi.com/api",
+    "client_id": "{{clientId}}",
+    "username": "{{ApiKey}}",
+    "password": "{{ApiSecret}}"
+  }'
+```
+
+A successful response will return a JSON object containing your access_token, the token_type (Bearer), and expires_in — the number of seconds until the token expires (86400 = 24 hours).
+
+```json
+{
+  "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "Bearer",
+  "expires_in": 86400
+}
+```
+
+## Using Your Access Token
+
+Once you have a bearer token, include it in the Authorization header of every API request. You must prefix the token with the word Bearer followed by a space.
+
+```bash
+curl --request GET \
+  --url 'https://api.sandbox.rojifi.com/api/v1/current-tenant' \
+  --header 'Accept: application/json' \
+  --header 'Authorization: Bearer {{AccessToken}}'
+```
+
+## Token Expiry & Renewal
+
+Tokens expire after 24 hours. The expires_in field in the token response tells you exactly how long the token is valid. Once expired, any API request made with the old token will return a 401 Unauthorized response. Simply repeat the token generation request above to obtain a new one.
+
+We recommend implementing automatic token refresh in your integration — cache the token and refresh it proactively before it expires to avoid interruptions.
+
+<Danger>
+
+Never expose your API Key, API Secret, or bearer tokens in client-side code, public repositories, or logs. Treat them with the same care as passwords. If you believe your credentials have been compromised, rotate them immediately from the Rojifi dashboard.
+
+</Danger>
+
+## Sandbox vs Production
+
+Sandbox Auth:    https://auth.sandbox.rojifi.com/oauth/token<br />
+Production Auth: https://auth.rojifi.com/oauth/token
+
+Sandbox API:     https://api.sandbox.rojifi.com<br />
+Production API:  https://api.rojifi.com
+
+The token issued by the sandbox auth server is only valid for sandbox API calls, and vice versa for production. Do not mix environments.

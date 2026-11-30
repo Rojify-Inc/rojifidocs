@@ -1,0 +1,20 @@
+---
+title: "PHP"
+description: "Official Rojifi PHP SDK"
+---
+
+The Rojifi PHP library provides convenient access to the Rojifi API from applications written in the PHP language.
+
+## Installation
+
+```bash
+composer require rojifi/rojifi-php
+```
+
+## Usage
+
+```php
+$rojifi = new \Rojifi\RojifiClient('sk_test_...');
+
+$customers = $rojifi->customers->all();
+```

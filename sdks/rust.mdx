@@ -1,0 +1,25 @@
+---
+title: "Rust"
+description: "Official Rojifi Rust SDK"
+---
+
+The Rojifi Rust library provides convenient access to the Rojifi API from applications written in Rust.
+
+## Installation
+
+```toml
+[dependencies]
+rojifi = "0.1.0"
+```
+
+## Usage
+
+```rust
+use rojifi::Client;
+
+#[tokio::main]
+async func main() {
+    let client = Client::new("sk_test_...");
+    let customers = client.customers().list().await.unwrap();
+}
+```
