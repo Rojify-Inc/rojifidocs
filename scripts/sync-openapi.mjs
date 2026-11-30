@@ -21,6 +21,7 @@ if (!/^3\.1\.\d+$/.test(spec?.openapi) || !Object.keys(spec.paths ?? {}).length)
 
 // The source includes staff-only documentation alongside the public contract.
 delete spec['x-admin-stage5-operations'];
+delete spec['x-tenant-dashboard-operations'];
 
 // The public site documents sandbox access until production release.
 const sandboxServer = 'https://sandbox.rojifi.com/v1';
@@ -63,7 +64,44 @@ for (const [path, item] of Object.entries(spec.paths)) {
   }
 }
 
-const content = JSON.stringify(spec, null, 2) + '\n';
+const publicSchemaNames = new Map([
+  ['CanonicalTransaction', 'Transaction'],
+  ['LegacyPayout', 'Payout'],
+  ['LegacyBeneficiary', 'Beneficiary'],
+  ['LegacyCustomer', 'Customer'],
+  ['LegacyDepositAccount', 'DepositAccount'],
+  ['LegacyResourceId', 'ResourceId'],
+  ['PublicDeposit', 'Deposit'],
+  ['PublicCustomerDocument', 'CustomerDocument'],
+  ['TenantId', 'AccountId'],
+]);
+
+const schemas = spec.components.schemas;
+for (const name of publicSchemaNames.values()) {
+  if (Object.hasOwn(schemas, name)) {
+    throw new Error(`Cannot rename a schema: ${name} already exists.`);
+  }
+}
+spec.components.schemas = Object.fromEntries(Object.entries(schemas).map(([name, schema]) => {
+  const publicName = publicSchemaNames.get(name);
+  return publicName ? [publicName, { ...schema, title: publicName }] : [name, schema];
+}));
+
+const publicDescriptions = new Map([
+  ['Send only the fields that you want to change. Tenant edits during review return HTTP 409 with customer_under_review.',
+    'Send only the fields that you want to change. If you edit a customer during review, the API returns HTTP 409 with customer_under_review.'],
+  ['Rojifi onboarding review status. Submitted means the record is complete and ready for the tenant to submit for review.',
+    'Rojifi onboarding review status. Submitted means the record is complete and ready for submission from your account.'],
+]);
+
+const content = JSON.stringify(spec, (key, value) => {
+  if (key === '$ref' && typeof value === 'string') {
+    return value.replace(/^(#\/components\/schemas\/)([^/]+)/, (_, prefix, name) =>
+      prefix + (publicSchemaNames.get(name) ?? name));
+  }
+  if (key === 'description') return publicDescriptions.get(value) ?? value;
+  return value;
+}, 2) + '\n';
 const output = fileURLToPath(new URL('../api-reference/openapi.json', import.meta.url));
 const directory = mkdtempSync(join(tmpdir(), 'rojifi-openapi-'));
 const candidate = join(directory, 'openapi.json');

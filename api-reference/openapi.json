@@ -694,7 +694,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             },
             "description": "A customer ID or external reference."
           }
@@ -751,7 +751,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             },
             "description": "A customer ID or external reference."
           }
@@ -865,7 +865,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             },
             "description": "A customer ID or external reference."
           }
@@ -993,7 +993,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             },
             "description": "A customer ID or external reference."
           }
@@ -1081,7 +1081,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             },
             "description": "A customer ID or external reference."
           }
@@ -1140,7 +1140,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             },
             "description": "A customer ID or external reference."
           },
@@ -1204,7 +1204,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             },
             "description": "A customer ID or external reference."
           },
@@ -1567,7 +1567,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           }
         ],
@@ -1623,7 +1623,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           }
         ],
@@ -1742,7 +1742,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           }
         ],
@@ -1992,7 +1992,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           }
         ],
@@ -2279,7 +2279,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             },
             "description": "The saved deposit reference."
           }
@@ -2454,7 +2454,7 @@
                       "description": "A short message about the result of the request, if included."
                     },
                     "data": {
-                      "$ref": "#/components/schemas/CanonicalTransaction",
+                      "$ref": "#/components/schemas/Transaction",
                       "description": "The payout details."
                     },
                     "code": {
@@ -2537,7 +2537,7 @@
                       "description": "A short message about the result of the request, if included."
                     },
                     "data": {
-                      "$ref": "#/components/schemas/CanonicalTransaction",
+                      "$ref": "#/components/schemas/Transaction",
                       "description": "The payout details."
                     },
                     "code": {
@@ -2799,7 +2799,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             },
             "description": "A payout transaction ID or saved payout reference."
           }
@@ -2858,7 +2858,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             },
             "description": "A payout transaction ID or saved payout reference."
           }
@@ -2987,7 +2987,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             },
             "description": "A transaction ID or saved payout reference."
           }
@@ -3046,7 +3046,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             },
             "description": "A transaction ID or saved payout reference."
           }
@@ -3433,7 +3433,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           }
         ],
@@ -3724,7 +3724,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/LegacyResourceId"
+              "$ref": "#/components/schemas/ResourceId"
             }
           }
         ],
@@ -4754,9 +4754,10 @@
         "type": "string",
         "pattern": "^rfd_.+"
       },
-      "TenantId": {
+      "AccountId": {
         "type": "string",
-        "pattern": "^ten_.+"
+        "pattern": "^ten_.+",
+        "title": "AccountId"
       },
       "KeyId": {
         "type": "string",
@@ -5689,7 +5690,7 @@
           "previous_cursor"
         ]
       },
-      "LegacyCustomer": {
+      "Customer": {
         "type": "object",
         "properties": {
           "customerReference": {
@@ -5756,7 +5757,7 @@
           "documents": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PublicCustomerDocument"
+              "$ref": "#/components/schemas/CustomerDocument"
             },
             "description": "The documents uploaded for the customer."
           },
@@ -5818,9 +5819,10 @@
           "object",
           "onboarding_status"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "title": "Customer"
       },
-      "LegacyBeneficiary": {
+      "Beneficiary": {
         "type": "object",
         "properties": {
           "beneficiaryId": {
@@ -5891,9 +5893,10 @@
           "beneficiaryId",
           "name"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "title": "Beneficiary"
       },
-      "LegacyDepositAccount": {
+      "DepositAccount": {
         "type": "object",
         "properties": {
           "depositAccountId": {
@@ -5981,9 +5984,10 @@
           "_id",
           "object",
           "ownerType"
-        ]
+        ],
+        "title": "DepositAccount"
       },
-      "LegacyPayout": {
+      "Payout": {
         "type": "object",
         "properties": {
           "payoutReference": {
@@ -6062,12 +6066,14 @@
           "status",
           "id",
           "object"
-        ]
+        ],
+        "title": "Payout"
       },
-      "LegacyResourceId": {
+      "ResourceId": {
         "type": "string",
         "minLength": 1,
-        "description": "Use the public ID shown in the resource response. Some endpoints also accept IDs from older responses."
+        "description": "Use the public ID shown in the resource response. Some endpoints also accept IDs from older responses.",
+        "title": "ResourceId"
       },
       "Address": {
         "type": "object",
@@ -6484,7 +6490,7 @@
         },
         "required": []
       },
-      "PublicDeposit": {
+      "Deposit": {
         "type": "object",
         "properties": {
           "id": {
@@ -6568,9 +6574,10 @@
           "currency",
           "amount"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "title": "Deposit"
       },
-      "PublicCustomerDocument": {
+      "CustomerDocument": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -6605,9 +6612,10 @@
           "displayName",
           "type",
           "verificationStatus"
-        ]
+        ],
+        "title": "CustomerDocument"
       },
-      "CanonicalTransaction": {
+      "Transaction": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -6664,7 +6672,8 @@
           "created_at",
           "price_amount",
           "exchange_rate"
-        ]
+        ],
+        "title": "Transaction"
       },
       "PayoutPriceAmount": {
         "description": "Customer-facing payout price in CNY minor units.",
@@ -7358,7 +7367,7 @@
                     "customers": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/LegacyCustomer"
+                        "$ref": "#/components/schemas/Customer"
                       },
                       "description": "The customers on this page."
                     },
@@ -7508,7 +7517,7 @@
                   "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "$ref": "#/components/schemas/LegacyCustomer",
+                  "$ref": "#/components/schemas/Customer",
                   "description": "The customer details."
                 },
                 "code": {
@@ -7751,7 +7760,7 @@
                 "data": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/LegacyDepositAccount"
+                    "$ref": "#/components/schemas/DepositAccount"
                   },
                   "description": "The deposit accounts that match the request."
                 },
@@ -7859,7 +7868,7 @@
                   "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "$ref": "#/components/schemas/LegacyDepositAccount",
+                  "$ref": "#/components/schemas/DepositAccount",
                   "description": "The deposit account details."
                 },
                 "code": {
@@ -8003,7 +8012,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/LegacyBeneficiary"
+                        "$ref": "#/components/schemas/Beneficiary"
                       },
                       "description": "The beneficiaries on this page, newest first. Each item has the same fields as Get a beneficiary."
                     }
@@ -8121,7 +8130,7 @@
                   "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "$ref": "#/components/schemas/LegacyBeneficiary",
+                  "$ref": "#/components/schemas/Beneficiary",
                   "description": "The beneficiary details."
                 },
                 "code": {
@@ -8335,7 +8344,7 @@
                     "deposits": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/PublicDeposit"
+                        "$ref": "#/components/schemas/Deposit"
                       },
                       "description": "The deposits on this page."
                     },
@@ -8473,7 +8482,7 @@
                   "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "$ref": "#/components/schemas/PublicDeposit",
+                  "$ref": "#/components/schemas/Deposit",
                   "description": "The deposit details."
                 },
                 "code": {
@@ -8585,7 +8594,7 @@
                     "payouts": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/CanonicalTransaction"
+                        "$ref": "#/components/schemas/Transaction"
                       },
                       "description": "The payouts on this page."
                     },
@@ -8706,10 +8715,10 @@
                 "data": {
                   "anyOf": [
                     {
-                      "$ref": "#/components/schemas/LegacyPayout"
+                      "$ref": "#/components/schemas/Payout"
                     },
                     {
-                      "$ref": "#/components/schemas/CanonicalTransaction"
+                      "$ref": "#/components/schemas/Transaction"
                     }
                   ],
                   "description": "The payout details."
@@ -8859,10 +8868,10 @@
                       "items": {
                         "anyOf": [
                           {
-                            "$ref": "#/components/schemas/LegacyPayout"
+                            "$ref": "#/components/schemas/Payout"
                           },
                           {
-                            "$ref": "#/components/schemas/CanonicalTransaction"
+                            "$ref": "#/components/schemas/Transaction"
                           }
                         ]
                       },
@@ -10109,7 +10118,7 @@
                   "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "$ref": "#/components/schemas/LegacyBeneficiary",
+                  "$ref": "#/components/schemas/Beneficiary",
                   "description": "The beneficiary details after the update."
                 },
                 "code": {
@@ -10225,7 +10234,7 @@
                     "documents": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/PublicCustomerDocument"
+                        "$ref": "#/components/schemas/CustomerDocument"
                       },
                       "description": "The documents uploaded for the customer."
                     },
@@ -11382,25 +11391,5 @@
       "webhook_request_failed"
     ],
     "description": "Some errors use a code and others use plain text. Use the HTTP status to handle the error and keep any code you do not recognize."
-  },
-  "x-tenant-dashboard-operations": {
-    "/api/v1/tenant/sandbox/customers/{id}/simulate": {
-      "post": {
-        "x-public-docs": false,
-        "summary": "Simulate a customer decision",
-        "description": "Simulate a customer decision in the sandbox. Approval requires a complete record. Rejection also works for incomplete records.",
-        "responses": {
-          "200": {
-            "description": "Customer decision simulated."
-          },
-          "403": {
-            "description": "The request does not use the sandbox."
-          },
-          "422": {
-            "$ref": "#/paths/~1customers~1{id}~1submit/post/responses/422"
-          }
-        }
-      }
-    }
   }
 }

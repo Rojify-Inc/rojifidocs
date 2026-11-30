@@ -419,5 +419,10 @@
       "source": "/api-reference/payouts/post-payouts-id-execute",
       "destination": "/api-reference/payouts/get-payouts-id"
     }
-  ]
+  ],
+  "seo": {
+    "metatags": {
+      "canonical": "https://docs.rojifi.com"
+    }
+  }
 }

@@ -7,6 +7,22 @@ description: "Changes to the Rojifi public API and guides."
 Submit complete business customers for review. The checklist now includes one ID file for each director. Individual records can still be created and edited, and individual submissions return HTTP 422.
 </Update>
 
+<Update label="Payout and transaction pages">
+[List payouts](/api-reference/payouts/get-payouts) and [List transactions](/api-reference/transactions/get-transactions) now use cursor pages, the same as [List events](/api-reference/events/get-events). Send `limit` from 1 to 100 (default 20) and pass `next_cursor` as `cursor` to get the next page. `data.pagination` now has `limit`, `has_more`, `next_cursor`, `previous_cursor` and `total`. Results are newest first and a page never repeats or skips a result.
+
+This change replaces the old fields. List transactions no longer accepts `page` and no longer returns `page` and `pages`. List payouts no longer stops at 100 payouts. A `limit` above 100, a `page` value, a bad `cursor` or an unknown `status` returns HTTP 400.
+</Update>
+
+<Update label="Beneficiary responses">
+[List beneficiaries](/api-reference/beneficiaries/get-beneficiaries) now returns each beneficiary with the same fields as [Get a beneficiary](/api-reference/beneficiaries/get-beneficiaries-id). Internal record fields such as `_id`, `__v` and `tenantId` are no longer in the list.
+
+In all beneficiary responses, `customerId` is now the public customer ID (`roji_cust_...`). [Update a beneficiary](/api-reference/beneficiaries/put-beneficiaries-id) now returns the full beneficiary. The list accepts `limit` from 1 to 100 and `page` from 1. Other values return HTTP 400.
+</Update>
+
+<Update label="API contract update">
+The API Reference now shows the deposit list page fields, the request fields that each operation uses, and the response for each webhook action. The event guides identify the types that can appear in stored events.
+</Update>
+
 <Update label="API reference update">
 The [API Reference](/api-reference/health/get-health) now groups endpoints by task and uses plain titles and descriptions. It links to one sandbox deposit simulator and shows the endpoints you can use with your API key.
 </Update>
