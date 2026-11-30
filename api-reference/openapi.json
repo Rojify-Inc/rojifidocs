@@ -2329,10 +2329,48 @@
         ],
         "parameters": [
           {
+            "name": "limit",
+            "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page.",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
             "name": "status",
             "in": "query",
+            "description": "Return only payouts with this status. The value is not case sensitive.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "awaiting_execution",
+                "awaiting_ngn_payment",
+                "awaiting_provider",
+                "cancelled",
+                "collection_failed",
+                "collection_pending",
+                "collection_unknown",
+                "completed",
+                "created",
+                "executing",
+                "failed",
+                "held",
+                "ngn_received",
+                "payout_processing",
+                "reconciliation_required"
+              ]
             }
           }
         ],
@@ -2362,7 +2400,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Get up to 100 payouts, with an optional status filter.",
+        "description": "Get your payouts, newest first, one page at a time. Use `next_cursor` from the response to get the next page.",
         "x-response-format": "legacy"
       },
       "post": {
@@ -2872,6 +2910,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -2880,12 +2919,12 @@
             }
           },
           {
-            "name": "page",
+            "name": "cursor",
             "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
+              "type": "string",
+              "maxLength": 512
             }
           }
         ],
@@ -2915,7 +2954,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Get the history of all your payouts in one list, including payouts made before the current API version.",
+        "description": "Get the history of all your payouts in one list, newest first, including payouts made before the current API version. Use `next_cursor` from the response to get the next page.",
         "x-response-format": "legacy"
       }
     },
@@ -6733,6 +6772,49 @@
           "data"
         ],
         "description": "An event that Rojifi can still return or resend from stored records."
+      },
+      "CountedPagination": {
+        "type": "object",
+        "description": "The page size, the cursors for this list, and the total number of matching results.",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "The maximum number of results requested per page."
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "Whether more results are available after this page."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The opaque token for the next page, or null when there are no more results."
+          },
+          "previous_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The cursor for the previous page, currently always null because paging only moves forward."
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The total number of results that match the request, on all pages."
+          }
+        },
+        "required": [
+          "limit",
+          "has_more",
+          "next_cursor",
+          "previous_cursor",
+          "total"
+        ]
       }
     },
     "responses": {
@@ -8503,24 +8585,8 @@
                       "description": "The payouts on this page."
                     },
                     "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "limit": {
-                          "const": 100,
-                          "description": "The maximum number of payouts Rojifi checks."
-                        },
-                        "total": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 100,
-                          "description": "The number of payouts in this response."
-                        }
-                      },
-                      "required": [
-                        "limit",
-                        "total"
-                      ],
-                      "description": "The limit and count for this response."
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
                     }
                   },
                   "required": [
@@ -8798,36 +8864,8 @@
                       "description": "The transactions on this page."
                     },
                     "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "page": {
-                          "type": "integer",
-                          "description": "The current page number, starting at 1."
-                        },
-                        "limit": {
-                          "type": "integer",
-                          "description": "The maximum number of results requested per page."
-                        },
-                        "total": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of results that match the request."
-                        },
-                        "pages": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of pages of matching results."
-                        }
-                      },
-                      "required": [
-                        "page",
-                        "limit",
-                        "total",
-                        "pages"
-                      ],
-                      "description": "The page number, page size, and total number of results and pages."
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
                     }
                   },
                   "required": [

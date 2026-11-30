@@ -7,7 +7,7 @@ Use the transaction ID to look up a payout and download its receipt when availab
 
 ## Look up transactions
 
-Use [List transactions](/api-reference/transactions/get-transactions) with `page` and `limit`. Use [Get transaction](/api-reference/transactions/get-transactions-id) with the `txn_` ID for a current payout. Current payout transactions include the source amount, fee, CNY price and status. Where present, `delivery_amount` gives the USD delivery amount. Historic payout references can return a legacy projection.
+Use [List transactions](/api-reference/transactions/get-transactions) with `limit` and `cursor`, as described in [Pagination](/guides/core-concepts/pagination). Use [Get transaction](/api-reference/transactions/get-transactions-id) with the `txn_` ID for a current payout. Current payout transactions include the source amount, fee, CNY price and status. Where present, `delivery_amount` gives the USD delivery amount. Historic payout references can return a legacy projection.
 
 Use the resource lists for [deposits](/api-reference/deposits/get-deposits), [transfers](/api-reference/transfers/get-transfers) and [swaps](/api-reference/swaps/get-swaps).
 

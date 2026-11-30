@@ -3,6 +3,12 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
+<Update label="Payout and transaction pages">
+[List payouts](/api-reference/payouts/get-payouts) and [List transactions](/api-reference/transactions/get-transactions) now use cursor pages, the same as [List events](/api-reference/events/get-events). Send `limit` from 1 to 100 (default 20) and pass `next_cursor` as `cursor` to get the next page. `data.pagination` now has `limit`, `has_more`, `next_cursor`, `previous_cursor` and `total`. Results are newest first and a page never repeats or skips a result.
+
+This change replaces the old fields. List transactions no longer accepts `page` and no longer returns `page` and `pages`. List payouts no longer stops at 100 payouts. A `limit` above 100, a `page` value, a bad `cursor` or an unknown `status` returns HTTP 400.
+</Update>
+
 <Update label="Beneficiary responses">
 [List beneficiaries](/api-reference/beneficiaries/get-beneficiaries) now returns each beneficiary with the same fields as [Get a beneficiary](/api-reference/beneficiaries/get-beneficiaries-id). Internal record fields such as `_id`, `__v` and `tenantId` are no longer in the list.
 
