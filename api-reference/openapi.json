@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "Rojifi public API v1",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "description": "Use the Rojifi sandbox to test customer onboarding, deposits and payments. Production access opens at release."
   },
   "servers": [
@@ -295,26 +295,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -587,26 +571,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -776,26 +744,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -890,26 +842,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -935,7 +871,11 @@
                   },
                   "documentType": {
                     "type": "string",
-                    "description": "The type of document in the uploaded file."
+                    "description": "The document type. Use DIRECTOR_ID for a director's photo ID. Use DIRECTOR_ID_BACK or DIRECTOR_PROOF_OF_ADDRESS for additional director files."
+                  },
+                  "directorId": {
+                    "type": "string",
+                    "description": "The ID from profile.directors for a director document. You can omit it if the business has exactly one director."
                   },
                   "type": {
                     "type": "string",
@@ -1014,26 +954,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "422": {
             "$ref": "#/components/responses/Error"
@@ -1049,7 +973,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Send a complete customer to Rojifi for review. Repeating the request during review returns the original submission time. Subscribe to customer events to track the review."
+        "description": "Send a complete business customer to Rojifi for review. A repeat request during review returns the original submission time. An individual customer returns HTTP 422 with code `individual_onboarding_not_supported`. An incomplete business returns HTTP 422 with code `customer_onboarding_incomplete` and lists the missing fields and documents in `error.fields`."
       }
     },
     "/customers/{id}/wallets": {
@@ -1236,26 +1160,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "422": {
             "$ref": "#/components/responses/Error"
@@ -1334,7 +1242,7 @@
               "maximum": 100,
               "default": 50
             },
-            "description": "The number of results per page, from 1 to 100. Other values return HTTP 400."
+            "description": "The number of results per page, from 1 to 100. Other values return HTTP 400 with code `invalid_limit`."
           },
           {
             "name": "page",
@@ -1344,7 +1252,7 @@
               "minimum": 1,
               "default": 1
             },
-            "description": "The page number, starting at 1. Other values return HTTP 400."
+            "description": "The page number, starting at 1. Other values return HTTP 400 with code `invalid_page`."
           },
           {
             "name": "customerId",
@@ -1435,26 +1343,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -1639,26 +1531,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -1885,26 +1761,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "422": {
             "$ref": "#/components/responses/Error"
@@ -2216,26 +2076,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -2618,26 +2462,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -3124,26 +2952,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -3284,26 +3096,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -3361,8 +3157,10 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
+              "maximum": 100,
               "default": 50
-            }
+            },
+            "description": "The number of results per page, from 1 to 100. Other values return HTTP 400 with code `invalid_limit`."
           },
           {
             "name": "page",
@@ -3371,7 +3169,8 @@
               "type": "integer",
               "minimum": 1,
               "default": 1
-            }
+            },
+            "description": "The page number, starting at 1. Other values return HTTP 400 with code `invalid_page`."
           }
         ],
         "responses": {
@@ -3513,26 +3312,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -3652,8 +3435,10 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
+              "maximum": 100,
               "default": 50
-            }
+            },
+            "description": "The number of results per page, from 1 to 100. Other values return HTTP 400 with code `invalid_limit`."
           },
           {
             "name": "page",
@@ -3662,7 +3447,8 @@
               "type": "integer",
               "minimum": 1,
               "default": 1
-            }
+            },
+            "description": "The page number, starting at 1. Other values return HTTP 400 with code `invalid_page`."
           }
         ],
         "responses": {
@@ -3964,26 +3750,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -4201,26 +3971,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -4335,26 +4089,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -4539,26 +4277,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -4639,26 +4361,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -5518,7 +5224,16 @@
           },
           "code": {
             "type": "string",
-            "description": "The machine-readable code that identifies the error."
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "The machine-readable code for the error, in lowercase snake case. Codes are stable: use them, not `message`, in your code. Keep any code that you do not recognize and use `type` and the HTTP status to handle it."
+          },
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/ErrorField"
+            },
+            "description": "The fields with problems, when the error is about specific input."
           }
         },
         "required": [
@@ -5526,129 +5241,6 @@
           "code"
         ],
         "additionalProperties": false
-      },
-      "ErrorEnvelope": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "const": "error",
-            "description": "The result of the request, always `error`."
-          },
-          "message": {
-            "type": "string",
-            "description": "A short message about the result of the request."
-          },
-          "error": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ApiError"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "code": {
-                    "type": "string",
-                    "description": "The machine-readable code that identifies the error."
-                  },
-                  "fields": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "The names or paths of fields with errors."
-                  }
-                },
-                "required": [
-                  "code",
-                  "fields"
-                ]
-              }
-            ],
-            "description": "The error details, when the response includes them."
-          },
-          "request_id": {
-            "type": "string",
-            "description": "The `req_` ID that identifies this request, if the response includes it."
-          },
-          "requestId": {
-            "type": "string",
-            "description": "The `req-` ID that identifies this request, if the response includes it."
-          },
-          "data": {
-            "type": "object",
-            "properties": {
-              "missing": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "The fields or documents required before Rojifi can review the customer."
-              }
-            },
-            "required": [
-              "missing"
-            ],
-            "description": "The information missing from a customer review request."
-          },
-          "timestamp": {
-            "type": "string",
-            "description": "The UTC response time in US month/day/year and 24-hour time format."
-          },
-          "help": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The contact addresses for support."
-          },
-          "docs": {
-            "type": "string",
-            "description": "The URL of the documentation."
-          },
-          "version": {
-            "type": "string",
-            "description": "The response version."
-          },
-          "copyright": {
-            "type": "object",
-            "properties": {
-              "year": {
-                "type": "string",
-                "description": "The copyright years."
-              },
-              "holder": {
-                "type": "string",
-                "description": "The copyright holder."
-              },
-              "license": {
-                "type": "string",
-                "description": "The name of the license."
-              },
-              "licenseUrl": {
-                "type": "string",
-                "description": "The URL of the license."
-              }
-            },
-            "required": [
-              "year",
-              "holder",
-              "license",
-              "licenseUrl"
-            ],
-            "description": "The copyright and license information."
-          },
-          "code": {
-            "const": 400,
-            "description": "The error code in the body, always 400 when present."
-          }
-        },
-        "required": [
-          "status",
-          "message"
-        ]
       },
       "Pagination": {
         "type": "object",
@@ -6220,6 +5812,11 @@
             "items": {
               "type": "object",
               "properties": {
+                "id": {
+                  "type": "string",
+                  "readOnly": true,
+                  "description": "The director ID to use when you upload a director document."
+                },
                 "firstName": {
                   "type": "string",
                   "description": "The person's first name, if supplied."
@@ -6584,6 +6181,10 @@
             "type": "string",
             "description": "The type of customer document."
           },
+          "directorId": {
+            "type": "string",
+            "description": "The ID of the director who owns this document, if applicable."
+          },
           "verificationStatus": {
             "type": "string",
             "description": "The verification status of the customer document."
@@ -6815,11 +6416,62 @@
           "previous_cursor",
           "total"
         ]
+      },
+      "ErrorField": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "The name or path of the field, query parameter or header with the problem. Nested fields use dots, for example `source.amount`."
+          },
+          "code": {
+            "type": "string",
+            "description": "The machine-readable reason for this field, for example `required`."
+          },
+          "message": {
+            "type": "string",
+            "description": "A short message about this field, when available."
+          }
+        },
+        "required": [
+          "field",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "description": "The body of every response with HTTP status 400 or more.",
+        "properties": {
+          "status": {
+            "const": "error",
+            "description": "The result of the request, always `error`."
+          },
+          "message": {
+            "type": "string",
+            "description": "A short, plain message about the error that you can show to a person. The text can change; do not use it in your code."
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_",
+            "description": "The ID of this request. It is the same as the `X-Request-Id` header. Give it to Rojifi support when you ask about this request."
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "error",
+          "request_id"
+        ],
+        "additionalProperties": false
       }
     },
     "responses": {
       "Error": {
-        "description": "The error details from the API or an HTML error from the server.",
+        "description": "Error. The body has the same format for every error.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -6849,13 +6501,22 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/ErrorEnvelope"
-            }
-          },
-          "text/html": {
-            "schema": {
-              "type": "string",
-              "description": "The server error page when the request fails before a JSON response is available."
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "status": "error",
+              "message": "limit must be a whole number from 1 to 100.",
+              "error": {
+                "type": "validation_error",
+                "code": "invalid_limit",
+                "fields": [
+                  {
+                    "field": "limit",
+                    "code": "invalid_limit"
+                  }
+                ]
+              },
+              "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
             }
           }
         }
@@ -11236,7 +10897,7 @@
     },
     "headers": {
       "X-Request-Id": {
-        "description": "The request ID for support, when available.",
+        "description": "The ID of this request. Error bodies contain the same value in `request_id`. Give it to Rojifi support when you ask about a request.",
         "schema": {
           "type": "string"
         }
@@ -11335,47 +10996,96 @@
     }
   },
   "x-error-codes": {
-    "authentication": [
+    "description": "Error codes by type. Every error body has `error.type` and `error.code`. Rojifi can add new codes: keep any code that you do not recognize and use `error.type` and the HTTP status to handle it.",
+    "authentication_error": [
+      "authentication_required",
+      "invalid_api_key",
       "key_environment_mismatch"
     ],
-    "permission": [
+    "permission_error": [
+      "forbidden",
       "insufficient_scope",
+      "ip_restricted",
+      "live_money_key_requires_ip_allowlist",
       "tenant_suspended",
-      "operations_only"
+      "operations_only",
+      "sandbox_only",
+      "origin_not_allowed",
+      "mandate_required"
     ],
-    "idempotency": [
-      "idempotency_key_required",
-      "idempotency_key_reused",
-      "request_in_progress"
-    ],
-    "rate_limit": [
-      "rate_limited",
-      "rate_limit_unavailable"
-    ],
-    "resources": [
-      "not_found",
-      "quote_unavailable",
-      "quote_expired",
-      "quote_consumed",
-      "quote_mismatch",
-      "deposit_method_unavailable",
-      "catalogue_unavailable"
-    ],
-    "webhooks": [
+    "validation_error": [
+      "invalid_request",
+      "invalid_json",
+      "payload_too_large",
+      "unsupported_encoding",
+      "missing_field",
+      "field_not_allowed",
+      "tenant_mismatch",
+      "invalid_limit",
+      "invalid_page",
+      "page_not_supported",
+      "invalid_cursor",
+      "invalid_status",
+      "invalid_time_filter",
       "invalid_query",
-      "not_found",
-      "delivery_not_resendable",
-      "rotation_in_progress",
-      "invalid_rotation_window",
+      "invalid_id",
+      "invalid_amount",
+      "invalid_direction",
+      "invalid_destination",
+      "invalid_reference",
+      "unsupported_currency",
+      "quote_required",
+      "unsupported_quote_pair",
+      "self_transfer",
+      "missing_file",
+      "missing_document_type",
+      "missing_currency",
+      "individual_onboarding_not_supported",
+      "customer_onboarding_incomplete",
       "invalid_webhook_events",
       "invalid_webhook_status",
       "invalid_webhook_url",
       "unsafe_webhook_address",
-      "invalid_limit",
-      "invalid_cursor",
-      "invalid_time_filter",
+      "invalid_rotation_window",
       "webhook_request_failed"
     ],
-    "description": "Some errors use a code and others use plain text. Use the HTTP status to handle the error and keep any code you do not recognize."
+    "idempotency_error": [
+      "idempotency_key_required",
+      "idempotency_key_reused",
+      "idempotency_conflict",
+      "request_in_progress"
+    ],
+    "not_found": [
+      "not_found",
+      "route_not_found",
+      "tenant_not_found"
+    ],
+    "conflict": [
+      "conflict",
+      "quote_expired",
+      "quote_consumed",
+      "quote_mismatch",
+      "wallet_not_ready",
+      "customer_not_ready",
+      "customer_not_approved",
+      "customer_under_review",
+      "delivery_not_resendable",
+      "rotation_in_progress"
+    ],
+    "rate_limit_error": [
+      "rate_limited"
+    ],
+    "provider_error": [
+      "quote_unavailable"
+    ],
+    "api_error": [
+      "internal_error",
+      "authentication_failed",
+      "rate_limit_unavailable",
+      "catalogue_unavailable",
+      "wallet_ledger_unavailable",
+      "deposit_method_unavailable",
+      "service_not_ready"
+    ]
   }
 }
