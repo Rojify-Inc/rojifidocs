@@ -997,7 +997,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Send only the fields that you want to change. If you edit a customer during review, the API returns HTTP 409 with customer_under_review."
+        "description": "Send only the fields that you want to change. Omitted profile fields keep their saved values. Individual profile updates can omit business addresses. If you edit a customer during review, the API returns HTTP 409 with customer_under_review."
       }
     },
     "/customers/{id}/documents": {

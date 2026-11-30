@@ -9,6 +9,8 @@ After you [create a customer](/guides/customers/create-a-customer), supply the p
 
 Use [Update customer](/api-reference/customers/patch-customers-id) to change contact details and profile fields before approval. If you send `profile.directors`, send the full replacement array.
 
+Omitted profile fields keep their saved values. When you update an individual customer's name, date of birth or residential address, you can omit `profile.registeredAddress` and `profile.actualOperationsAddress`.
+
 Use [Upload document](/api-reference/customers/post-customers-id-documents) to send one file at a time. The multipart fields are `file` and `documentType`. The maximum file size is 20 MiB. Use synthetic documents in sandbox.
 
 ```bash
