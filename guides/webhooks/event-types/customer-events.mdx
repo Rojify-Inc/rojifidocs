@@ -5,7 +5,7 @@ description: "Read customer snapshots and review status changes."
 
 Customer events report profile updates and changes in review or verification status.
 
-Use `data.id` with [Get customer](/api-reference/customers/get-customers-id). `reference` is the customer external reference. `review_status` is the Rojifi review state. `verification_status` is the downstream verification state.
+Use `data.id` with [Get customer](/api-reference/customers/get-customers-id). `reference` is the customer external reference. `review_status` is the Rojifi review state. `verification_status` is the downstream verification state. Use the customer response’s `onboarding_status` and `onboarding_missing` to check whether the record is ready to send to staff.
 
 ```json
 {

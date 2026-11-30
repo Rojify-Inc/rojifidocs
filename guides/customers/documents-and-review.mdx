@@ -7,7 +7,7 @@ After you [create a customer](/guides/customers/create-a-customer), supply the p
 
 ## Update the profile and upload documents
 
-Use [Update customer](/api-reference/customers/patch-customers-id) to change contact details and profile fields before approval. If you send `profile.directors`, send the full replacement array.
+Use [Update customer](/api-reference/customers/patch-customers-id) to change contact details and profile fields while the record is Pending, Submitted, or Rejected. If you send `profile.directors`, send the full replacement array.
 
 Use [Upload document](/api-reference/customers/post-customers-id-documents) to send one file at a time. The multipart fields are `file` and `documentType`. The maximum file size is 20 MiB. Use synthetic documents in sandbox.
 
@@ -18,10 +18,27 @@ curl --fail-with-body "https://sandbox.rojifi.com/v1/customers/${CUSTOMER_ID}/do
   -F 'file=@./sample-passport.pdf;type=application/pdf'
 ```
 
-## Submit and monitor review
+## Complete and submit the record
 
-Call [Submit customer](/api-reference/customers/post-customers-id-submit) when the profile and documents are ready. This puts the Rojifi review into `UNDER_REVIEW`. A submission does not establish approval or downstream verification. When a rejected profile needs correction, update it before you submit again.
+Both customer types need an email, phone number, and an address with street line 1, city, postal code, and country.
 
-Use [Get customer](/api-reference/customers/get-customers-id) to check both `rojifiApproval` and `checkerStatus` before you rely on a customer's eligibility. Some money operations also check the customer's active or frozen state when you submit the request.
+| Type | Required details | Required documents |
+| --- | --- | --- |
+| `INDIVIDUAL` | First name, last name, valid date of birth, nationality, and residential address. | Government photo ID and proof of residential address. |
+| `BUSINESS` | Company name, registration number, recognized legal form, ISO two-letter incorporation country, and registered address. Include at least one director. Each needs a first name, last name, and nationality. For each shareholder or beneficial owner, enter an ownership percentage above 0 and at most 100. | Certificate of incorporation, memorandum and articles of association, company status report, proof of business address, proof of wealth, proof of funds, and the directors and shareholders registry. |
+
+[Get customer](/api-reference/customers/get-customers-id) reports the current `onboarding_status`.
+
+| API value | Meaning |
+| --- | --- |
+| `pending` | The record needs more information. Read `onboarding_missing` for the missing field and document paths. |
+| `submitted` | The record is complete and ready for the tenant to send to Rojifi. |
+| `under_review` | The tenant sent the record to Rojifi. |
+| `approved` | Rojifi approved the record after Checker approval. |
+| `rejected` | Rojifi rejected the record. The next edit returns it to onboarding. |
+
+Call [Submit customer](/api-reference/customers/post-customers-id-submit) when the record shows `submitted`. It moves to `under_review`. A repeat call during review returns the original submission time. An incomplete submission returns HTTP 422 with `error: "customer_onboarding_incomplete"` and the missing paths in `data.missing`. Profile edits and document uploads during review return HTTP 409 with `customer_under_review`.
+
+Use `onboarding_status` and `checkerStatus` to check review and verification. Some money operations also check the customer's account state.
 
 Subscribe to `customer.created`, `customer.updated`, `customer.under_review`, `customer.verified`, `customer.rejected` and `customer.action_required` as needed. See [Webhook events](/guides/webhooks/event-types/customer-events) for the difference between review and verification in an event snapshot. Read the latest customer record if events arrive out of order.

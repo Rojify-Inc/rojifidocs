@@ -978,7 +978,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Change the details of a customer who has yet to be approved. Send only the fields that you want to change."
+        "description": "Send only the fields that you want to change. Tenant edits during review return HTTP 409 with customer_under_review."
       }
     },
     "/customers/{id}/documents": {
@@ -1079,7 +1079,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Upload one identity or business document for a customer, such as a passport or a certificate of incorporation. Send one file of 20 MB or less, and set documentType."
+        "description": "Upload one identity or business document, such as a passport or certificate of incorporation. Send one file of 20 MiB or less and set documentType. Uploads during review return HTTP 409 with customer_under_review."
       }
     },
     "/customers/{id}/submit": {
@@ -1141,7 +1141,45 @@
             "$ref": "#/components/responses/Error"
           },
           "422": {
-            "$ref": "#/components/responses/Error"
+            "description": "Customer onboarding is incomplete.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "const": "customer_onboarding_incomplete"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "missing": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "minItems": 1
+                            }
+                          },
+                          "required": [
+                            "missing"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "error",
+                        "data"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -1169,7 +1207,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Send a customer to Rojifi for review after you add their details and documents. Subscribe to customer events to get an update on the review."
+        "description": "Send a complete customer to Rojifi for review. Repeating the request during review returns the original submission time. Subscribe to customer events to track the review."
       }
     },
     "/customers/{id}/wallets": {
@@ -5829,6 +5867,24 @@
                 ]
               }
             }
+          },
+          "onboarding_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "submitted",
+              "under_review",
+              "approved",
+              "rejected"
+            ],
+            "description": "Rojifi onboarding review status. Submitted means the record is complete and ready for the tenant to submit for review."
+          },
+          "onboarding_missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Present only for pending customers. Contains paths for missing or invalid required fields and document types."
           }
         },
         "required": [
@@ -5838,7 +5894,8 @@
           "email",
           "id",
           "_id",
-          "object"
+          "object",
+          "onboarding_status"
         ],
         "additionalProperties": false
       },
