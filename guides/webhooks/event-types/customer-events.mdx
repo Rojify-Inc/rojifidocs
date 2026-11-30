@@ -1,0 +1,52 @@
+---
+title: "Customer events"
+description: "Read customer snapshots and review status changes."
+---
+
+Customer events report profile updates and changes in review or verification status.
+
+Use `data.id` with [Get customer](/api-reference/customers/get-customers-id). `reference` is the customer external reference. `review_status` is the Rojifi review state. `verification_status` is the downstream verification state.
+
+```json
+{
+  "id": "evt_example",
+  "object": "event",
+  "type": "customer.under_review",
+  "environment": "sandbox",
+  "created_at": "2026-11-30T12:00:00.000Z",
+  "data": {
+    "id": "cus_example",
+    "object": "customer",
+    "status": "active",
+    "reference": "customer-001",
+    "review_status": "under_review",
+    "verification_status": "not_linked"
+  }
+}
+```
+
+## `customer.created`
+
+Rojifi created the customer record.
+
+## `customer.updated`
+
+Customer information or state changed and the change has no more specific event type.
+
+## `customer.under_review`
+
+The Rojifi review state changed to `under_review`.
+
+## `customer.verified`
+
+The downstream verification state changed to `active`.
+
+## `customer.rejected`
+
+Rojifi review or downstream verification returned a rejection. Check both status fields.
+
+## `customer.action_required`
+
+Downstream verification requires an action. Check the customer record for its current state.
+
+See the [event envelope](/guides/webhooks/set-up-webhooks#event-types) for shared fields.

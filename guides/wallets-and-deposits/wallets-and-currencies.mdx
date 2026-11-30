@@ -1,0 +1,21 @@
+---
+title: "Wallets and currencies"
+description: "Find wallets and check supported currencies and corridors."
+---
+
+Use [List wallets](/api-reference/wallets/get-wallets) and [Get wallet](/api-reference/wallets/get-wallets-id) for tenant wallets. Use [List customer wallets](/api-reference/customers/get-customers-id-wallets) for a specific customer.
+
+Rojifi provisions wallets through its wallet lifecycle.
+
+[The currency catalogue](/api-reference/currencies/get-currencies) reports `currency`, `scale`, `wallet_supported`, `environment` and `enabled_corridors`. All currencies in the following table use scale 2.
+
+| Currency | Use |
+| --- | --- |
+| NGN | Wallet, NGN virtual deposit account and NGN-to-USD swap pricing when enabled. |
+| USD | Wallet, USD-to-NGN swap pricing and USD-to-CNY payout pricing when enabled. |
+| EUR, GBP | Wallets. |
+| CNY | Payout pricing. |
+
+An enabled corridor means the tenant can request a quote under its current pricing and capabilities. A quote still checks the supplied details. Swap and payout admission also check funds and eligibility.
+
+See [Balances](/guides/balances-and-transactions/balances) for the amounts in a wallet.

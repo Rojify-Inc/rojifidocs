@@ -1,0 +1,22 @@
+---
+title: "Deposit accounts"
+description: "Create and retrieve sandbox deposit accounts."
+---
+
+The deposit-account service provisions NGN virtual accounts on the NUBAN rail. A sandbox account is a simulated record.
+
+It needs an existing wallet for the owner and currency.
+
+Use [Create deposit account](/api-reference/deposit-accounts/post-deposit-accounts) for a tenant account. Omit `customerId` to select the tenant. For a customer use [Create customer deposit account](/api-reference/customers/post-customers-id-deposit-accounts) with the customer's public ID in the path.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/deposit-accounts' \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -H 'Idempotency-Key: tenant-ngn-account-001' \
+  -H 'Content-Type: application/json' \
+  --data '{"currency":"NGN","method":"VIRTUAL_ACCOUNT","railOrNetwork":"NUBAN"}'
+```
+
+Use [List deposit accounts](/api-reference/deposit-accounts/get-deposit-accounts), [List customer deposit accounts](/api-reference/customers/get-customers-id-deposit-accounts) and [Get deposit account](/api-reference/deposit-accounts/get-deposit-accounts-id) to retrieve existing accounts. Use the returned `depositAccountId` in the simulator when you want the account to select the owner and currency.
+
+Next, [simulate and track a deposit](/guides/wallets-and-deposits/deposits).

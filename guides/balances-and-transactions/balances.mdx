@@ -1,0 +1,15 @@
+---
+title: "Balances"
+description: "Read the available, reserved and posted amounts in a wallet."
+---
+
+[Get balances](/api-reference/balances/get-balances) returns tenant wallet balances. [List customer wallets](/api-reference/customers/get-customers-id-wallets) returns a customer's wallets.
+
+The wallet view uses minor-unit amount objects for `available`, `reserved` and `posted`. Use `available` to read funds available to spend, and `reserved` to track funds held for pending operations. `posted` is the posted wallet balance.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/balances' \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}"
+```
+
+See [Wallets and currencies](/guides/wallets-and-deposits/wallets-and-currencies) to find a wallet.

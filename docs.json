@@ -20,26 +20,68 @@
           {
             "group": "Get started",
             "pages": [
-              "guides/introduction",
-              "guides/authentication",
-              "guides/sandbox-testing"
+              "guides/get-started/overview",
+              "guides/get-started/authentication",
+              "guides/get-started/sandbox-testing"
             ]
           },
           {
-            "group": "Customers and money movement",
+            "group": "Core concepts",
             "pages": [
-              "guides/onboarding-customers",
-              "guides/compliance",
-              "guides/wallets-and-deposits",
-              "guides/quotes-transfers-swaps-and-payouts",
-              "guides/balances-and-transactions"
+              "guides/core-concepts/ids-and-amounts",
+              "guides/core-concepts/pagination",
+              "guides/core-concepts/idempotency",
+              "guides/core-concepts/errors-and-rate-limits"
+            ]
+          },
+          {
+            "group": "Customers",
+            "pages": [
+              "guides/customers/create-a-customer",
+              "guides/customers/documents-and-review"
+            ]
+          },
+          {
+            "group": "Wallets and deposits",
+            "pages": [
+              "guides/wallets-and-deposits/wallets-and-currencies",
+              "guides/wallets-and-deposits/deposit-accounts",
+              "guides/wallets-and-deposits/deposits"
+            ]
+          },
+          {
+            "group": "Move money",
+            "pages": [
+              "guides/move-money/quotes",
+              "guides/move-money/transfers",
+              "guides/move-money/swaps",
+              "guides/move-money/payouts"
+            ]
+          },
+          {
+            "group": "Balances and transactions",
+            "pages": [
+              "guides/balances-and-transactions/balances",
+              "guides/balances-and-transactions/transactions-and-receipts"
             ]
           },
           {
             "group": "Webhooks",
             "pages": [
-              "guides/webhooks-overview",
-              "guides/webhooks-events"
+              "guides/webhooks/set-up-webhooks",
+              "guides/webhooks/verify-signatures",
+              "guides/webhooks/retries-and-replay",
+              {
+                "group": "Event types",
+                "expanded": true,
+                "pages": [
+                  "guides/webhooks/event-types/customer-events",
+                  "guides/webhooks/event-types/deposit-events",
+                  "guides/webhooks/event-types/beneficiary-events",
+                  "guides/webhooks/event-types/payout-events",
+                  "guides/webhooks/event-types/test-event"
+                ]
+              }
             ]
           }
         ]
@@ -209,15 +251,15 @@
   "redirects": [
     {
       "source": "/docs",
-      "destination": "/guides/introduction"
+      "destination": "/guides/get-started/overview"
     },
     {
       "source": "/docs/v1",
-      "destination": "/guides/introduction"
+      "destination": "/guides/get-started/overview"
     },
     {
       "source": "/docs/v1/guides",
-      "destination": "/guides/introduction"
+      "destination": "/guides/get-started/overview"
     },
     {
       "source": "/docs/v1/api-reference",
@@ -229,103 +271,103 @@
     },
     {
       "source": "/docs/v1/guides/getting-started",
-      "destination": "/guides/introduction"
+      "destination": "/guides/get-started/overview"
     },
     {
       "source": "/docs/v1/guides/introduction",
-      "destination": "/guides/introduction"
+      "destination": "/guides/get-started/overview"
     },
     {
       "source": "/docs/v1/guides/authentication",
-      "destination": "/guides/authentication"
+      "destination": "/guides/get-started/authentication"
     },
     {
       "source": "/docs/v1/guides/sandbox-testing",
-      "destination": "/guides/sandbox-testing"
+      "destination": "/guides/get-started/sandbox-testing"
     },
     {
       "source": "/docs/v1/guides/onboarding-customers",
-      "destination": "/guides/onboarding-customers"
+      "destination": "/guides/customers/create-a-customer"
     },
     {
       "source": "/docs/v1/guides/compliance",
-      "destination": "/guides/compliance"
+      "destination": "/guides/customers/documents-and-review"
     },
     {
       "source": "/docs/v1/guides/wallets-and-deposits",
-      "destination": "/guides/wallets-and-deposits"
+      "destination": "/guides/wallets-and-deposits/wallets-and-currencies"
     },
     {
       "source": "/docs/v1/guides/quotes-transfers-swaps-and-payouts",
-      "destination": "/guides/quotes-transfers-swaps-and-payouts"
+      "destination": "/guides/move-money/quotes"
     },
     {
       "source": "/docs/v1/guides/balances-and-transactions",
-      "destination": "/guides/balances-and-transactions"
+      "destination": "/guides/balances-and-transactions/balances"
     },
     {
       "source": "/docs/v1/guides/webhooks-overview",
-      "destination": "/guides/webhooks-overview"
+      "destination": "/guides/webhooks/set-up-webhooks"
     },
     {
       "source": "/docs/v1/guides/webhooks-events",
-      "destination": "/guides/webhooks-events"
+      "destination": "/guides/webhooks/set-up-webhooks"
     },
     {
       "source": "/guides/crypto-wallet",
-      "destination": "/guides/wallets-and-deposits"
+      "destination": "/guides/wallets-and-deposits/wallets-and-currencies"
     },
     {
       "source": "/docs/v1/guides/crypto-wallet",
-      "destination": "/guides/wallets-and-deposits"
+      "destination": "/guides/wallets-and-deposits/wallets-and-currencies"
     },
     {
       "source": "/guides/pobo-swift-payment",
-      "destination": "/guides/quotes-transfers-swaps-and-payouts"
+      "destination": "/guides/move-money/payouts"
     },
     {
       "source": "/docs/v1/guides/pobo-swift-payment",
-      "destination": "/guides/quotes-transfers-swaps-and-payouts"
+      "destination": "/guides/move-money/payouts"
     },
     {
       "source": "/guides/stablecoins-blockchains",
-      "destination": "/guides/wallets-and-deposits"
+      "destination": "/guides/wallets-and-deposits/wallets-and-currencies"
     },
     {
       "source": "/docs/v1/guides/stablecoins-blockchains",
-      "destination": "/guides/wallets-and-deposits"
+      "destination": "/guides/wallets-and-deposits/wallets-and-currencies"
     },
     {
       "source": "/guides/settlement-currencies",
-      "destination": "/guides/quotes-transfers-swaps-and-payouts"
+      "destination": "/guides/move-money/quotes"
     },
     {
       "source": "/docs/v1/guides/settlement-currencies",
-      "destination": "/guides/quotes-transfers-swaps-and-payouts"
+      "destination": "/guides/move-money/quotes"
     },
     {
       "source": "/guides/swift-payments-use-case",
-      "destination": "/guides/quotes-transfers-swaps-and-payouts"
+      "destination": "/guides/move-money/payouts"
     },
     {
       "source": "/docs/v1/guides/swift-payments-use-case",
-      "destination": "/guides/quotes-transfers-swaps-and-payouts"
+      "destination": "/guides/move-money/payouts"
     },
     {
       "source": "/guides/onboarding-links",
-      "destination": "/guides/onboarding-customers"
+      "destination": "/guides/customers/create-a-customer"
     },
     {
       "source": "/docs/v1/guides/onboarding-links",
-      "destination": "/guides/onboarding-customers"
+      "destination": "/guides/customers/create-a-customer"
     },
     {
       "source": "/guides/state-codes",
-      "destination": "/guides/onboarding-customers"
+      "destination": "/guides/customers/create-a-customer"
     },
     {
       "source": "/docs/v1/guides/state-codes",
-      "destination": "/guides/onboarding-customers"
+      "destination": "/guides/customers/create-a-customer"
     },
     {
       "source": "/changelog/october-2023",
@@ -334,6 +376,46 @@
     {
       "source": "/docs/v1/changelog/october-2023",
       "destination": "/changelog/releases"
+    },
+    {
+      "source": "/guides/introduction",
+      "destination": "/guides/get-started/overview"
+    },
+    {
+      "source": "/guides/authentication",
+      "destination": "/guides/get-started/authentication"
+    },
+    {
+      "source": "/guides/sandbox-testing",
+      "destination": "/guides/get-started/sandbox-testing"
+    },
+    {
+      "source": "/guides/onboarding-customers",
+      "destination": "/guides/customers/create-a-customer"
+    },
+    {
+      "source": "/guides/compliance",
+      "destination": "/guides/customers/documents-and-review"
+    },
+    {
+      "source": "/guides/wallets-and-deposits",
+      "destination": "/guides/wallets-and-deposits/wallets-and-currencies"
+    },
+    {
+      "source": "/guides/quotes-transfers-swaps-and-payouts",
+      "destination": "/guides/move-money/quotes"
+    },
+    {
+      "source": "/guides/balances-and-transactions",
+      "destination": "/guides/balances-and-transactions/balances"
+    },
+    {
+      "source": "/guides/webhooks-overview",
+      "destination": "/guides/webhooks/set-up-webhooks"
+    },
+    {
+      "source": "/guides/webhooks-events",
+      "destination": "/guides/webhooks/set-up-webhooks"
     }
   ]
 }

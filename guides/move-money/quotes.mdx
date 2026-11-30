@@ -1,0 +1,20 @@
+---
+title: "Quotes"
+description: "Create a quote and check its status and expiry."
+---
+
+Use [Create quote](/api-reference/quotes/post-quotes) with `source_currency`, `target_currency`, `purpose` and an `amount` object in minor units.
+
+With `amount_type: "SOURCE"`, specify an amount in the source currency. With `"TARGET"`, specify it in the target currency. The default is `SOURCE`. Save the quote `id` and use it before `expires_at`. [Get quote](/api-reference/quotes/get-quotes-id) returns its current status.
+
+For example, request an NGN-to-USD quote for a tenant wallet with NGN 1,250.00 as the source principal:
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/quotes' \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -H 'Idempotency-Key: swap-quote-001' \
+  -H 'Content-Type: application/json' \
+  --data '{"source_currency":"NGN","target_currency":"USD","purpose":"swap","amount":{"value":125000,"currency":"NGN"}}'
+```
+
+Use the quote to [create a swap](/guides/move-money/swaps) or [place a payout order](/guides/move-money/payouts).

@@ -1,0 +1,26 @@
+---
+title: "Beneficiary events"
+description: "Read beneficiary snapshots and track changes to saved records."
+---
+
+Beneficiary events report changes to saved beneficiaries.
+
+Use `data.id` with [Get beneficiary](/api-reference/beneficiaries/get-beneficiaries-id) while the record is active. The snapshot contains the public ID, status and currency.
+
+```json
+{"id":"ben_example","object":"beneficiary","status":"active","currency":"CNY"}
+```
+
+## `beneficiary.created`
+
+Rojifi created the beneficiary.
+
+## `beneficiary.updated`
+
+The beneficiary record changed.
+
+## `beneficiary.deleted`
+
+The beneficiary entered `deleted` state.
+
+See the [event envelope](/guides/webhooks/set-up-webhooks#event-types) for shared fields.

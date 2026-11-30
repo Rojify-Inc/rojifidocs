@@ -1,0 +1,10 @@
+---
+title: "IDs and amounts"
+description: "Use public resource IDs and convert amounts using the currency scale."
+---
+
+Use public IDs to look up resources. Check whether each operation takes an amount in minor or major units.
+
+Store the public IDs that the API returns, and pass them unchanged on later requests. Examples of prefixes include `cus_` for customers, `wal_` for wallets, `qte_` for quotes, `trf_` for transfers, `swp_` for swaps, `txn_` for current payout orders, and `evt_` for events. Some readers accept older references, including existing `roji_cust_` customer IDs.
+
+An amount object has an integer `value` in minor units and a `currency` code. For a currency with scale 2, such as NGN, `{"value":12345,"currency":"NGN"}` means NGN 123.45. Some requests, including sandbox deposits and payout creation, take a number in major units. See the operation schema before you convert or submit an amount.
