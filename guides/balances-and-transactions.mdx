@@ -1,0 +1,27 @@
+---
+title: "Balances and transactions"
+description: "Read wallet amounts, look up payouts, and download available receipts."
+---
+
+[Get balances](/api-reference/balances/get-balances) returns tenant wallet balances. [List customer wallets](/api-reference/customers/get-customers-id-wallets) returns a customer's wallets. The wallet view uses minor-unit amount objects for `available`, `reserved` and `posted`. Use `available` to read funds available to spend, and `reserved` to track funds held for pending operations. `posted` is the posted wallet balance.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/balances' \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}"
+```
+
+## Look up transactions
+
+Use [List transactions](/api-reference/transactions/get-transactions) with `page` and `limit`. Use [Get transaction](/api-reference/transactions/get-transactions-id) with the `txn_` ID for a current payout. Current payout transactions include the source amount, fee, CNY price and status. Where present, `delivery_amount` gives the USD delivery amount. Historic payout references can return a legacy projection.
+
+Use the resource lists for [deposits](/api-reference/deposits/get-deposits), [transfers](/api-reference/transfers/get-transfers) and [swaps](/api-reference/swaps/get-swaps).
+
+## Download a receipt
+
+[Get transaction receipt](/api-reference/transactions/get-transactions-id-receipt) and [Get payout receipt](/api-reference/payouts/get-payouts-id-receipt) return a PDF when the current payout is complete and an official provider receipt is available. Some historic references also support receipt downloads.
+
+```bash
+curl --fail-with-body "https://sandbox.rojifi.com/v1/transactions/${PAYOUT_ID}/receipt" \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -o receipt.pdf
+```

@@ -1,0 +1,58 @@
+---
+title: "Quotes, transfers, swaps, and payouts"
+description: "Move funds within Rojifi or use a quote to place a China payout order."
+---
+
+## Quotes
+
+Use [Create quote](/api-reference/quotes/post-quotes) with `source_currency`, `target_currency`, `purpose` and an `amount` object in minor units. With `amount_type: "SOURCE"`, specify an amount in the source currency. With `"TARGET"`, specify it in the target currency. The default is `SOURCE`. Save the quote `id` and use it before `expires_at`. [Get quote](/api-reference/quotes/get-quotes-id) returns its current status.
+
+For example, request an NGN-to-USD quote for a tenant wallet with NGN 1,250.00 as the source principal:
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/quotes' \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -H 'Idempotency-Key: swap-quote-001' \
+  -H 'Content-Type: application/json' \
+  --data '{"source_currency":"NGN","target_currency":"USD","purpose":"swap","amount":{"value":125000,"currency":"NGN"}}'
+```
+
+## Internal transfers
+
+[Create transfer](/api-reference/transfers/post-transfers) moves one currency between eligible wallets. Use `TENANT_TO_CUSTOMER` with a `destinationCustomerId`, or `CUSTOMER_TO_CUSTOMER` with both `sourceCustomerId` and `destinationCustomerId`. The currency in the amount object must match `currency`. Customer-to-tenant transfers are unavailable.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/transfers' \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -H 'Idempotency-Key: transfer-001' \
+  -H 'Content-Type: application/json' \
+  --data "{\"direction\":\"TENANT_TO_CUSTOMER\",\"destinationCustomerId\":\"${CUSTOMER_ID}\",\"currency\":\"NGN\",\"amount\":{\"value\":125000,\"currency\":\"NGN\"}}"
+```
+
+Use [List transfers](/api-reference/transfers/get-transfers) and [Get transfer](/api-reference/transfers/get-transfers-id) to read the result.
+
+## Swaps
+
+Request `purpose: "swap"` for NGN to USD or USD to NGN when the [currency catalogue](/api-reference/currencies/get-currencies) shows the corridor is enabled. Omit `customer_id` for a tenant-owned quote. Set it for a customer-owned quote. Send the returned quote ID as `quoteId` to [Create swap](/api-reference/swaps/post-swaps) with a new idempotency key. The service debits the source principal and source-currency fee and credits the target wallet. [Create legacy swap quote](/api-reference/swaps/post-swaps-quotes) also supports swap quotes with numeric major-unit inputs. Use [List swaps](/api-reference/swaps/get-swaps) and [Get swap](/api-reference/swaps/get-swaps-id) to read the result.
+
+## China payouts
+
+The China corridor requires tenant entitlement and a price. It uses USD source funds, CNY pricing and USD delivery. [List currencies](/api-reference/currencies/get-currencies) shows whether payout quotes are enabled for the tenant.
+
+1. Use [Create beneficiary](/api-reference/beneficiaries/post-beneficiaries) to save the recipient. Supply `name`, `bankName` and `accountNumber`. For this corridor use `currency: "CNY"` and `country: "CN"`. Include `customerId` if you want to bind the beneficiary to that customer. Use [List](/api-reference/beneficiaries/get-beneficiaries), [Get](/api-reference/beneficiaries/get-beneficiaries-id), [Update](/api-reference/beneficiaries/put-beneficiaries-id) or [Delete beneficiary](/api-reference/beneficiaries/delete-beneficiaries-id) to manage saved records.
+2. Request a payout quote with `purpose: "payout"`, `source_currency: "USD"`, `target_currency: "CNY"`, the customer in `customer_id` and the saved beneficiary in `beneficiary_id`. The quote returns `price_amount` in CNY and `exchange_rate` as a decimal string in CNY per USD. The `target_amount` field also shows the CNY price. `delivery_amount` is the USD principal. The fee is separate and in USD.
+3. Use [Create payout](/api-reference/payouts/post-payouts) with `customerId`, `quoteId`, the same `beneficiaryId` and a `source` object. Set `source.currency` to `USD` and `source.amount` to the quoted USD source principal in major units. The destination must match the quote. The API also accepts an inline bank snapshot that matches a quote created for that snapshot.
+
+This example assumes the quote's `source_amount.value` is `10000` USD cents. Set `QUOTE_ID` and `BENEFICIARY_ID` to the values for your payout.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts' \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -H 'Idempotency-Key: payout-001' \
+  -H 'Content-Type: application/json' \
+  --data "{\"customerId\":\"${CUSTOMER_ID}\",\"quoteId\":\"${QUOTE_ID}\",\"beneficiaryId\":\"${BENEFICIARY_ID}\",\"source\":{\"currency\":\"USD\",\"amount\":100}}"
+```
+
+A successful request reserves funds in the customer wallet and queues the order. Collection and execution are separate. Execution requires Rojifi Operations. Save the `txn_` ID and use [Get payout](/api-reference/payouts/get-payouts-id), [List payouts](/api-reference/payouts/get-payouts), or [payout events](/guides/webhooks-events#payout-events) to track it. A completed payout can have a [PDF receipt](/api-reference/payouts/get-payouts-id-receipt).
+
+A reservation refund releases the original reservation and can emit `payout.refunded`. A settled return is a linked credit that leaves the original payout status intact and can emit `payout.returned`. The public API reports these events. Refund and return initiation are handled by Rojifi.

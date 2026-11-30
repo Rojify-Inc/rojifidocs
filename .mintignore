@@ -8,4 +8,5 @@ drafts/
 
 # Repository instructions and generation tools
 AGENTS.md
+MIGRATION-AUDIT.md
 scripts/

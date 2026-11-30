@@ -1,99 +1,67 @@
 ---
-title: "Webhooks"
-description: "Receive real-time event notifications from Rojifi to your server."
+title: "Webhook delivery"
+description: "Register an endpoint, verify signed requests and manage delivery attempts."
 ---
 
-Webhooks are a powerful tool for building scalable, event-driven applications. Instead of polling the Rojifi API for changes, you register a URL and Rojifi will push notifications to it whenever relevant events occur — such as a transfer completing, a transaction updating, or an external account being verified.
+## Register an endpoint
 
-When a webhook is delivered to your server, you must respond with an HTTP 200 status within 3 seconds. This tells Rojifi that you've successfully received the event. Your webhook config applies across all Rojifi products and APIs.
-
-<Note>
-
-Best practice: Don't do heavy processing inside the webhook handler. Instead, immediately write the raw payload to your own database table, respond with 200, and process it asynchronously. This keeps your response time well under the 3-second window and gives you a full audit trail of all received events.
-
-</Note>
-
-If Rojifi does not receive a 200 response in time, the webhook will be retried with exponential backoff. Design your handler to be idempotent — safe to receive the same event more than once.
-
-## Setting Up Your Webhook Config
-
-Every tenant account is provisioned with a webhook config that is disabled by default. To activate it and select which event types you want to receive, make a PATCH request to the webhook config endpoint.
+Call [Create webhook endpoint](/api-reference/webhooks/post-webhooks) with a public receiver URL and an array of [event types](/guides/webhooks-events). Use HTTPS. Sandbox also accepts HTTP. The service refuses local and private addresses.
 
 ```bash
-curl --request PATCH \
-  --url 'https://api.sandbox.rojifi.com/api/v1/current-tenant/webhook-config' \
-  --header 'Authorization: Bearer {{AccessToken}}' \
-  --header 'Content-Type: application/json' \
-  --data '{
-    "url": "https://your-server.com/webhooks/rojifi",
-    "enabled": true,
-    "sharedSecret": "your-secret-string",
-    "webhookTypes": ["Transaction"]
-  }'
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhooks' \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -H 'Content-Type: application/json' \
+  --data '{"url":"https://hooks.example.com/rojifi","events":["customer.verified","deposit.successful"],"status":"active"}'
 ```
 
-You will only receive webhooks for the event types included in the webhookTypes array. Supported webhook types are:
+Save `data.id` and `data.signing_secret` securely. Each endpoint has its own secret. The API returns it only on creation or rotation. Use [List](/api-reference/webhooks/get-webhooks), [Get](/api-reference/webhooks/get-webhooks-id), [Update](/api-reference/webhooks/patch-webhooks-id) and [Delete endpoint](/api-reference/webhooks/delete-webhooks-id) to manage subscriptions. New endpoints receive matching events created after registration. Use [Send test webhook](/api-reference/webhooks/post-webhooks-id-test) to queue a test.
 
-- Transaction — Fired when a transfer is created, updated, or reaches a terminal state.
-- Document — Fired when a compliance document is uploaded or its status changes.
-- ExternalAccount — Fired when an external bank account is created or verified.
-- Identity — Fired when a customer's identity verification status changes.
+## Verify the signature
 
-<Note>
+Read `Rojifi-Signature`, which has the form `t=<unix-seconds>,v1=<hex>`. Compute HMAC-SHA256 with the endpoint secret over the exact bytes of the timestamp, a dot, and the raw request body. During rotation the header can include two `v1` entries. Accept a match against any active secret for that endpoint.
 
-See the full request body schema and response in the API Reference — [Update Webhook Config](https://docs.rojifi.com/).
-
-</Note>
-
-## Webhook Security
-
-Every webhook delivery includes a signature header so you can verify that the request genuinely originated from Rojifi and has not been tampered with in transit.
-
-When you configure your webhook, you provide a sharedSecret. Rojifi uses this secret to compute an HMAC-SHA256 signature over the raw webhook payload, then Base64-encodes the result. This signature is sent in the X-Rojifi-WebHook-Hmac request header.
-
-```bash
-Signature = Base64Encode(HMAC-SHA256(sharedSecret, webhookPayload))
-Header:    X-Rojifi-WebHook-Hmac: <Signature>
-```
-
-To verify a webhook on your server, recompute the signature using the same sharedSecret and the raw request body, then compare it to the value in the X-Rojifi-WebHook-Hmac header. If they match, the webhook is authentic.
+This Node.js function takes the unparsed body as a `Buffer`, the signature header as a string, and the active endpoint secrets as an array of strings. It uses a five-minute tolerance as an example receiver policy.
 
 ```javascript
-import crypto from 'crypto';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 
-function verifyWebhook(rawBody, sharedSecret, signatureHeader) {
-  const expected = crypto
-    .createHmac('sha256', sharedSecret)
-    .update(rawBody)
-    .digest('base64');
+export function verifyRojifiWebhook(rawBody, header, secrets) {
+  if (!Buffer.isBuffer(rawBody) || typeof header !== 'string') return false;
 
-  return crypto.timingSafeEqual(
-    Buffer.from(expected),
-    Buffer.from(signatureHeader)
-  );
-}
-```
+  const fields = header.split(',').map((field) => field.trim());
+  const timestamps = fields.filter((field) => field.startsWith('t='));
+  if (timestamps.length !== 1) return false;
 
-<Warning>
+  const timestamp = timestamps[0].slice(2);
+  if (!/^\d+$/.test(timestamp)) return false;
 
-Always use a constant-time comparison (like crypto.timingSafeEqual) when verifying signatures. Standard string equality checks are vulnerable to timing attacks.
-
-</Warning>
-
-## Webhook Payload Structure
-
-All webhook payloads follow the same envelope structure. The type field tells you which event occurred, and the data object contains the full resource snapshot at the time of the event.
-
-```json
-{
-  "type": "Transaction",
-  "event": "updated",
-  "timestamp": "2026-03-21T10:45:00.000Z",
-  "data": {
-    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-    "status": "Completed",
-    "amount": 1000.00,
-    "currency": "USD"
+  const seconds = Number(timestamp);
+  const now = Math.floor(Date.now() / 1000);
+  if (!Number.isSafeInteger(seconds) || Math.abs(now - seconds) > 300) {
+    return false;
   }
+
+  const signatures = fields
+    .filter((field) => /^v1=[a-f0-9]{64}$/i.test(field))
+    .map((field) => Buffer.from(field.slice(3), 'hex'));
+
+  return secrets.some((secret) => {
+    const expected = createHmac('sha256', secret)
+      .update(`${timestamp}.`)
+      .update(rawBody)
+      .digest();
+
+    return signatures.some((signature) => timingSafeEqual(signature, expected));
+  });
 }
 ```
+
+Verify before you parse JSON. Store the event `id` with your processing record and apply the handler only once for each ID. Return 2xx after you accept the event. [Rotate secret](/api-reference/webhooks/post-webhooks-id-rotate-secret) accepts `overlap_seconds` from 60 to 86,400 and defaults to 3,600. Keep accepting the old secret during the overlap.
+
+## Retries, ordering, and replay
+
+Delivery is at least once. Events can arrive out of order, including during retries. Use the resource read endpoint when you need the current state. The event body and `evt_` ID stay the same on retry. The signature timestamp is fresh for each attempt.
+
+Network errors, timeouts, HTTP 408, 429 and 5xx retry with exponential backoff and jitter, with a delay capped at one hour. Other 4xx responses stop after three such responses. The retry window lasts up to 72 hours. A disabled or removed endpoint stops pending delivery.
+
+Use [List deliveries](/api-reference/webhooks/get-webhooks-deliveries) to find a delivery ID. [Resend delivery](/api-reference/webhooks/post-webhooks-deliveries-id-resend) queues a failed or delivered attempt for a new 72-hour window with the same event ID. Use [List events](/api-reference/events/get-events) to retrieve the original event bodies for reconciliation.
