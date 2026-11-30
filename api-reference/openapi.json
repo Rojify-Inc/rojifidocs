@@ -1331,8 +1331,10 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
+              "maximum": 100,
               "default": 50
-            }
+            },
+            "description": "The number of results per page, from 1 to 100. Other values return HTTP 400."
           },
           {
             "name": "page",
@@ -1341,14 +1343,16 @@
               "type": "integer",
               "minimum": 1,
               "default": 1
-            }
+            },
+            "description": "The page number, starting at 1. Other values return HTTP 400."
           },
           {
             "name": "customerId",
             "in": "query",
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Return only the beneficiaries of this customer. Use the public customer ID with prefix `cus_` or `roji_cust_`."
           }
         ],
         "responses": {
@@ -5783,8 +5787,8 @@
           },
           "customerId": {
             "type": "string",
-            "pattern": "^[a-fA-F0-9]{24}$",
-            "description": "The saved customer identifier, when linked to a customer."
+            "pattern": "^(cus_|roji_cust_).+",
+            "description": "The public ID of the customer that owns the beneficiary. Not present when the beneficiary belongs to your business."
           },
           "type": {
             "type": "string",
@@ -5810,13 +5814,13 @@
             "type": "string",
             "description": "The Chinese bank clearing code, if supplied."
           },
+          "swiftBic": {
+            "type": "string",
+            "description": "The SWIFT business identifier code, if saved."
+          },
           "country": {
             "type": "string",
             "description": "The country code recorded for the beneficiary, if returned."
-          },
-          "status": {
-            "type": "string",
-            "description": "The beneficiary status, if returned."
           },
           "address": {
             "$ref": "#/components/schemas/Address",
@@ -5826,16 +5830,26 @@
             "type": "string",
             "description": "The saved reason for the payout."
           },
+          "status": {
+            "type": "string",
+            "description": "The beneficiary status, if returned."
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
             "description": "The time Rojifi created the beneficiary."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The time Rojifi last updated the beneficiary."
           }
         },
         "required": [
           "beneficiaryId",
           "name"
         ],
+        "additionalProperties": false,
         "title": "Beneficiary"
       },
       "DepositAccount": {
@@ -7876,7 +7890,7 @@
                         },
                         "limit": {
                           "type": "integer",
-                          "description": "The maximum number of results requested per page."
+                          "description": "The maximum number of results per page."
                         },
                         "total": {
                           "type": "integer",
@@ -7902,79 +7916,9 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "type": "object",
-                        "properties": {
-                          "beneficiaryId": {
-                            "type": "string",
-                            "description": "The `ben_` ID of the beneficiary."
-                          },
-                          "customerId": {
-                            "type": "string",
-                            "pattern": "^[a-fA-F0-9]{24}$",
-                            "description": "The saved customer identifier, when linked to a customer."
-                          },
-                          "type": {
-                            "type": "string",
-                            "description": "The person or business type of the beneficiary, if supplied."
-                          },
-                          "name": {
-                            "type": "string",
-                            "description": "The name of the beneficiary."
-                          },
-                          "currency": {
-                            "type": "string",
-                            "description": "The three-letter currency code of the beneficiary, if returned."
-                          },
-                          "bankName": {
-                            "type": "string",
-                            "description": "The name of the beneficiary bank, if available."
-                          },
-                          "accountNumber": {
-                            "type": "string",
-                            "description": "The beneficiary bank account number, if available."
-                          },
-                          "cnapsCode": {
-                            "type": "string",
-                            "description": "The Chinese bank clearing code, if supplied."
-                          },
-                          "country": {
-                            "type": "string",
-                            "description": "The country code recorded for the beneficiary, if returned."
-                          },
-                          "status": {
-                            "type": "string",
-                            "description": "The beneficiary status, if returned."
-                          },
-                          "address": {
-                            "$ref": "#/components/schemas/Address",
-                            "description": "The beneficiary address, if supplied."
-                          },
-                          "paymentPurpose": {
-                            "type": "string",
-                            "description": "The saved reason for the payout."
-                          },
-                          "createdAt": {
-                            "type": "string",
-                            "format": "date-time",
-                            "description": "The time Rojifi created the beneficiary."
-                          },
-                          "swiftBic": {
-                            "type": "string",
-                            "description": "The SWIFT business identifier code, if saved."
-                          },
-                          "updatedAt": {
-                            "type": "string",
-                            "format": "date-time",
-                            "description": "The time Rojifi last updated the beneficiary."
-                          }
-                        },
-                        "required": [
-                          "beneficiaryId",
-                          "name"
-                        ],
-                        "description": "The saved beneficiary details."
+                        "$ref": "#/components/schemas/Beneficiary"
                       },
-                      "description": "The beneficiaries on this page."
+                      "description": "The beneficiaries on this page, newest first. Each item has the same fields as Get a beneficiary."
                     }
                   },
                   "required": [
@@ -10122,51 +10066,8 @@
                   "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "type": "object",
-                  "properties": {
-                    "beneficiaryId": {
-                      "type": "string",
-                      "description": "The `ben_` ID of the beneficiary."
-                    },
-                    "name": {
-                      "type": "string",
-                      "description": "The name of the beneficiary."
-                    },
-                    "bankName": {
-                      "type": "string",
-                      "description": "The name of the beneficiary bank, if available."
-                    },
-                    "accountNumber": {
-                      "type": "string",
-                      "description": "The beneficiary bank account number, if available."
-                    },
-                    "cnapsCode": {
-                      "type": "string",
-                      "description": "The Chinese bank clearing code, if supplied."
-                    },
-                    "address": {
-                      "$ref": "#/components/schemas/Address",
-                      "description": "The beneficiary address, if supplied."
-                    },
-                    "paymentPurpose": {
-                      "type": "string",
-                      "description": "The saved reason for the payout."
-                    },
-                    "status": {
-                      "type": "string",
-                      "description": "The beneficiary status, if returned."
-                    },
-                    "updatedAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "description": "The time Rojifi last updated the beneficiary."
-                    }
-                  },
-                  "required": [
-                    "beneficiaryId",
-                    "name"
-                  ],
-                  "description": "The saved beneficiary details."
+                  "$ref": "#/components/schemas/Beneficiary",
+                  "description": "The beneficiary details after the update."
                 },
                 "code": {
                   "const": 200,
