@@ -9,6 +9,6 @@ Use the resource read endpoint when you need the current state. The event body a
 
 Network errors, timeouts, HTTP 408, 429 and 5xx retry with exponential backoff and jitter, with a delay capped at one hour. Other 4xx responses stop after three such responses. The retry window lasts up to 72 hours. A disabled or removed endpoint stops pending delivery.
 
-Use [List deliveries](/api-reference/webhooks/get-webhooks-deliveries) to find a delivery ID. [Resend delivery](/api-reference/webhooks/post-webhooks-deliveries-id-resend) queues a failed or delivered attempt for a new 72-hour window with the same event ID. Use [List events](/api-reference/events/get-events) to retrieve the original event bodies for reconciliation.
+Use [List deliveries](/api-reference/webhooks/get-webhooks-deliveries) to find a delivery ID. [Resend delivery](/api-reference/webhooks/post-webhooks-deliveries-id-resend) returns HTTP 200 when it queues a failed or delivered attempt for a new 72-hour window with the same event ID. Use [List events](/api-reference/events/get-events) to retrieve the original event bodies for reconciliation.
 
 See [event types](/guides/webhooks/set-up-webhooks#event-types) for resource snapshots.

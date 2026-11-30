@@ -45,54 +45,26 @@ Rojifi released the reservation as a refund.
 
 Rojifi posted a linked credit for a settled payout. The original payout can still show `completed`.
 
-The catalogue also includes these status events for payout records. The list does not define a required sequence for a current order.
-
-## `payout.queued`
-
-The payout state is `queued`.
-
-## `payout.collecting`
-
-The payout state is `collecting`.
-
 ## `payout.awaiting_execution`
 
-The payout state is `awaiting_execution`.
-
-## `payout.executing`
-
-The payout state is `executing`.
-
-## `payout.unknown`
-
-The payout state is `unknown`.
-
-## `payout.reserved`
-
-The payout state is `reserved`.
-
-## `payout.submitted`
-
-The payout state is `submitted`.
-
-## `payout.processing`
-
-The payout state is `processing`.
+Rojifi collected the funds and the payout is ready to send.
 
 ## `payout.completed`
 
-The payout state is `completed`.
+The payout completed.
 
 ## `payout.failed`
 
-The payout state is `failed`.
+The payout failed.
 
 ## `payout.reversed`
 
-The payout state is `reversed`.
+Funds from an earlier payout were reversed.
 
 ## `payout.cancelled`
 
-The payout state is `cancelled`.
+Rojifi cancelled the payout.
+
+The event log and delivery resends can include these stored types from earlier payouts: `payout.queued`, `payout.collecting`, `payout.executing`, `payout.unknown`, `payout.reserved`, `payout.submitted` and `payout.processing`.
 
 See the [event envelope](/guides/webhooks/set-up-webhooks#event-types) for shared fields.

@@ -18,16 +18,10 @@ Use `data.id` with [Get deposit](/api-reference/deposits/get-deposits-id). The `
 }
 ```
 
-## `deposit.received`
-
-The deposit entered `pending` state.
-
 ## `deposit.successful`
 
-The deposit entered `completed` state. A sandbox simulation can create this event directly.
+The deposit completed. A sandbox simulation can create this event directly.
 
-## `deposit.failed`
-
-The deposit entered `failed` state.
+The event log and delivery resends can include stored `deposit.received` and `deposit.failed` events from earlier deposits.
 
 See the [event envelope](/guides/webhooks/set-up-webhooks#event-types) for shared fields.
