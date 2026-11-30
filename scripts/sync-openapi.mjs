@@ -21,6 +21,7 @@ if (!/^3\.1\.\d+$/.test(spec?.openapi) || !Object.keys(spec.paths ?? {}).length)
 
 // The source includes staff-only documentation alongside the public contract.
 delete spec['x-admin-stage5-operations'];
+delete spec['x-tenant-dashboard-operations'];
 
 // The public site documents sandbox access until production release.
 const sandboxServer = 'https://sandbox.rojifi.com/v1';
