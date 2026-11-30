@@ -32,7 +32,7 @@ The `withLivenessCheck` flag controls how identity verification is handled withi
 
 </Note>
 
-See API Reference: [Generate Onboarding Link](/api-reference/generate-onboarding-link)
+See API Reference: [Generate Onboarding Link](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -63,7 +63,7 @@ Send the `link` URL to your customer via email or redirect them to it directly. 
 
 After your customer completes the hosted flow, poll the Get Customer endpoint using the `customerId` (returned as `id` during the onboarding session) to check their current compliance status. The status transitions through: `Draft` → `UnderReview` → `Approved` or `Rejected`.
 
-See API Reference: [Get Customer](/api-reference/get-customer)
+See API Reference: [Get Customer](https://docs.rojifi.com/)
 
 ```bash
 curl --request GET \
@@ -86,7 +86,7 @@ curl --request GET \
 
 <Note>
 
-In the Sandbox environment, you can simulate a status change (e.g. Approved or Rejected) using the [Change Customer Status](/api-reference/change-customer-status) endpoint without waiting for a real review.
+In the Sandbox environment, you can simulate a status change (e.g. Approved or Rejected) using the [Change Customer Status](https://docs.rojifi.com/) endpoint without waiting for a real review.
 
 </Note>
 

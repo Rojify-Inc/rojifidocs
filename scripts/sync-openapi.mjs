@@ -1,0 +1,58 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const [checkout, ref, ...extra] = process.argv.slice(2);
+if (!checkout || extra.length || ref?.startsWith('-')) {
+  throw new Error('Usage: node scripts/sync-openapi.mjs <rojifiapi-checkout-path> [git-ref]');
+}
+
+const contractPath = 'docs/architecture/public-api-v0/openapi.json';
+const source = ref
+  ? execFileSync('git', ['-C', resolve(checkout), 'show', `${ref}:${contractPath}`], { encoding: 'utf8' })
+  : readFileSync(resolve(checkout, contractPath), 'utf8');
+
+const spec = JSON.parse(source);
+if (!/^3\.1\.\d+$/.test(spec?.openapi) || !Object.keys(spec.paths ?? {}).length) {
+  throw new Error('Expected a non-empty OpenAPI 3.1 contract.');
+}
+
+// The source includes staff-only documentation alongside the public contract.
+delete spec['x-admin-stage5-operations'];
+
+// Resolve the simulator alias's legacy path references to the public operation.
+// Mintlify renders the request body reliably when it is present on this operation.
+const simulator = spec.paths['/sandbox/deposits/simulate']?.post;
+const deposits = spec.paths['/deposits/simulate']?.post;
+if (simulator && deposits) {
+  const target = (suffix) => [
+    `#/paths/~1api~1v0~1deposits~1simulate/post/${suffix}`,
+    `#/paths/~1deposits~1simulate/post/${suffix}`,
+  ];
+  if (simulator.parameters) {
+    simulator.parameters = simulator.parameters.map((parameter) => {
+      const index = deposits.parameters?.findIndex((_, i) => target(`parameters/${i}`).includes(parameter.$ref));
+      return index >= 0 ? deposits.parameters[index] : parameter;
+    });
+  }
+  if (deposits.requestBody && target('requestBody').includes(simulator.requestBody?.$ref)) {
+    simulator.requestBody = deposits.requestBody;
+  }
+}
+
+const content = JSON.stringify(spec, null, 2) + '\n';
+const output = fileURLToPath(new URL('../api-reference/openapi.json', import.meta.url));
+const directory = mkdtempSync(join(tmpdir(), 'rojifi-openapi-'));
+const candidate = join(directory, 'openapi.json');
+try {
+  writeFileSync(candidate, content);
+  execFileSync('npx', ['-y', '@redocly/cli@2.85.0', 'lint', '--extends', 'spec', candidate], { stdio: 'inherit' });
+  mkdirSync(dirname(output), { recursive: true });
+  writeFileSync(output, content);
+} finally {
+  unlinkSync(candidate);
+  rmdirSync(directory);
+}
+console.log(`Synced ${output}`);

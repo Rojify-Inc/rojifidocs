@@ -37,7 +37,7 @@ The `withLivenessCheck` flag controls whether identity verification is handled v
 
 </Note>
 
-See API Reference: [Create New Customer](/api-reference/create-customer)
+See API Reference: [Create New Customer](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -147,7 +147,7 @@ If `withLivenessCheck` was set to `false` in Step 1, you must provide `identityD
 
 </Note>
 
-See API Reference: [Add Associated Person](/api-reference/associated-persons)
+See API Reference: [Add Associated Person](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -193,7 +193,7 @@ When `withLivenessCheck: true`, send the `verificationUrl` to the associated per
 
 If any corporate shareholders (i.e. companies that own a stake in the business) exist, add them here. Each entity must be submitted individually. If there are no corporate shareholders, you may skip this step.
 
-See API Reference: [Add Associated Entity](/api-reference/add-associated-entity)
+See API Reference: [Add Associated Entity](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -249,7 +249,7 @@ Additionally, if `withLivenessCheck` was set to `false` in Step 1, you must also
 
 </Warning>
 
-See API Reference: [Add Customer Documents](/api-reference/add-customer-documents)
+See API Reference: [Add Customer Documents](https://docs.rojifi.com/)
 
 ```bash
 # Upload each required document in a separate request.
@@ -278,7 +278,7 @@ Ensure all required documents have been uploaded and all associated persons have
 
 </Warning>
 
-See API Reference: [Complete Creation Request](/api-reference/complete-customer-creation)
+See API Reference: [Complete Creation Request](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -289,7 +289,7 @@ curl --request POST \
 
 <Note>
 
-In the Sandbox environment, you can simulate a status change (e.g. Approved or Rejected) using the [Change Customer Status](/api-reference/change-customer-status) endpoint without waiting for a real review.
+In the Sandbox environment, you can simulate a status change (e.g. Approved or Rejected) using the [Change Customer Status](https://docs.rojifi.com/) endpoint without waiting for a real review.
 
 </Note>
 
@@ -297,7 +297,7 @@ In the Sandbox environment, you can simulate a status change (e.g. Approved or R
 
 Poll the customer endpoint to check the current `status` field, or listen for Webhook events to be notified asynchronously. The status will transition through the following values: `Draft` → `UnderReview` → `Approved` or `Rejected`.
 
-See API Reference: [Get Customer](/api-reference/get-customer)
+See API Reference: [Get Customer](https://docs.rojifi.com/)
 
 ```bash
 curl --request GET \

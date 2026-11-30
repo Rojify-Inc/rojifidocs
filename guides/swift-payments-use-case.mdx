@@ -27,7 +27,7 @@ Customer onboarding is currently unavailable for U.S. residents. If withLiveness
 
 </Warning>
 
-[See Create Customer API reference →](/api-reference/create-customer)
+[See Create Customer API reference →](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -127,7 +127,7 @@ curl --request POST \
 
 ## Step 1b: Add Associated Persons
 
-Required if withLivenessCheck is false — identityDocumentFront must be provided. [See Associated Persons API reference →](/api-reference/associated-persons)
+Required if withLivenessCheck is false — identityDocumentFront must be provided. [See Associated Persons API reference →](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -169,7 +169,7 @@ curl --request POST \
 
 ## Step 1c: Add Associated Entities
 
-[See Add Associated Entity API reference →](/api-reference/add-associated-entity)
+[See Add Associated Entity API reference →](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -203,7 +203,7 @@ curl --request POST \
 
 ## Step 1d: Upload Documents
 
-Required file types: organizationChart, shareholdersProofOfAddress, directorsProofOfAddress, ownershipChart, shareholdersRegistry, directorsRegistry, companyProofOfAddress, businessRegistrationDocument, articlesOfAssociationOrMemorandum. If withLivenessCheck is false, directorsLivenessCheck and shareHoldersLivenessCheck must also be provided. [See Add Customer Documents API reference →](/api-reference/add-customer-documents)
+Required file types: organizationChart, shareholdersProofOfAddress, directorsProofOfAddress, ownershipChart, shareholdersRegistry, directorsRegistry, companyProofOfAddress, businessRegistrationDocument, articlesOfAssociationOrMemorandum. If withLivenessCheck is false, directorsLivenessCheck and shareHoldersLivenessCheck must also be provided. [See Add Customer Documents API reference →](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -220,7 +220,7 @@ curl --request POST \
 
 ## Step 1e: Submit Onboarding
 
-Finalise and submit the full onboarding package for compliance review. [See Complete Customer Creation API reference →](/api-reference/complete-customer-creation)
+Finalise and submit the full onboarding package for compliance review. [See Complete Customer Creation API reference →](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -231,13 +231,13 @@ curl --request POST \
 
 <Note>
 
-In sandbox you can fast-forward the onboarding status using the simulation endpoint. [See Change Customer Status →](/api-reference/change-customer-status)
+In sandbox you can fast-forward the onboarding status using the simulation endpoint. [See Change Customer Status →](https://docs.rojifi.com/)
 
 </Note>
 
 ## Monitor Customer Onboarding Status
 
-[See Get Customer API reference →](/api-reference/get-customer)
+[See Get Customer API reference →](https://docs.rojifi.com/)
 
 ```bash
 curl --request GET \
@@ -289,7 +289,7 @@ Webhook type: Identity — resourceId references the customer ID.
 
 ## Step 2: Create a Wallet
 
-Create a crypto wallet to hold funds for the customer. [See Create Wallet API reference →](/api-reference/create-wallet)
+Create a crypto wallet to hold funds for the customer. [See Create Wallet API reference →](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -322,7 +322,7 @@ curl --request POST \
 
 ## Top Up Wallet Balance (Sandbox only)
 
-[See Mint Token API reference →](/api-reference/mint-token)
+[See Mint Token API reference →](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -339,7 +339,7 @@ curl --request POST \
 
 ## Step 3: Check Wallet Balance
 
-[See Get Wallet Balances API reference →](/api-reference/get-wallet-balances)
+[See Get Wallet Balances API reference →](https://docs.rojifi.com/)
 
 ```bash
 curl --request GET \
@@ -359,7 +359,7 @@ curl --request GET \
 
 <Note>
 
-You can transfer funds between a customer wallet and a tenant wallet using the Internal Transfer endpoint. [See Create Internal Transfer →](/api-reference/create-internal-transfer)
+You can transfer funds between a customer wallet and a tenant wallet using the Internal Transfer endpoint. [See Create Internal Transfer →](https://docs.rojifi.com/)
 
 </Note>
 
@@ -390,7 +390,7 @@ Send funds from the customer wallet to an external bank account via SWIFT. Choos
 <Tabs>
 <Tab title="Without creating a beneficiary">
 
-Provide the beneficiary details inline in the transfer request. Best for one-off payments. [See Create Transfer API reference →](/api-reference/create-transfer)
+Provide the beneficiary details inline in the transfer request. Best for one-off payments. [See Create Transfer API reference →](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -447,7 +447,7 @@ Successful response:
 </Tab>
 <Tab title="With a saved beneficiary">
 
-First create an External Account to save the beneficiary, then reference it by ID. Best for recurring payments. [See Create External Account API reference →](/api-reference/create-external-account)
+First create an External Account to save the beneficiary, then reference it by ID. Best for recurring payments. [See Create External Account API reference →](https://docs.rojifi.com/)
 
 ```bash
 # Step A: Create External Account
@@ -492,7 +492,7 @@ Successful response:
 }
 ```
 
-Then create the transfer referencing the saved account. [See Create Transfer API reference →](/api-reference/create-transfer)
+Then create the transfer referencing the saved account. [See Create Transfer API reference →](https://docs.rojifi.com/)
 
 ```bash
 # Step B: Create Transfer using externalAccountId
@@ -534,13 +534,13 @@ Successful response:
 
 <Note>
 
-Use the Transfer Quote endpoint to preview the exchange rate and fees before creating a transfer. [See Calculate Transfer Quote →](/api-reference/calculate-transfer-quote)
+Use the Transfer Quote endpoint to preview the exchange rate and fees before creating a transfer. [See Calculate Transfer Quote →](https://docs.rojifi.com/)
 
 </Note>
 
 ## Step 5: Monitor Transfer Status
 
-[See Get Transaction API reference →](/api-reference/get-transaction)
+[See Get Transaction API reference →](https://docs.rojifi.com/)
 
 ```bash
 curl --request GET \

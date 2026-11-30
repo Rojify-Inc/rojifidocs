@@ -66,110 +66,133 @@
         "tab": "API Reference",
         "groups": [
           {
-            "group": "Authentication",
+            "group": "Health",
             "pages": [
-              "api-reference/generate-access-token",
-              "api-reference/access-token-usage"
+              "GET /health"
             ]
           },
           {
-            "group": "Current Tenant",
+            "group": "Currencies",
             "pages": [
-              "api-reference/get-current-tenant",
-              "api-reference/get-webhooks-config",
-              "api-reference/update-webhooks-config",
-              "api-reference/get-balances",
-              "api-reference/get-crypto-deposit-instructions"
-            ]
-          },
-          {
-            "group": "Customer",
-            "pages": [
-              "api-reference/generate-onboarding-link",
-              "api-reference/create-customer",
-              "api-reference/get-all-customers",
-              "api-reference/update-customer",
-              "api-reference/delete-customer",
-              "api-reference/get-customer",
-              {
-                "group": "Associated Persons",
-                "pages": [
-                  "api-reference/associated-persons",
-                  "api-reference/get-associated-person",
-                  "api-reference/update-associated-person",
-                  "api-reference/delete-associated-person"
-                ]
-              },
-              {
-                "group": "Associated Entities",
-                "pages": [
-                  "api-reference/add-associated-entity",
-                  "api-reference/get-associated-entity",
-                  "api-reference/update-associated-entity",
-                  "api-reference/delete-associated-entity"
-                ]
-              },
-              {
-                "group": "Documents",
-                "pages": [
-                  "api-reference/add-customer-documents",
-                  "api-reference/add-additional-customer-document",
-                  "api-reference/remove-customer-document"
-                ]
-              },
-              "api-reference/complete-customer-creation"
-            ]
-          },
-          {
-            "group": "Simulations",
-            "pages": [
-              "api-reference/change-customer-status",
-              "api-reference/mint-token"
-            ]
-          },
-          {
-            "group": "Exchange Rates",
-            "pages": [
-              "api-reference/get-exchange-rates"
-            ]
-          },
-          {
-            "group": "Lists",
-            "pages": [
-              "api-reference/get-countries"
+              "GET /currencies"
             ]
           },
           {
             "group": "Wallets",
             "pages": [
-              "api-reference/create-wallet",
-              "api-reference/get-all-wallets",
-              "api-reference/get-wallet",
-              "api-reference/get-wallet-balances"
+              "GET /wallets",
+              "GET /wallets/{id}"
             ]
           },
           {
-            "group": "External Accounts",
+            "group": "Balances",
             "pages": [
-              "api-reference/create-external-account",
-              "api-reference/update-external-account",
-              "api-reference/get-all-external-accounts",
-              "api-reference/get-external-account"
+              "GET /balances"
             ]
           },
           {
-            "group": "Transfers",
+            "group": "Quotes",
             "pages": [
-              "api-reference/create-transfer",
-              "api-reference/calculate-transfer-quote",
-              "api-reference/create-internal-transfer"
+              "POST /quotes",
+              "GET /quotes/{id}"
+            ]
+          },
+          {
+            "group": "Customers",
+            "pages": [
+              "GET /customers",
+              "POST /customers",
+              "GET /customers/{id}",
+              "PATCH /customers/{id}",
+              "POST /customers/{id}/documents",
+              "POST /customers/{id}/submit",
+              "GET /customers/{id}/wallets",
+              "GET /customers/{id}/deposit-accounts",
+              "POST /customers/{id}/deposit-accounts"
+            ]
+          },
+          {
+            "group": "Beneficiaries",
+            "pages": [
+              "GET /beneficiaries",
+              "POST /beneficiaries",
+              "GET /beneficiaries/{id}",
+              "PUT /beneficiaries/{id}",
+              "DELETE /beneficiaries/{id}"
+            ]
+          },
+          {
+            "group": "Deposit Accounts",
+            "pages": [
+              "GET /deposit-accounts",
+              "POST /deposit-accounts",
+              "GET /deposit-accounts/{id}"
+            ]
+          },
+          {
+            "group": "Deposits",
+            "pages": [
+              "GET /deposits",
+              "POST /deposits",
+              "GET /deposits/instructions",
+              "POST /sandbox/deposits/simulate",
+              "POST /deposits/simulate",
+              "GET /deposits/{id}"
+            ]
+          },
+          {
+            "group": "Payouts",
+            "pages": [
+              "GET /payouts",
+              "POST /payouts",
+              "GET /payouts/{id}",
+              "GET /payouts/{id}/receipt",
+              "POST /payouts/{id}/execute"
             ]
           },
           {
             "group": "Transactions",
             "pages": [
-              "api-reference/get-all-transactions",
-              "api-reference/get-transaction"
+              "GET /transactions",
+              "GET /transactions/{id}",
+              "GET /transactions/{id}/receipt"
+            ]
+          },
+          {
+            "group": "Swaps",
+            "pages": [
+              "POST /swaps/quotes",
+              "POST /swaps",
+              "GET /swaps",
+              "GET /swaps/{id}"
+            ]
+          },
+          {
+            "group": "Transfers",
+            "pages": [
+              "POST /transfers",
+              "GET /transfers",
+              "GET /transfers/{id}"
+            ]
+          },
+          {
+            "group": "Events",
+            "pages": [
+              "GET /events"
+            ]
+          },
+          {
+            "group": "Webhooks",
+            "pages": [
+              "GET /webhooks",
+              "POST /webhooks",
+              "GET /webhooks/deliveries",
+              "POST /webhooks/deliveries/{id}/resend",
+              "GET /webhooks/{id}",
+              "PATCH /webhooks/{id}",
+              "DELETE /webhooks/{id}",
+              "POST /webhooks/{id}/rotate-secret",
+              "POST /webhooks/{id}/test"
             ]
           },
           {
@@ -185,7 +208,12 @@
               "sdks/dotnet"
             ]
           }
-        ]
+        ],
+        "openapi": {
+          "source": "api-reference/openapi.json",
+          "directory": "api-reference",
+          "slug": "operationId"
+        }
       },
       {
         "tab": "Changelog",
@@ -233,11 +261,11 @@
     },
     {
       "source": "/docs/v1/api-reference",
-      "destination": "/api-reference/generate-access-token"
+      "destination": "https://docs.rojifi.com/"
     },
     {
       "source": "/docs/v1/api-reference/:slug*",
-      "destination": "/api-reference/:slug*"
+      "destination": "https://docs.rojifi.com/"
     },
     {
       "source": "/docs/v1/sdks",

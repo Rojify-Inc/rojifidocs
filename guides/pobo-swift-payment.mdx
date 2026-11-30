@@ -34,7 +34,7 @@ The `domesticUsd` object is for US domestic ACH transfers and can be omitted her
 
 </Note>
 
-See API Reference: [Create External Account](/api-reference/create-external-account)
+See API Reference: [Create External Account](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -93,7 +93,7 @@ Use `receiverAmount` to specify how much the beneficiary should receive in the d
 
 </Note>
 
-See API Reference: [Create a Transfer](/api-reference/create-transfer)
+See API Reference: [Create a Transfer](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -143,7 +143,7 @@ curl --request POST \
 
 If you prefer not to create a stored External Account, you can supply all the beneficiary and bank details directly inside the transfer request body. This is suitable for one-off payments.
 
-See API Reference: [Create a Transfer](/api-reference/create-transfer)
+See API Reference: [Create a Transfer](https://docs.rojifi.com/)
 
 ```bash
 curl --request POST \
@@ -211,7 +211,7 @@ curl --request POST \
 
 Poll the Get Single Transaction endpoint using the `transactionId` to track the current state of the payment. A SWIFT transfer typically moves through: `New` → `Processing` → `Completed` or `Failed`.
 
-See API Reference: [Get Single Transaction](/api-reference/get-transaction)
+See API Reference: [Get Single Transaction](https://docs.rojifi.com/)
 
 ```bash
 curl --request GET \
