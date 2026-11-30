@@ -5,3 +5,7 @@
 # Draft content
 drafts/
 *.draft.mdx
+
+# Repository instructions and generation tools
+AGENTS.md
+scripts/

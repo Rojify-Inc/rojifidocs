@@ -1,0 +1,48 @@
+---
+title: "Compliance and Legal Disclaimers"
+description: "Required legal disclosures you must present to your end users when integrating with Rojifi."
+---
+
+When integrating with Rojifi via API or using the Dashboard, you are required to present specific legal terms, disclaimers, and agreements to your end users. These must be displayed clearly within your application and designed to obtain explicit user consent before any account creation or financial transaction.
+
+<Warning>
+
+Failure to present the required disclosures and obtain explicit user consent may result in suspension of your API access. If you have questions about compliance obligations, contact [support@rojifi.com](mailto:support@rojifi.com).
+
+</Warning>
+
+## Required Disclosures
+
+## E-Sign Disclosure
+
+You must present the E-Sign Disclosure to your customer and obtain their explicit confirmation before proceeding. Acceptance must be captured through a clear affirmative action — such as a checkbox or a button the user clicks to confirm.
+
+<Note>
+
+Share the following link with your user so they can read the full disclosure before accepting:
+[Download E-Sign Disclosure](https://assets.rojifi.com/docs/client_terms_and_conditions.pdf)
+
+</Note>
+
+## How to Implement Consent
+
+Your integration must capture the date and IP address of the user's acceptance and submit them with the customer onboarding request via the `termsOfServiceAcceptance` field. Example:
+
+```json
+{
+  "termsOfServiceAcceptance": {
+    "date": "2025-07-28T20:00:44.191Z",
+    "ipAddress": "201.221.240.218"
+  }
+}
+```
+
+## Jurisdictional Restrictions
+
+Rojifi services are subject to jurisdictional restrictions. Customer onboarding is currently unavailable for U.S. residents. Attempting to onboard customers from restricted jurisdictions will result in a rejection at the compliance review stage.
+
+<Warning>
+
+It is your responsibility as the Tenant to ensure that your customers are not located in jurisdictions where Rojifi's services are restricted. Review the [Terms of Service](https://www.rojifi.com/terms) for the full list of restricted regions.
+
+</Warning>

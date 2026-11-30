@@ -1,0 +1,99 @@
+---
+title: "Webhooks"
+description: "Receive real-time event notifications from Rojifi to your server."
+---
+
+Webhooks are a powerful tool for building scalable, event-driven applications. Instead of polling the Rojifi API for changes, you register a URL and Rojifi will push notifications to it whenever relevant events occur — such as a transfer completing, a transaction updating, or an external account being verified.
+
+When a webhook is delivered to your server, you must respond with an HTTP 200 status within 3 seconds. This tells Rojifi that you've successfully received the event. Your webhook config applies across all Rojifi products and APIs.
+
+<Note>
+
+Best practice: Don't do heavy processing inside the webhook handler. Instead, immediately write the raw payload to your own database table, respond with 200, and process it asynchronously. This keeps your response time well under the 3-second window and gives you a full audit trail of all received events.
+
+</Note>
+
+If Rojifi does not receive a 200 response in time, the webhook will be retried with exponential backoff. Design your handler to be idempotent — safe to receive the same event more than once.
+
+## Setting Up Your Webhook Config
+
+Every tenant account is provisioned with a webhook config that is disabled by default. To activate it and select which event types you want to receive, make a PATCH request to the webhook config endpoint.
+
+```bash
+curl --request PATCH \
+  --url 'https://api.sandbox.rojifi.com/api/v1/current-tenant/webhook-config' \
+  --header 'Authorization: Bearer {{AccessToken}}' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "url": "https://your-server.com/webhooks/rojifi",
+    "enabled": true,
+    "sharedSecret": "your-secret-string",
+    "webhookTypes": ["Transaction"]
+  }'
+```
+
+You will only receive webhooks for the event types included in the webhookTypes array. Supported webhook types are:
+
+- Transaction — Fired when a transfer is created, updated, or reaches a terminal state.
+- Document — Fired when a compliance document is uploaded or its status changes.
+- ExternalAccount — Fired when an external bank account is created or verified.
+- Identity — Fired when a customer's identity verification status changes.
+
+<Note>
+
+See the full request body schema and response in the API Reference — [Update Webhook Config](http://localhost:5173/api-reference/update-webhooks-config).
+
+</Note>
+
+## Webhook Security
+
+Every webhook delivery includes a signature header so you can verify that the request genuinely originated from Rojifi and has not been tampered with in transit.
+
+When you configure your webhook, you provide a sharedSecret. Rojifi uses this secret to compute an HMAC-SHA256 signature over the raw webhook payload, then Base64-encodes the result. This signature is sent in the X-Rojifi-WebHook-Hmac request header.
+
+```bash
+Signature = Base64Encode(HMAC-SHA256(sharedSecret, webhookPayload))
+Header:    X-Rojifi-WebHook-Hmac: <Signature>
+```
+
+To verify a webhook on your server, recompute the signature using the same sharedSecret and the raw request body, then compare it to the value in the X-Rojifi-WebHook-Hmac header. If they match, the webhook is authentic.
+
+```javascript
+import crypto from 'crypto';
+
+function verifyWebhook(rawBody, sharedSecret, signatureHeader) {
+  const expected = crypto
+    .createHmac('sha256', sharedSecret)
+    .update(rawBody)
+    .digest('base64');
+
+  return crypto.timingSafeEqual(
+    Buffer.from(expected),
+    Buffer.from(signatureHeader)
+  );
+}
+```
+
+<Warning>
+
+Always use a constant-time comparison (like crypto.timingSafeEqual) when verifying signatures. Standard string equality checks are vulnerable to timing attacks.
+
+</Warning>
+
+## Webhook Payload Structure
+
+All webhook payloads follow the same envelope structure. The type field tells you which event occurred, and the data object contains the full resource snapshot at the time of the event.
+
+```json
+{
+  "type": "Transaction",
+  "event": "updated",
+  "timestamp": "2026-03-21T10:45:00.000Z",
+  "data": {
+    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "status": "Completed",
+    "amount": 1000.00,
+    "currency": "USD"
+  }
+}
+```

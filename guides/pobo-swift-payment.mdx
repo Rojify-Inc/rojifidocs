@@ -1,0 +1,300 @@
+---
+title: "POBO SWIFT Payment"
+description: "Send international SWIFT wire transfers on behalf of a customer, sourced from a crypto wallet."
+---
+
+POBO (Payment On Behalf Of) SWIFT transfers let you send international wire payments where the originator appears as your customer — not Rojifi. Funds are sourced from the customer's crypto wallet, converted, and settled to the beneficiary's bank account in their local currency.
+
+<Warning>
+
+A funded crypto wallet for the customer is required before initiating a SWIFT transfer. See the [Crypto Wallet](/guides/crypto-wallet) guide.
+
+</Warning>
+
+There are two ways to send a SWIFT transfer:
+
+- Flow A — Create an External Account first, then reference it by ID in the transfer.
+- Flow B — Provide the beneficiary details inline directly in the transfer request.
+
+Use Flow A when you make repeat payments to the same beneficiary. Use Flow B for one-off payments where you don't need to store the account.
+
+## Flow A: Transfer via External Account
+
+This flow involves two steps: register the beneficiary as an External Account, then reference that account when creating the transfer.
+
+## Step 1: Create an External Account
+
+Register the beneficiary's bank details as an External Account tied to your customer. The returned `id` is the `externalAccountId` you will use in the transfer.
+
+<Note>
+
+For SWIFT transfers, populate the `swift` object. You must provide either `accountNumber` or `iban` — both are optional individually, but at least one is required. The `bic` (BIC/SWIFT code) should also be provided where available.
+
+The `domesticUsd` object is for US domestic ACH transfers and can be omitted here.
+
+</Note>
+
+See API Reference: [Create External Account](/api-reference/create-external-account)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/external-accounts \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "customerId": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+  "name": "ABC Ltd",
+  "phone": "+447934758009",
+  "address": {
+    "street1": "1 Main Road",
+    "city": "London",
+    "postalCode": "EC1A 1BB",
+    "country": "GB"
+  },
+  "bankName": "Barclays Bank",
+  "bankAddress": {
+    "street1": "5 Money Lane",
+    "city": "London",
+    "postalCode": "EC2V 8RF",
+    "country": "GB"
+  },
+  "swift": {
+    "iban": "GB29NWBK60161331926819",
+    "bic": "BARCGB22"
+  }
+}'
+```
+
+## Successful response:
+
+```json
+{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "type": "Financial",
+  "accountNumberLast4": "6819",
+  "receiverName": "ABC Ltd",
+  "accountName": "ABC Ltd",
+  "swiftCode": "BARCGB22",
+  "iban": "GB29NWBK60161331926819",
+  "createdAtUtc": "2025-08-21T09:00:00.000Z"
+}
+```
+
+Save the `id` as your `externalAccountId` — you will use it in the next step.
+
+## Step 2: Create a SWIFT Transfer (with External Account)
+
+Initiate the SWIFT transfer by referencing the `externalAccountId` you created above. Specify the amount in the destination currency using `receiverAmount`, or in the source currency using `amount`. Upload any supporting documents (invoices, contracts, etc.) as Base64 data URIs — these help expedite the compliance review.
+
+<Note>
+
+Use `receiverAmount` to specify how much the beneficiary should receive in the destination currency (e.g. 15000 GBP). Use `amount` to specify how much to deduct from the source wallet in USDC/USDT. Provide one or the other — not both.
+
+</Note>
+
+See API Reference: [Create a Transfer](/api-reference/create-transfer)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/transfers \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "customerId": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+  "source": {
+    "currency": "USDC",
+    "network": "Ethereum",
+    "walletId": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+  },
+  "destination": {
+    "currency": "GBP",
+    "externalAccountId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+  },
+  "purposeOfPayment": "PaymentForGoods",
+  "receiverAmount": 15000.00,
+  "memo": "INV-2025-001",
+  "documents": [
+    "data:application/pdf;base64,abdcxxxx",
+    "data:application/pdf;base64,abdcxxxx"
+  ]
+}'
+```
+
+## Successful response:
+
+```json
+{
+  "id": "43fba2ee-a0b8-40d4-906b-e1f86c9cb4a3",
+  "transactionId": "8d5f9f94-eb7b-4d7f-95e8-f649ad10f4fb",
+  "type": "WithdrawalFiat",
+  "status": "New",
+  "currency": "GBP",
+  "sourceCurrency": "USDC",
+  "destinationCurrency": "GBP",
+  "createdAt": "2025-08-21T09:10:00.000Z"
+}
+```
+
+## Save the `transactionId` to track the transfer status.
+
+## Flow B: Transfer with Inline Beneficiary Details
+
+If you prefer not to create a stored External Account, you can supply all the beneficiary and bank details directly inside the transfer request body. This is suitable for one-off payments.
+
+See API Reference: [Create a Transfer](/api-reference/create-transfer)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/transfers \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "customerId": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+  "source": {
+    "currency": "USDC",
+    "network": "Ethereum",
+    "walletId": "497f6eca-6276-4993-bfeb-53cbbbba6f08"
+  },
+  "destination": {
+    "currency": "GBP"
+  },
+  "receiver": {
+    "name": "ABC Ltd",
+    "phone": "+447934758009",
+    "address": {
+      "street1": "1 Main Road",
+      "city": "London",
+      "postalCode": "EC1A 1BB",
+      "country": "GB"
+    },
+    "bank": {
+      "name": "Barclays Bank",
+      "address": {
+        "street1": "5 Money Lane",
+        "city": "London",
+        "postalCode": "EC2V 8RF",
+        "country": "GB"
+      },
+      "iban": "GB29NWBK60161331926819",
+      "bic": "BARCGB22"
+    }
+  },
+  "purposeOfPayment": "PaymentForGoods",
+  "receiverAmount": 5000.00,
+  "memo": "INV-2025-002",
+  "documents": [
+    "data:application/pdf;base64,abdcxxxx",
+    "data:image/jpeg;base64,abdcxxxx"
+  ]
+}'
+```
+
+## Successful response:
+
+```json
+{
+  "id": "43fba2ee-a0b8-40d4-906b-e1f86c9cb4a3",
+  "transactionId": "8d5f9f94-eb7b-4d7f-95e8-f649ad10f4fb",
+  "type": "WithdrawalFiat",
+  "status": "New",
+  "currency": "GBP",
+  "sourceCurrency": "USDC",
+  "destinationCurrency": "GBP",
+  "createdAt": "2025-08-21T09:10:00.000Z"
+}
+```
+
+## Monitor Transfer Status
+
+Poll the Get Single Transaction endpoint using the `transactionId` to track the current state of the payment. A SWIFT transfer typically moves through: `New` → `Processing` → `Completed` or `Failed`.
+
+See API Reference: [Get Single Transaction](/api-reference/get-transaction)
+
+```bash
+curl --request GET \
+     --url https://api.sandbox.rojifi.com/api/v1/transactions/{transactionId} \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json'
+```
+
+## Successful response:
+
+```json
+{
+  "id": "43fba2ee-a0b8-40d4-906b-e1f86c9cb4a3",
+  "transactionId": "8d5f9f94-eb7b-4d7f-95e8-f649ad10f4fb",
+  "status": "Completed",
+  "trackingStatus": "string",
+  "trackingReference": "string",
+  "currency": "GBP",
+  "sourceCurrency": "USDC",
+  "destinationCurrency": "GBP",
+  "network": "Ethereum",
+  "amount": 0,
+  "cryptoAmount": 0,
+  "transactionFee": 0,
+  "appliedFee": 0,
+  "totalAmount": 5000.00,
+  "memo": "INV-2025-002",
+  "purposeOfPayment": "PaymentForGoods",
+  "createdAt": "2025-08-21T09:10:00.000Z",
+  "updatedAt": "2025-08-21T09:45:00.000Z"
+}
+```
+
+## Webhook Notifications
+
+Configure your webhook endpoint to receive real-time updates on the transfer status. Ensure your [webhook configuration](/guides/webhooks-overview) includes the `Transaction` webhook type. The `resourceId` in each event references the `transactionId`.
+
+Transfer Processing — received when the payment enters the compliance and settlement pipeline:
+
+```json
+{
+  "tenantId": "2711ad4d-2c6b-4238-9f9d-2381d7a6d214",
+  "action": "Create",
+  "id": "e95503c4-f8bb-4f6b-89d3-42f10307a6bc",
+  "resourceId": "b5787a92-82ba-4f09-bacc-02f57ea601ed",
+  "resourceType": "Transaction",
+  "createdAtUtc": "2025-07-29T13:47:04.771Z",
+  "changes": {
+    "transactionStatus": "Processing"
+  }
+}
+```
+
+Transfer Completed — received when funds have been successfully settled to the beneficiary's bank:
+
+```json
+{
+  "tenantId": "36a6deef-8d5a-4560-b17d-e73f1dd3cd88",
+  "action": "Update",
+  "id": "4c01fdd9-923d-4ad9-9508-48a39cc85a3b",
+  "resourceId": "6470d2bd-89e3-4e10-a3ff-605d820f8da3",
+  "resourceType": "Transaction",
+  "createdAtUtc": "2025-07-29T14:06:04.180Z",
+  "changes": {
+    "transactionStatus": "Completed"
+  }
+}
+```
+
+Transfer Failed — received if the payment could not be settled:
+
+```json
+{
+  "tenantId": "36a6deef-8d5a-4560-b17d-e73f1dd3cd88",
+  "action": "Update",
+  "id": "44110cf3-05c4-4652-b718-fc0d6475453f",
+  "resourceId": "6470d2bd-89e3-4e10-a3ff-605d820f8da3",
+  "resourceType": "Transaction",
+  "createdAtUtc": "2025-07-29T14:07:01.671Z",
+  "changes": {
+    "transactionStatus": "Failed"
+  }
+}
+```
+
+For full event schemas and setup instructions, see the [Webhooks Guide](/guides/webhooks-overview) and [Webhook Events](/guides/webhooks-events) reference.

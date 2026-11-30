@@ -1,0 +1,334 @@
+---
+title: "Crypto Wallet"
+description: "Create a crypto wallet, receive deposits, and initiate crypto withdrawals for your customers."
+---
+
+Rojifi crypto wallets allow you to create blockchain deposit addresses for your customers, receive stablecoin deposits, and send crypto withdrawals — all through a single API. Supported tokens are USDC and USDT across Ethereum, Tron, and their respective test networks.
+
+1. Create a Wallet
+2. Get Wallet Address
+3. Top Up Balance (Sandbox)
+4. Check Wallet Balance
+5. Initiate a Crypto Withdrawal
+6. Monitor Transfer Status
+7. Webhook Notifications
+
+<Warning>
+
+A fully onboarded and approved customer account is required before creating a wallet. See the [Onboarding Customers](/guides/onboarding-customers) guide.
+
+</Warning>
+
+## Step 1: Create a Wallet
+
+Create a crypto wallet for an approved customer by supplying their `customerId` and the target blockchain network. The response includes the wallet's deposit address, which the customer can use to receive funds.
+
+<Note>
+
+Supported networks:
+- `Sepolia` — Ethereum testnet (Sandbox only)
+- `Ethereum` — Ethereum mainnet (Production)
+- `TronNile` — Tron testnet (Sandbox only)
+- `Tron` — Tron mainnet (Production)
+
+Only one wallet per customer per network is allowed. A `409 Conflict` is returned if a wallet already exists for that combination.
+
+</Note>
+
+See API Reference: [Create a New Wallet](/api-reference/create-wallet)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/wallets \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "customerId": "f3675f2e-da61-42e9-a9db-eef8bd4fb4e2",
+  "network": "Sepolia"
+}'
+```
+
+## Successful response:
+
+```json
+{
+  "id": "d3a685f1-5803-4dc4-b63f-d9281879a686",
+  "createdAtUtc": "2025-08-21T09:03:35.356903+00:00",
+  "status": "Active",
+  "customerId": "f3675f2e-da61-42e9-a9db-eef8bd4fb4e2",
+  "cryptoDepositInstructions": [
+    {
+      "network": "Sepolia",
+      "address": "0xafabec37213042e92af9d88e81dd00ea6120ab7d"
+    }
+  ]
+}
+```
+
+Save the `id` as your `walletId` and share the `address` from `cryptoDepositInstructions` with your customer so they can send funds to it.
+
+## Step 2: Get Wallet Address
+
+You can retrieve a wallet's deposit address at any time using its `walletId`. This is useful for displaying the deposit address to your customer on demand.
+
+See API Reference: [Get Single Wallet](/api-reference/get-wallet)
+
+```bash
+curl --request GET \
+     --url https://api.sandbox.rojifi.com/api/v1/wallets/{walletId} \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json'
+```
+
+## Successful response:
+
+```json
+{
+  "id": "d3a685f1-5803-4dc4-b63f-d9281879a686",
+  "createdAtUtc": "2025-08-21T09:03:35.356903+00:00",
+  "status": "Active",
+  "customerId": "f3675f2e-da61-42e9-a9db-eef8bd4fb4e2",
+  "cryptoDepositInstructions": [
+    {
+      "network": "Sepolia",
+      "address": "0xafabec37213042e92af9d88e81dd00ea6120ab7d"
+    }
+  ]
+}
+```
+
+## Step 3: Top Up Balance (Sandbox Only)
+
+In the Sandbox environment, use the Mint Token endpoint to simulate adding funds to a wallet address. This lets you test withdrawal flows without sending real crypto.
+
+<Note>
+
+The `amount` field is in the token's smallest unit. For USDC/USDT (6 decimals), `50000000` = 50 USDC/USDT. Supply the `network` matching the wallet you created in Step 1.
+
+</Note>
+
+See API Reference: [Mint Rojifi Token](/api-reference/mint-token)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/wallets/simulate-balance \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "walletAddress": "0xafabec37213042e92af9d88e81dd00ea6120ab7d",
+  "amount": "50000000",
+  "tokenType": "USDC",
+  "network": "Sepolia"
+}'
+```
+
+## Successful response:
+
+```json
+{
+  "transactionHash": "0xabc123...",
+  "contractAddress": "0xdef456...",
+  "walletAddress": "0xafabec37213042e92af9d88e81dd00ea6120ab7d",
+  "amount": "50000000"
+}
+```
+
+## Step 4: Check Wallet Balance
+
+Retrieve the current token balances held in a wallet. The response returns one entry per supported token and network.
+
+See API Reference: [Get Wallet Balances](/api-reference/get-wallet-balances)
+
+```bash
+curl --request GET \
+     --url https://api.sandbox.rojifi.com/api/v1/wallets/{walletId}/balance \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json'
+```
+
+## Successful response:
+
+```json
+{
+  "data": [
+    {
+      "currency": "USDC",
+      "network": "Sepolia",
+      "total": 50
+    },
+    {
+      "currency": "USDT",
+      "network": "Sepolia",
+      "total": 0
+    }
+  ]
+}
+```
+
+## Step 5: Initiate a Crypto Withdrawal
+
+Send crypto from a customer's wallet to any external on-chain address using the Create Transfer endpoint. Specify the source wallet, the destination address, and the amount.
+
+<Note>
+
+For a pure crypto-to-crypto withdrawal, only `source`, `destination` (with `toAddress` + `network`), `amount`, `customerId`, and `purposeOfPayment` are required. The `receiver` object and `externalAccountId` are only needed for fiat (SWIFT/SEPA) transfers.
+
+</Note>
+
+See API Reference: [Create a Transfer](/api-reference/create-transfer)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/transfers \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "customerId": "f3675f2e-da61-42e9-a9db-eef8bd4fb4e2",
+  "amount": 100.00,
+  "purposeOfPayment": "PaymentForGoods",
+  "source": {
+    "currency": "USDC",
+    "network": "Sepolia",
+    "walletId": "d3a685f1-5803-4dc4-b63f-d9281879a686"
+  },
+  "destination": {
+    "currency": "USDC",
+    "network": "Sepolia",
+    "toAddress": "0x4d0280da2f2fDA5103914bCc5aad114743152A9c"
+  }
+}'
+```
+
+## Successful response:
+
+```json
+{
+  "id": "a1b2c3d4-1234-5678-abcd-ef0123456789",
+  "transactionId": "tx-5678-abcd-ef01",
+  "type": "WithdrawalCrypto",
+  "status": "New",
+  "currency": "USDC",
+  "sourceCurrency": "USDC",
+  "destinationCurrency": "USDC",
+  "network": "Sepolia",
+  "amount": 100.00,
+  "appliedFee": 0,
+  "createdAt": "2025-08-21T09:10:00.000Z"
+}
+```
+
+Save the `transactionId` from the response — you will use it to track the transfer status in the next step.
+
+## Step 6: Monitor Transfer Status
+
+Poll the Get Single Transaction endpoint with the `transactionId` to check the current status of the withdrawal. The transfer will move through: `New` → `Processing` → `Completed` or `Failed`.
+
+See API Reference: [Get Single Transaction](/api-reference/get-transaction)
+
+```bash
+curl --request GET \
+     --url https://api.sandbox.rojifi.com/api/v1/transactions/{transactionId} \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json'
+```
+
+## Successful response:
+
+```json
+{
+  "id": "a1b2c3d4-1234-5678-abcd-ef0123456789",
+  "transactionId": "tx-5678-abcd-ef01",
+  "status": "Completed",
+  "trackingStatus": "string",
+  "trackingReference": "string",
+  "currency": "USDC",
+  "sourceCurrency": "USDC",
+  "destinationCurrency": "USDC",
+  "network": "Sepolia",
+  "amount": 100.00,
+  "cryptoAmount": 100.00,
+  "transactionFee": 0,
+  "appliedFee": 0,
+  "totalAmount": 100.00,
+  "transactionHash": "0xf580ef78b69f2be786e539681d49a2948f5051486bdb5802361b51a16ba39cc7",
+  "purposeOfPayment": "PaymentForGoods",
+  "createdAt": "2025-08-21T09:10:00.000Z",
+  "updatedAt": "2025-08-21T09:12:00.000Z"
+}
+```
+
+## Step 7: Webhook Notifications
+
+Instead of polling, configure your webhook endpoint to receive real-time updates on transfer status changes. Ensure your [webhook configuration](/guides/webhooks-overview) includes the `Transaction` webhook type. The `resourceId` in each event references the `transactionId`.
+
+Withdrawal Processing — received immediately after the transfer is submitted:
+
+```json
+{
+  "tenantId": "2711ad4d-2c6b-4238-9f9d-2381d7a6d214",
+  "action": "Create",
+  "id": "e95503c4-f8bb-4f6b-89d3-42f10307a6bc",
+  "resourceId": "b5787a92-82ba-4f09-bacc-02f57ea601ed",
+  "resourceType": "Transaction",
+  "createdAtUtc": "2025-07-29T13:47:04.771Z",
+  "changes": {
+    "transactionStatus": "Processing"
+  }
+}
+```
+
+Withdrawal Completed — sent when the on-chain transaction is confirmed:
+
+```json
+{
+  "tenantId": "36a6deef-8d5a-4560-b17d-e73f1dd3cd88",
+  "action": "Update",
+  "id": "4c01fdd9-923d-4ad9-9508-48a39cc85a3b",
+  "resourceId": "6470d2bd-89e3-4e10-a3ff-605d820f8da3",
+  "resourceType": "Transaction",
+  "createdAtUtc": "2025-07-29T14:06:04.180Z",
+  "changes": {
+    "transactionStatus": "Completed"
+  }
+}
+```
+
+Withdrawal Failed — sent if the transfer could not be completed:
+
+```json
+{
+  "tenantId": "36a6deef-8d5a-4560-b17d-e73f1dd3cd88",
+  "action": "Update",
+  "id": "44110cf3-05c4-4652-b718-fc0d6475453f",
+  "resourceId": "6470d2bd-89e3-4e10-a3ff-605d820f8da3",
+  "resourceType": "Transaction",
+  "createdAtUtc": "2025-07-29T14:07:01.671Z",
+  "changes": {
+    "transactionStatus": "Failed"
+  }
+}
+```
+
+Crypto Deposit Received — sent when an inbound on-chain transaction is detected and confirmed. Includes the `transactionHash` for on-chain verification:
+
+```json
+{
+  "tenantId": "2711ad4d-2c6b-4238-9f9d-2381d7a6d214",
+  "action": "Update",
+  "id": "d58d77b2-396e-44b1-a918-90ca655d498b",
+  "resourceId": "58a8bedd-7bda-4471-936d-f9d32191524f",
+  "resourceType": "Transaction",
+  "createdAtUtc": "2025-07-29T14:15:25.733Z",
+  "changes": {
+    "transactionStatus": "Completed",
+    "transactionType": "DepositCrypto",
+    "createdAt": "2025-07-29T14:11:10.852Z",
+    "transactionHash": "0xf580ef78b69f2be786e539681d49a2948f5051486bdb5802361b51a16ba39cc7"
+  }
+}
+```
+
+For full event schemas and setup instructions, see the [Webhooks Guide](/guides/webhooks-overview) and [Webhook Events](/guides/webhooks-events) reference.

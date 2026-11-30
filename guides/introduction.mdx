@@ -1,0 +1,84 @@
+---
+title: "Overview"
+description: "Welcome to the Rojifi API Documentation"
+---
+
+Rojifi is a financial infrastructure platform built for businesses that need to move money globally — across borders, currencies, and blockchains. Whether you're settling in stablecoins, sending SWIFT wires, or managing multi-currency wallets, Rojifi provides a single unified API layer to do it all.
+
+<Note>
+
+Sandbox and production environments are available. All endpoints in the API Reference point to the sandbox by default. Switch to Live in the API playground when you're ready to go live.
+
+</Note>
+
+## What You Can Build
+
+- Global Payments — Send cross-border transfers via SWIFT, SEPA, or local payment rails to bank accounts worldwide.
+- Crypto Wallets — Create and manage crypto wallets for your customers across multiple blockchains.
+- Stablecoin Settlements — Settle transactions using USDC or USDT to eliminate FX risk and reduce settlement times.
+- Multi-Currency Accounts — Hold, convert, and move funds in over 30 currencies from a single account.
+- Exchange Rates — Fetch live FX rates between any supported currency pair before initiating transfers.
+- External Accounts — Register and manage recipient bank accounts for outbound wire transfers.
+
+## Core Concepts
+
+Tenant — Your Rojifi account. Every API call is scoped to your tenant. Use GET /api/v1/current-tenant to inspect your account details, compliance status, and wallet.
+
+Customers — End users or businesses onboarded under your tenant. Customers own wallets and external accounts. You must complete KYC/KYB before processing payments on their behalf.
+
+Wallets — Multi-currency or crypto wallets attached to a customer or your tenant. Wallets hold balances and act as the source or destination of transfers.
+
+External Accounts — Bank account records (SWIFT, domestic USD, or local rails) registered for sending or receiving fiat transfers.
+
+Transfers — The primary payment object. A transfer moves value from a source wallet to a destination — either another wallet (internal) or an external bank account (outbound).
+
+Transactions — The immutable ledger record of a completed or in-progress transfer. Queryable by status, payment type, wallet, or customer.
+
+## Authentication
+
+All API requests require a Bearer token in the Authorization header. Tokens are issued via the OAuth 2.0 password-realm flow using your API Key and Secret from the Rojifi dashboard. Tokens expire after 24 hours.
+
+```bash
+curl -X POST 'https://use.sandbox.rojifi.com/oauth/token' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "grant_type": "http://auth0.com/oauth/grant-type/password-realm",
+    "realm": "Api-Key-Authentication",
+    "audience": "https://api.s1.rojifi.com/api",
+    "client_id": "YOUR_CLIENT_ID",
+    "username": "YOUR_API_KEY",
+    "password": "YOUR_API_SECRET"
+  }'
+```
+
+## Base URLs
+
+Sandbox API:     https://api.s1.rojifi.com<br />
+Sandbox Auth:    https://use.sandbox.rojifi.com<br />
+Production API:  https://api.rojifi.com<br />
+Production Auth: https://use.rojifi.com
+
+## Request & Response Format
+
+All requests and responses use JSON. Include Content-Type: application/json on all POST, PUT, and PATCH requests. Dates are ISO 8601 (UTC). UUIDs are used for all resource identifiers.
+
+## Environments
+
+Sandbox — Full simulation environment. No real money moves. Ideal for integration testing. All endpoints behave identically to production.
+
+Production — Live environment. Real funds. Requires compliance approval and tenant activation from the Rojifi team before going live.
+
+<Warning>
+
+Rojifi services may be restricted in certain jurisdictions. By using this API you agree to our [Terms of Service](https://www.rojifi.com/terms) and confirm that your use case complies with applicable laws and regulations.
+
+</Warning>
+
+## Getting Started
+
+1. Obtain your API Key and Secret from the Rojifi dashboard.
+2. Generate a bearer token using POST /oauth/token — see Authentication in the API Reference.
+3. Call GET /api/v1/current-tenant to verify your account is active.
+4. Create a wallet, register an external account, and send your first transfer.
+
+Need help? Reach out to support@rojifi.com or visit the Rojifi dashboard.

@@ -1,72 +1,263 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "Rojifi",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#0C4592",
+    "light": "#99BBDF",
+    "dark": "#0A3A78"
   },
-  "favicon": "/favicon.svg",
-  "navigation": {
-    "pages": [
-      {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
-        ]
-      }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
+  "favicon": "/favicon.png",
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg"
   },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "Introduction",
+            "pages": [
+              "guides/introduction",
+              "guides/authentication"
+            ]
+          },
+          {
+            "group": "Webhooks",
+            "pages": [
+              "guides/webhooks-overview",
+              "guides/webhooks-events"
+            ]
+          },
+          {
+            "group": "Rojifi",
+            "pages": [
+              "guides/onboarding-customers",
+              "guides/onboarding-links",
+              "guides/crypto-wallet",
+              "guides/pobo-swift-payment",
+              "guides/compliance"
+            ]
+          },
+          {
+            "group": "What We Support",
+            "pages": [
+              "guides/stablecoins-blockchains",
+              "guides/settlement-currencies"
+            ]
+          },
+          {
+            "group": "Use Cases",
+            "pages": [
+              "guides/swift-payments-use-case"
+            ]
+          },
+          {
+            "group": "Additional Resources",
+            "pages": [
+              "guides/state-codes"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Authentication",
+            "pages": [
+              "api-reference/generate-access-token",
+              "api-reference/access-token-usage"
+            ]
+          },
+          {
+            "group": "Current Tenant",
+            "pages": [
+              "api-reference/get-current-tenant",
+              "api-reference/get-webhooks-config",
+              "api-reference/update-webhooks-config",
+              "api-reference/get-balances",
+              "api-reference/get-crypto-deposit-instructions"
+            ]
+          },
+          {
+            "group": "Customer",
+            "pages": [
+              "api-reference/generate-onboarding-link",
+              "api-reference/create-customer",
+              "api-reference/get-all-customers",
+              "api-reference/update-customer",
+              "api-reference/delete-customer",
+              "api-reference/get-customer",
+              {
+                "group": "Associated Persons",
+                "pages": [
+                  "api-reference/associated-persons",
+                  "api-reference/get-associated-person",
+                  "api-reference/update-associated-person",
+                  "api-reference/delete-associated-person"
+                ]
+              },
+              {
+                "group": "Associated Entities",
+                "pages": [
+                  "api-reference/add-associated-entity",
+                  "api-reference/get-associated-entity",
+                  "api-reference/update-associated-entity",
+                  "api-reference/delete-associated-entity"
+                ]
+              },
+              {
+                "group": "Documents",
+                "pages": [
+                  "api-reference/add-customer-documents",
+                  "api-reference/add-additional-customer-document",
+                  "api-reference/remove-customer-document"
+                ]
+              },
+              "api-reference/complete-customer-creation"
+            ]
+          },
+          {
+            "group": "Simulations",
+            "pages": [
+              "api-reference/change-customer-status",
+              "api-reference/mint-token"
+            ]
+          },
+          {
+            "group": "Exchange Rates",
+            "pages": [
+              "api-reference/get-exchange-rates"
+            ]
+          },
+          {
+            "group": "Lists",
+            "pages": [
+              "api-reference/get-countries"
+            ]
+          },
+          {
+            "group": "Wallets",
+            "pages": [
+              "api-reference/create-wallet",
+              "api-reference/get-all-wallets",
+              "api-reference/get-wallet",
+              "api-reference/get-wallet-balances"
+            ]
+          },
+          {
+            "group": "External Accounts",
+            "pages": [
+              "api-reference/create-external-account",
+              "api-reference/update-external-account",
+              "api-reference/get-all-external-accounts",
+              "api-reference/get-external-account"
+            ]
+          },
+          {
+            "group": "Transfers",
+            "pages": [
+              "api-reference/create-transfer",
+              "api-reference/calculate-transfer-quote",
+              "api-reference/create-internal-transfer"
+            ]
+          },
+          {
+            "group": "Transactions",
+            "pages": [
+              "api-reference/get-all-transactions",
+              "api-reference/get-transaction"
+            ]
+          },
+          {
+            "group": "Server-side SDKs",
+            "pages": [
+              "sdks/node",
+              "sdks/python",
+              "sdks/php",
+              "sdks/go",
+              "sdks/ruby",
+              "sdks/rust",
+              "sdks/java",
+              "sdks/dotnet"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Changelog",
+        "groups": [
+          {
+            "group": "2023",
+            "pages": [
+              "changelog/october-2023"
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "navbar": {
     "links": [
       {
-        "label": "Support",
-        "href": "mailto:support@mintlify.com"
+        "label": "Rojifi website",
+        "href": "https://www.rojifi.com"
       }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
     ]
   },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+  "api": {
+    "playground": {
+      "display": "interactive",
+      "proxy": true
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/docs",
+      "destination": "/guides/introduction"
+    },
+    {
+      "source": "/docs/v1",
+      "destination": "/guides/introduction"
+    },
+    {
+      "source": "/docs/v1/guides",
+      "destination": "/guides/introduction"
+    },
+    {
+      "source": "/docs/v1/guides/:slug*",
+      "destination": "/guides/:slug*"
+    },
+    {
+      "source": "/docs/v1/api-reference",
+      "destination": "/api-reference/generate-access-token"
+    },
+    {
+      "source": "/docs/v1/api-reference/:slug*",
+      "destination": "/api-reference/:slug*"
+    },
+    {
+      "source": "/docs/v1/sdks",
+      "destination": "/sdks/node"
+    },
+    {
+      "source": "/docs/v1/sdks/:slug*",
+      "destination": "/sdks/:slug*"
+    },
+    {
+      "source": "/docs/v1/changelog",
+      "destination": "/changelog/october-2023"
+    },
+    {
+      "source": "/docs/v1/changelog/:slug*",
+      "destination": "/changelog/:slug*"
+    },
+    {
+      "source": "/docs/v1/guides/getting-started",
+      "destination": "/guides/introduction"
+    }
+  ]
 }

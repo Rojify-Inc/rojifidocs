@@ -1,0 +1,418 @@
+---
+title: "Onboarding Customers"
+description: "Step-by-step guide to onboarding a business customer through the Rojifi KYB flow."
+---
+
+To onboard a business customer on Rojifi, complete the following steps in order. Each step builds on the previous one, and the customer cannot be submitted for review until all required data has been collected.
+
+1. Create a Customer
+2. Add Associated Persons
+3. Add Associated Entities
+4. Upload Documents
+5. Submit Onboarding
+6. Monitor Onboarding Status
+
+<Warning>
+
+Customer onboarding functionality is currently unavailable for U.S. residents.
+
+</Warning>
+
+<Note>
+
+Prefer a no-code setup? Instead of integrating the Customer API directly, you can generate hosted [Onboarding Links](/guides/onboarding-links) for a faster setup that handles KYC/KYB collection for you.
+
+</Note>
+
+## Step 1: Create a Customer
+
+Begin by creating the customer record with full business details, compliance information, and contact data. The response returns a `customerId` that you will use in all subsequent steps.
+
+<Note>
+
+The `withLivenessCheck` flag controls whether identity verification is handled via a hosted liveness check or by uploading documents directly.
+
+- If `withLivenessCheck: true` — directors and shareholders will receive a verification link to complete liveness checks themselves.
+- If `withLivenessCheck: false` — you must supply `identityDocumentFront` for each associated person in Step 2, and upload `directorsLivenessCheck` and `shareHoldersLivenessCheck` documents in Step 4.
+
+</Note>
+
+See API Reference: [Create New Customer](/api-reference/create-customer)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/customers \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "businessLegalName": "Acme Corp Ltd",
+  "businessTradeName": "Acme",
+  "taxIdentificationNumber": "123456789",
+  "website": "https://acmecorp.com",
+  "incorporationDate": "1999-03-21",
+  "companyRegistrationNumber": "RC123456",
+  "countryOfIncorporation": "GB",
+  "businessIndustries": ["AccountFunding"],
+  "businessModel": "B2B payments platform",
+  "customerJurisdictions": ["NG", "GB"],
+  "regulatedEntity": "FCA",
+  "notRegulatedReason": "",
+  "sourceOfFunds": "Client revenue",
+  "accountPurpose": "Cross-border payments",
+  "email": "finance@acmecorp.com",
+  "transactionOriginCountries": ["GB"],
+  "transactionDestinationCountries": ["GB", "NG"],
+  "companySourceOfWealthExplanation": "Generated from business operations",
+  "companySourceOfWealthEvidence": "Base64String",
+  "shareholdersSourceOfWealthExplanation": "Salary and dividends",
+  "shareholdersSourceOfWealthEvidence": "Base64String",
+  "fundingSourceEvidence": "Base64String",
+  "fundingSourceExplanation": "Equity investment",
+  "registeredAddress": {
+    "street1": "10 Downing Street",
+    "city": "London",
+    "country": "GB"
+  },
+  "operationalAddress": {
+    "street1": "10 Downing Street",
+    "city": "London",
+    "country": "GB"
+  },
+  "contactPerson": {
+    "firstName": "Jane",
+    "lastName": "Doe",
+    "phoneNumber": "+447912345678",
+    "email": "jane.doe@acmecorp.com"
+  },
+  "businessIndustryType": "CorporateOrMerchant",
+  "withLivenessCheck": true,
+  "termsOfServiceAcceptance": {
+    "date": "2025-07-28T20:00:44.191Z",
+    "ipAddress": "201.221.240.218"
+  },
+  "customerBaseBreakdown": "Retail",
+  "isBusinessRegulated": true,
+  "compliance": {
+    "hasFinancialCrimeHistoryLast5Years": false,
+    "isNegativeNewsAndSanctionsScreeningPerformed": false,
+    "isTransactionMonitoringOrBlockchainAnalyticsPerformed": true,
+    "isKYCPerformed": true,
+    "financialCrimeProceedingsDescription": "",
+    "negativeNewsAndSanctionsVendor": "",
+    "transactionMonitoringOrBlockchainAnalyticsVendor": "Chainalysis",
+    "kycVendor": "Jumio"
+  },
+  "transactionBreakdown": {
+    "stablecoinTxCountMonthly": "Range1To10",
+    "incomingStablecoinAvgUsdValue": "Usd15kTo50k",
+    "outgoingStablecoinTxCountMonthly": "Range1To10",
+    "outgoingStablecoinAvgUsdValue": "Usd15kTo50k",
+    "incomingAchTxCountMonthly": "Range1To10",
+    "incomingAchAvgUsdValue": "Usd15kTo50k",
+    "outgoingAchTxCountMonthly": "Range1To10",
+    "outgoingAchAvgUsdValue": "Usd15kTo50k",
+    "incomingDomesticWireTxCountMonthly": "Range1To10",
+    "incomingDomesticWireAvgUsdValue": "Usd15kTo50k",
+    "outgoingDomesticWireTxCountMonthly": "Range1To10",
+    "outgoingDomesticWireAvgUsdValue": "Usd15kTo50k",
+    "incomingInternationalWireTxCountMonthly": "Range1To10",
+    "incomingInternationalWireAvgUsdValue": "Usd15kTo50k",
+    "outgoingInternationalWireTxCountMonthly": "Range1To10",
+    "outgoingInternationalWireAvgUsdValue": "Usd15kTo50k",
+    "estimatedMonthlyVolumeUsd": "Usd500kTo1m",
+    "transactionTypes": ["StablecoinTransactions"],
+    "preferredSettlementCurrencies": ["USD"]
+  }
+}'
+```
+
+## Successful response:
+
+```json
+{
+  "customerId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+}
+```
+
+Save the returned `customerId` — you will need it for every subsequent step.
+
+## Step 2: Add Associated Persons
+
+Add all directors and shareholders of the business. Each person must be submitted individually. Repeat this call for every director and shareholder.
+
+<Note>
+
+If `withLivenessCheck` was set to `false` in Step 1, you must provide `identityDocumentFront` (and optionally `identityDocumentBack`) as a Base64 data URI for each person added here.
+
+</Note>
+
+See API Reference: [Add Associated Person](/api-reference/associated-persons)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/customers/{customerId}/associated-persons \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "firstName": "John",
+  "lastName": "Smith",
+  "email": "john.smith@acmecorp.com",
+  "dateOfBirth": "1988-10-28",
+  "shareHolderPercentage": 25,
+  "isDirector": true,
+  "address": {
+    "street1": "10 Downing Street",
+    "city": "London",
+    "state": "England",
+    "country": "GB"
+  },
+  "identity": {
+    "type": "Passport",
+    "countryCode": "GB",
+    "identityNumber": "123456789",
+    "identityDocumentFront": "data:image/pdf;base64,abdcxxxx",
+    "identityDocumentBack": "data:image/pdf;base64,abdcxxxx"
+  }
+}'
+```
+
+## Successful response:
+
+```json
+{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "verificationUrl": "https://verify.rojifi.com/..." // Returned when withLivenessCheck=true
+}
+```
+
+When `withLivenessCheck: true`, send the `verificationUrl` to the associated person so they can complete their identity verification before Step 5.
+
+## Step 3: Add Associated Entities
+
+If any corporate shareholders (i.e. companies that own a stake in the business) exist, add them here. Each entity must be submitted individually. If there are no corporate shareholders, you may skip this step.
+
+See API Reference: [Add Associated Entity](/api-reference/add-associated-entity)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/customers/{customerId}/associated-entities \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "entityLegalName": "Acme Holdings Ltd",
+  "shareHolderPercentage": 25,
+  "businessTradeName": "Acme Holdings",
+  "incorporationNumber": "HC123456",
+  "relationshipEstablishedAt": "2010-06-15",
+  "countryOfRegistration": "GB",
+  "registeredAddress": {
+    "street1": "1 Kings Road",
+    "city": "London",
+    "state": "England",
+    "country": "GB"
+  }
+}'
+```
+
+## Successful response:
+
+```json
+{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+}
+```
+
+## Step 4: Upload Documents
+
+Upload the required KYB documents for the customer. Each document must be uploaded as a separate API call. All documents should be submitted as Base64-encoded data URIs (e.g. `data:image/pdf;base64,...`).
+
+<Warning>
+
+The following document types are required:
+
+- organizationChart
+- shareholdersProofOfAddress
+- directorsProofOfAddress
+- ownershipChart
+- shareholdersRegistry
+- directorsRegistry
+- companyProofOfAddress
+- businessRegistrationDocument
+- articlesOfAssociationOrMemorandum
+
+Additionally, if `withLivenessCheck` was set to `false` in Step 1, you must also upload:
+- directorsLivenessCheck
+- shareHoldersLivenessCheck
+
+</Warning>
+
+See API Reference: [Add Customer Documents](/api-reference/add-customer-documents)
+
+```bash
+# Upload each required document in a separate request.
+# Example: uploading the organization chart.
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/customers/{customerId}/documents \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{
+  "fileType": "organizationChart",
+  "fileName": "OrganizationChart.pdf",
+  "fileBlob": "data:image/pdf;base64,abdcxxxx"
+}'
+```
+
+Repeat the request above for each required document type, changing `fileType` and `fileName` accordingly.
+
+## Step 5: Submit Onboarding
+
+Once all persons, entities, and documents have been added, finalise the onboarding by calling the submit endpoint. This transitions the customer status to `UnderReview` and triggers the KYB verification process.
+
+<Warning>
+
+Ensure all required documents have been uploaded and all associated persons have completed their liveness checks (if `withLivenessCheck: true`) before calling this endpoint. Incomplete submissions may be rejected.
+
+</Warning>
+
+See API Reference: [Complete Creation Request](/api-reference/complete-customer-creation)
+
+```bash
+curl --request POST \
+     --url https://api.sandbox.rojifi.com/api/v1/customers/{customerId}/submit \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json'
+```
+
+<Note>
+
+In the Sandbox environment, you can simulate a status change (e.g. Approved or Rejected) using the [Change Customer Status](/api-reference/change-customer-status) endpoint without waiting for a real review.
+
+</Note>
+
+## Step 6: Monitor Onboarding Status
+
+Poll the customer endpoint to check the current `status` field, or listen for Webhook events to be notified asynchronously. The status will transition through the following values: `Draft` → `UnderReview` → `Approved` or `Rejected`.
+
+See API Reference: [Get Customer](/api-reference/get-customer)
+
+```bash
+curl --request GET \
+     --url https://api.sandbox.rojifi.com/api/v1/customers/{customerId} \
+     --header 'Authorization: Bearer {{AccessToken}}' \
+     --header 'accept: application/json'
+```
+
+## Successful response:
+
+```json
+{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "type": "Business",
+  "status": "UnderReview",
+  "businessLegalName": "Acme Corp Ltd",
+  "businessTradeName": "Acme",
+  "taxIdentificationNumber": "123456789",
+  "website": "https://acmecorp.com",
+  "incorporationDate": "1999-03-21",
+  "countryOfIncorporation": "GB",
+  "companyRegistrationNumber": "RC123456",
+  "registeredAddress": {
+    "street1": "10 Downing Street",
+    "street2": null,
+    "postalCode": null,
+    "city": "London",
+    "state": null,
+    "country": "GB"
+  },
+  "businessModel": "B2B payments platform",
+  "termsOfServiceAcceptance": {
+    "date": "2025-07-28T20:00:44.191Z",
+    "ipAddress": "201.221.240.218"
+  },
+  "email": "finance@acmecorp.com",
+  "associated-entities": [
+    {
+      "id": "ent-uuid",
+      "entityLegalName": "Acme Holdings Ltd",
+      "countryOfRegistration": "GB",
+      "shareHolderPercentage": 25,
+      "registeredAddress": {
+        "street1": "1 Kings Road",
+        "city": "London",
+        "state": "England",
+        "country": "GB"
+      },
+      "businessTradeName": "Acme Holdings",
+      "incorporationNumber": "HC123456",
+      "relationshipEstablishedAt": "2010-06-15"
+    }
+  ],
+  "associated-persons": [
+    {
+      "id": "person-uuid",
+      "firstName": "John",
+      "middleName": null,
+      "lastName": "Smith",
+      "email": "john.smith@acmecorp.com",
+      "dateOfBirth": "1988-10-28",
+      "shareHolderPercentage": 25,
+      "phone": null,
+      "verificationUrl": "https://verify.rojifi.com/...",
+      "address": {
+        "street1": "10 Downing Street",
+        "city": "London",
+        "state": "England",
+        "country": "GB"
+      }
+    }
+  ]
+}
+```
+
+Once `status` is `Approved`, the customer is fully onboarded and you can create wallets and process payments on their behalf.
+
+## Webhook Notifications
+
+Instead of polling, configure your webhook endpoint to receive real-time notifications about customer status changes. Ensure your [webhook configuration](/guides/webhooks-overview) includes the `Identity` webhook type.
+
+Customer Approved — the `changes.complianceStatus` field will be `Approved`:
+
+```json
+{
+  "tenantId": "64790ea8-f9b1-4b52-aff6-f6177bb3fcee",
+  "action": "Update",
+  "id": "cfc05dcb-5983-413b-8d8b-f8ef69a14787",
+  "resourceId": "d8d01119-4b78-41a6-b868-0849b9ecf2ff",
+  "resourceType": "Identity",
+  "createdAtUtc": "2025-07-28T20:00:44.191Z",
+  "changes": {
+    "complianceStatus": "Approved"
+  }
+}
+```
+
+Customer Rejected — the `changes.rejectionReasons` array will describe why:
+
+```json
+{
+  "tenantId": "47dce736-7fe1-42f9-a317-2676733823fe",
+  "action": "Update",
+  "id": "fa85e3f4-99cb-46be-bbd3-4faad0bf565d",
+  "resourceId": "51777f07-8b43-468f-8808-c7cb1405f254",
+  "resourceType": "Identity",
+  "createdAtUtc": "2025-07-28T20:00:44.191Z",
+  "changes": {
+    "complianceStatus": "Rejected",
+    "rejectionReasons": [
+      "Failed to verify proof of address",
+      "Poor quality of the document"
+    ]
+  }
+}
+```
+
+For full webhook event schemas and setup instructions, see the [Webhooks Guide](/guides/webhooks-overview) and [Webhook Events](/guides/webhooks-events) reference.
