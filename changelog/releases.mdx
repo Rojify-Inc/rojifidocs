@@ -3,6 +3,20 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
+<Update label="Cursor pages for every list">
+Every list now uses cursor pages, the same as [List payouts](/api-reference/payouts/get-payouts). This is a breaking change for sandbox clients that send `page` or read the old page fields.
+
+- Send `limit` from 1 to 100 (default 20) and pass `next_cursor` as `cursor` to get the next page. Results are newest first.
+- `data.pagination` now has `limit`, `has_more`, `next_cursor`, `previous_cursor` and `total`. The `page`, `pages` and `totalPages` fields are removed.
+- A `page` parameter now returns HTTP 400 with code `page_not_supported`. The `invalid_page` code is removed.
+- [List customers](/api-reference/customers/get-customers), [List beneficiaries](/api-reference/beneficiaries/get-beneficiaries), [List deposits](/api-reference/deposits/get-deposits), [List swaps](/api-reference/swaps/get-swaps) and [List transfers](/api-reference/transfers/get-transfers) change from page numbers to cursors. The default `limit` for beneficiaries, deposits, swaps and transfers changes from 50 to 20. [List deposits](/api-reference/deposits/get-deposits) moves `total` into `data.pagination`.
+- [List wallets](/api-reference/wallets/get-wallets), [List customer wallets](/api-reference/customers/get-customers-id-wallets), [List deposit accounts](/api-reference/deposit-accounts/get-deposit-accounts) and [List customer deposit accounts](/api-reference/customers/get-customers-id-deposit-accounts) now have pages. List wallets and both deposit account lists no longer return a plain array in `data`. They return `wallets` or `deposit_accounts` with `pagination`. Wallets are now newest first, not sorted by currency.
+- [List events](/api-reference/events/get-events) and the webhook lists keep `meta.pagination`. They now also reject `page`.
+- A filter value that you send more than one time returns HTTP 400 with a code such as `invalid_status` or `invalid_currency`.
+
+See [Pagination](/guides/core-concepts/pagination).
+</Update>
+
 <Update label="One error format">
 Every response with HTTP status 400 or more now has the same body. This is a breaking change for sandbox clients that read the old error fields.
 

@@ -64,9 +64,9 @@ The HTTP status and the body always agree. Server errors (HTTP 5xx) use the code
 | `invalid_json` | The body is not valid JSON. |
 | `payload_too_large` | The body is too large. |
 | `invalid_limit` | `limit` is not a whole number from 1 to 100. |
-| `invalid_page` | `page` is not a whole number of 1 or more. |
 | `page_not_supported` | The list uses cursor pages. Send `cursor`, not `page`. |
 | `invalid_cursor` | The cursor is not valid. Use `next_cursor` from the last page. |
+| `invalid_status`, `invalid_type`, `invalid_customer_id`, `invalid_currency`, `invalid_owner_type` | A list filter is not valid, for example because you sent it more than one time. `error.fields` names the filter. |
 | `not_found` | The resource does not exist. |
 | `route_not_found` | The endpoint does not exist. |
 | `quote_expired` | The quote expired. Create a new quote. |
