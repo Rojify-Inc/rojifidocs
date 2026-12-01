@@ -600,6 +600,9 @@
           "415": {
             "$ref": "#/components/responses/Error"
           },
+          "422": {
+            "$ref": "#/components/responses/IndividualCustomersNotSupported"
+          },
           "429": {
             "$ref": "#/components/responses/Error"
           },
@@ -621,13 +624,6 @@
                     "type": "string",
                     "description": "The reference your account assigns to the customer."
                   },
-                  "type": {
-                    "enum": [
-                      "INDIVIDUAL",
-                      "BUSINESS"
-                    ],
-                    "description": "The type of customer.\n\n- `INDIVIDUAL`: A person.\n- `BUSINESS`: A business."
-                  },
                   "email": {
                     "type": "string",
                     "format": "email",
@@ -638,8 +634,16 @@
                     "description": "The customer phone number, if supplied."
                   },
                   "profile": {
-                    "$ref": "#/components/schemas/CustomerProfile",
-                    "description": "The personal or business details supplied for the customer."
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/BusinessCustomerProfileInput"
+                      }
+                    ],
+                    "required": [
+                      "companyName",
+                      "registrationNumber"
+                    ],
+                    "description": "The company name, registration number and optional business profile details."
                   },
                   "metadata": {
                     "type": "object",
@@ -650,7 +654,6 @@
                 },
                 "required": [
                   "externalReference",
-                  "type",
                   "email",
                   "profile"
                 ]
@@ -659,7 +662,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Create a customer profile for a person or business that you want to serve. The customer must pass review before they can move money."
+        "description": "Create a business customer. The business must pass review before it can move money."
       }
     },
     "/customers/{id}": {
@@ -804,8 +807,8 @@
                     "description": "The new customer phone number, if you supply one."
                   },
                   "profile": {
-                    "$ref": "#/components/schemas/CustomerProfile",
-                    "description": "The customer details to update, if you supply them."
+                    "$ref": "#/components/schemas/BusinessCustomerProfileInput",
+                    "description": "The business details to update."
                   }
                 },
                 "required": []
@@ -814,7 +817,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Omitted profile fields keep their saved values, and edits during review return HTTP 409 with customer_under_review."
+        "description": "Update business profile and contact details. If you send directors, send the full list and include each saved director ID. Edits during review return HTTP 409 with customer_under_review."
       }
     },
     "/customers/{id}/documents": {
@@ -895,7 +898,7 @@
                   },
                   "documentType": {
                     "type": "string",
-                    "description": "The document type. Use DIRECTOR_ID for a director's photo ID. Use DIRECTOR_ID_BACK or DIRECTOR_PROOF_OF_ADDRESS for additional director files."
+                    "description": "Use a company document type such as CERT_INCORPORATION, or send DIRECTOR_ID, DIRECTOR_ID_BACK or DIRECTOR_PROOF_OF_ADDRESS for a director."
                   },
                   "directorId": {
                     "type": "string",
@@ -903,7 +906,7 @@
                   },
                   "type": {
                     "type": "string",
-                    "description": "The document type to use if documentType is absent."
+                    "description": "An alias for documentType."
                   }
                 },
                 "required": [
@@ -926,7 +929,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Upload one identity or business document of up to 20 MiB and set documentType or type."
+        "description": "Upload a business document or a director document. Each request accepts one file of up to 20 MiB."
       }
     },
     "/customers/{id}/submit": {
@@ -1240,6 +1243,9 @@
           "501": {
             "$ref": "#/components/responses/DepositAccountMethodUnavailable"
           },
+          "502": {
+            "$ref": "#/components/responses/DepositBvnLookupUnavailable"
+          },
           "503": {
             "$ref": "#/components/responses/DepositAccountError"
           }
@@ -1260,17 +1266,27 @@
                   "beneficiaryName": {
                     "type": "string",
                     "description": "The requested name for the deposit account. In production, the bank supplies the account holder name."
+                  },
+                  "bvn": {
+                    "type": "string",
+                    "pattern": "^\\d{11}$",
+                    "description": "The director’s 11-digit Bank Verification Number. Required for a new NGN account in production. In sandbox, any 11 digits work and Rojifi skips the lookup."
+                  },
+                  "directorId": {
+                    "type": "string",
+                    "description": "The ID of the director whose BVN you send. Required when the business has more than one director. For a customer, use the id from profile.directors in the customer response. For your own account, use a director from your tenant business profile."
                   }
                 }
               },
               "example": {
-                "beneficiaryName": "Ada Example"
+                "beneficiaryName": "Ada Example",
+                "bvn": "00000000000"
               }
             }
           }
         },
         "x-response-format": "legacy",
-        "description": "Does the same as `POST /deposit-accounts` with `customerId`. Use the customer ID in the path. Only NGN bank accounts (NUBAN) are available in sandbox and production. The currency defaults to NGN."
+        "description": "Create an NGN bank account for the business customer in the path. The currency defaults to NGN.\n\nIn production, send the director’s BVN. Rojifi checks the director’s first and last names against the BVN. Send directorId if the business has more than one director. Rojifi can use the BVN lookup to fill missing date of birth, gender and phone. A customer must be active, approved by Rojifi, active with Checker and free of any freeze or suspension. A repeat call returns the existing account if the wallet and owner are ready.\n\nSandbox bank details are simulated. You can send any 11-digit BVN. Rojifi skips the lookup."
       }
     },
     "/beneficiaries": {
@@ -1855,6 +1871,9 @@
           "501": {
             "$ref": "#/components/responses/DepositAccountMethodUnavailable"
           },
+          "502": {
+            "$ref": "#/components/responses/DepositBvnLookupUnavailable"
+          },
           "503": {
             "$ref": "#/components/responses/DepositAccountError"
           }
@@ -1879,18 +1898,28 @@
                   "beneficiaryName": {
                     "type": "string",
                     "description": "The requested name for the deposit account. In production, the bank supplies the account holder name."
+                  },
+                  "bvn": {
+                    "type": "string",
+                    "pattern": "^\\d{11}$",
+                    "description": "The director’s 11-digit Bank Verification Number. Required for a new NGN account in production. In sandbox, any 11 digits work and Rojifi skips the lookup."
+                  },
+                  "directorId": {
+                    "type": "string",
+                    "description": "The ID of the director whose BVN you send. Required when the business has more than one director. For a customer, use the id from profile.directors in the customer response. For your own account, use a director from your tenant business profile."
                   }
                 }
               },
               "example": {
                 "customerId": "roji_cust_0123456789abcdef0123456789abcdef",
-                "beneficiaryName": "Ada Example"
+                "beneficiaryName": "Ada Example",
+                "bvn": "00000000000"
               }
             }
           }
         },
         "x-response-format": "legacy",
-        "description": "Creates a deposit account for a customer when you send `customerId`, and for your own tenant account when you do not. Only NGN bank accounts (NUBAN) are available in sandbox and production. The currency defaults to NGN.\n\nIn production, a customer must be active, approved by Rojifi, active with Checker, and free of any freeze or suspension. If the customer fails these checks, the API returns HTTP 409 with `tenant_deposit_customer_not_ready`. To open an account, Rojifi needs an 11-digit BVN, first and last names, email, phone, date of birth, gender, address and state. Rojifi uses the individual customer profile and contact details, the first director of a business customer, or the first director of your tenant account. If identity details are missing or invalid, the API returns HTTP 422 with `tenant_deposit_provider_identity_required` and lists the fields in `error.fields`. In production there is one NGN deposit account per wallet. A repeat call returns the existing account if the wallet and owner are ready."
+        "description": "Create an NGN bank account for your business. Send customerId to create one for a business customer. The currency defaults to NGN.\n\nIn production, send the director’s BVN. Rojifi checks the director’s first and last names against the BVN. Send directorId if the business has more than one director. Rojifi can use the BVN lookup to fill missing date of birth, gender and phone. A customer must be active, approved by Rojifi, active with Checker and free of any freeze or suspension. A repeat call returns the existing account if the wallet and owner are ready.\n\nSandbox bank details are simulated. You can send any 11-digit BVN. Rojifi skips the lookup."
       }
     },
     "/deposit-accounts/{id}": {
@@ -5368,7 +5397,7 @@
               "INDIVIDUAL",
               "BUSINESS"
             ],
-            "description": "The type of customer.\n\n- `INDIVIDUAL`: A person.\n- `BUSINESS`: A business."
+            "description": "New customers have type BUSINESS. Existing INDIVIDUAL records stay available to read."
           },
           "email": {
             "type": "string",
@@ -5811,10 +5840,6 @@
             "type": "string",
             "description": "The country that issues the identity document, if supplied."
           },
-          "bvn": {
-            "type": "string",
-            "description": "The person's Nigerian Bank Verification Number, if supplied."
-          },
           "ssn": {
             "type": "string",
             "description": "The person's Social Security number, if supplied."
@@ -5952,10 +5977,6 @@
                   "type": "string",
                   "description": "The type of identity document, if supplied."
                 },
-                "bvn": {
-                  "type": "string",
-                  "description": "The person's Nigerian Bank Verification Number, if supplied."
-                },
                 "ssn": {
                   "type": "string",
                   "description": "The person's Social Security number, if supplied."
@@ -6087,7 +6108,7 @@
           }
         },
         "required": [],
-        "description": "INDIVIDUAL requires firstName and lastName; BUSINESS requires companyName and registrationNumber. Further compliance fields and documents are checked on submission.",
+        "description": "Business profile details. Existing individual records may return personal profile fields.",
         "additionalProperties": false
       },
       "QuoteDestination": {
@@ -6619,6 +6640,260 @@
           "message",
           "data"
         ]
+      },
+      "BusinessCustomerProfileInput": {
+        "type": "object",
+        "properties": {
+          "companyName": {
+            "type": "string",
+            "description": "The company's name, if supplied."
+          },
+          "tradingName": {
+            "type": "string",
+            "description": "The name the business trades under, if supplied."
+          },
+          "registrationNumber": {
+            "type": "string",
+            "description": "The business registration number, if supplied."
+          },
+          "businessEntityType": {
+            "type": "string",
+            "description": "The business entity type that Rojifi checks first during verification."
+          },
+          "legalForm": {
+            "type": "string",
+            "description": "The business legal form that Rojifi uses for verification when the business entity type is empty."
+          },
+          "incorporationCountry": {
+            "type": "string",
+            "description": "The country where the company is incorporated, if supplied."
+          },
+          "dateOfIncorporation": {
+            "type": "string",
+            "description": "The incorporation date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
+          },
+          "registrationDate": {
+            "type": "string",
+            "description": "The registration date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
+          },
+          "taxIdentificationNumber": {
+            "type": "string",
+            "description": "The business tax identification number, if supplied."
+          },
+          "businessIndustryType": {
+            "type": "string",
+            "description": "The industry the business reports, if supplied."
+          },
+          "website": {
+            "type": "string",
+            "description": "The company website address, if supplied."
+          },
+          "registeredAddress": {
+            "$ref": "#/components/schemas/Address",
+            "description": "The company's registered address, if supplied."
+          },
+          "actualOperationsAddress": {
+            "$ref": "#/components/schemas/Address",
+            "description": "The address where the company does business, if supplied."
+          },
+          "directors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "firstName": {
+                  "type": "string",
+                  "description": "The person's first name, if supplied."
+                },
+                "lastName": {
+                  "type": "string",
+                  "description": "The person's last name, if supplied."
+                },
+                "dateOfBirth": {
+                  "type": "string",
+                  "description": "The person's birth date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
+                },
+                "nationality": {
+                  "type": "string",
+                  "description": "The person's nationality, if supplied."
+                },
+                "idNumber": {
+                  "type": "string",
+                  "description": "The number on the identity document, if supplied."
+                },
+                "isDirector": {
+                  "type": "boolean",
+                  "description": "Whether the person is a director, if recorded."
+                },
+                "isUBO": {
+                  "type": "boolean",
+                  "description": "Whether the person ultimately owns or controls the company, if recorded."
+                },
+                "middleName": {
+                  "type": "string",
+                  "description": "The person's middle name, if supplied."
+                },
+                "email": {
+                  "type": "string",
+                  "description": "The person's email address, if supplied."
+                },
+                "jobTitle": {
+                  "type": "string",
+                  "description": "The person's job title, if supplied."
+                },
+                "role": {
+                  "type": "string",
+                  "description": "The person's role in the company, if recorded."
+                },
+                "gender": {
+                  "type": "string",
+                  "description": "The gender the person reports, if supplied."
+                },
+                "phoneCode": {
+                  "type": "string",
+                  "description": "The country calling code for the person's phone number, if supplied."
+                },
+                "phoneNumber": {
+                  "type": "string",
+                  "description": "The person's phone number, if supplied."
+                },
+                "idType": {
+                  "type": "string",
+                  "description": "The type of identity document, if supplied."
+                },
+                "ssn": {
+                  "type": "string",
+                  "description": "The person's Social Security number, if supplied."
+                },
+                "issuedCountry": {
+                  "type": "string",
+                  "description": "The country that issues the identity document, if supplied."
+                },
+                "streetAddress": {
+                  "type": "string",
+                  "description": "The person's street address, if supplied."
+                },
+                "city": {
+                  "type": "string",
+                  "description": "The city in the address, if supplied."
+                },
+                "state": {
+                  "type": "string",
+                  "description": "The state or region in the address, if supplied."
+                },
+                "postalCode": {
+                  "type": "string",
+                  "description": "The postal code in the address, if supplied."
+                },
+                "country": {
+                  "type": "string",
+                  "description": "The country in the address, if supplied."
+                },
+                "isShareholder": {
+                  "type": "boolean",
+                  "description": "Whether the person is a shareholder, if recorded."
+                },
+                "isBusinessContact": {
+                  "type": "boolean",
+                  "description": "Whether the person is a contact for the company, if recorded."
+                },
+                "shareholderPercentage": {
+                  "type": "number",
+                  "description": "The person's share of ownership as a percentage from 0 to 100, if recorded."
+                },
+                "sourceOfWealthExplanation": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The explanations the person gives for their sources of wealth, if supplied."
+                },
+                "issueDate": {
+                  "type": "string",
+                  "description": "The identity document issue date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
+                },
+                "expiryDate": {
+                  "type": "string",
+                  "description": "The identity document expiry date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
+                },
+                "_id": {
+                  "type": "string",
+                  "description": "The saved director ID. Use the director’s id from the customer response when you edit that director."
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "description": "The people associated with the company, such as directors or beneficial owners, if recorded."
+          },
+          "companyActivity": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The activities the company reports, if supplied."
+          },
+          "sourceOfWealth": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The sources of wealth the company reports, if supplied."
+          },
+          "anticipatedSourceOfFunds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The expected sources of the company's funds, if supplied."
+          },
+          "countriesOfOperations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The countries where the company does business, if supplied."
+          },
+          "shareCapital": {
+            "type": "number",
+            "description": "A value that you supply without a currency or unit set by Rojifi."
+          },
+          "lastYearTurnover": {
+            "type": "number",
+            "description": "A value that you supply without a currency or unit set by Rojifi."
+          },
+          "companyAssets": {
+            "type": "number",
+            "description": "A value that you supply without a currency or unit set by Rojifi."
+          },
+          "expectedMonthlyInboundFiatPayments": {
+            "type": "number",
+            "description": "A value that you supply without a currency or unit set by Rojifi."
+          },
+          "expectedMonthlyOutboundFiatPayments": {
+            "type": "number",
+            "description": "A value that you supply without a currency or unit set by Rojifi."
+          },
+          "taxIdentificationNumberVerified": {
+            "type": "boolean",
+            "description": "Whether the business tax identification number is verified, if recorded."
+          },
+          "actualOperationsAndRegisteredAddressesMatch": {
+            "type": "boolean",
+            "description": "Whether the company's place of business and registered address are the same, if recorded."
+          },
+          "companyProvideRegulatedFinancialServices": {
+            "type": "boolean",
+            "description": "Whether the company provides regulated financial services, if recorded."
+          },
+          "directorOrBeneficialOwnerIsPEPOrUSPerson": {
+            "type": "boolean",
+            "description": "Whether a director or beneficial owner is a politically exposed person or a US person, if recorded."
+          }
+        },
+        "required": [],
+        "description": "The business profile and its directors. Company name and registration number are required when you create a customer.",
+        "additionalProperties": false
       }
     },
     "responses": {
@@ -11095,7 +11370,7 @@
         }
       },
       "DepositAccountIdentityRequired": {
-        "description": "The profile needs the fields listed in the response.",
+        "description": "The BVN, director selection or identity details need attention.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -11129,7 +11404,7 @@
             },
             "examples": {
               "missingIdentity": {
-                "summary": "The individual profile needs an 11-digit BVN",
+                "summary": "The director needs an address",
                 "value": {
                   "status": "error",
                   "message": "The deposit account needs more identity details. See error.fields.",
@@ -11138,10 +11413,94 @@
                     "code": "tenant_deposit_provider_identity_required",
                     "fields": [
                       {
-                        "field": "profile.bvn",
+                        "field": "profile.directors.0.streetAddress",
                         "code": "tenant_deposit_provider_identity_required"
                       }
                     ]
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              },
+              "invalidBvn": {
+                "summary": "The BVN is invalid",
+                "value": {
+                  "status": "error",
+                  "message": "Enter a valid 11-digit BVN.",
+                  "error": {
+                    "type": "validation_error",
+                    "code": "bvn_invalid",
+                    "fields": [
+                      {
+                        "field": "bvn",
+                        "code": "bvn_invalid"
+                      }
+                    ]
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              },
+              "bvnNameMismatch": {
+                "summary": "The name on the BVN differs from the director’s name",
+                "value": {
+                  "status": "error",
+                  "message": "The name on the BVN does not match the director’s name.",
+                  "error": {
+                    "type": "validation_error",
+                    "code": "bvn_name_mismatch",
+                    "fields": [
+                      {
+                        "field": "bvn",
+                        "code": "bvn_name_mismatch"
+                      }
+                    ]
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              },
+              "directorRequired": {
+                "summary": "The business has more than one director",
+                "value": {
+                  "status": "error",
+                  "message": "Send a directorId when the business has more than one director.",
+                  "error": {
+                    "type": "validation_error",
+                    "code": "director_id_required",
+                    "fields": [
+                      {
+                        "field": "directorId",
+                        "code": "director_id_required"
+                      }
+                    ]
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              },
+              "directorNotFound": {
+                "summary": "The director ID does not match a director",
+                "value": {
+                  "status": "error",
+                  "message": "Choose a saved business director.",
+                  "error": {
+                    "type": "validation_error",
+                    "code": "director_not_found",
+                    "fields": [
+                      {
+                        "field": "directorId",
+                        "code": "director_not_found"
+                      }
+                    ]
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              },
+              "businessRequired": {
+                "summary": "Individual customer refused",
+                "value": {
+                  "status": "error",
+                  "message": "Customers must be businesses.",
+                  "error": {
+                    "type": "validation_error",
+                    "code": "individual_customers_not_supported"
                   },
                   "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
                 }
@@ -11404,6 +11763,106 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "IndividualCustomersNotSupported": {
+        "description": "Customers must be businesses.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "businessRequired": {
+                "summary": "Individual customer refused",
+                "value": {
+                  "status": "error",
+                  "message": "Customers must be businesses.",
+                  "error": {
+                    "type": "validation_error",
+                    "code": "individual_customers_not_supported"
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "DepositBvnLookupUnavailable": {
+        "description": "The BVN check is temporarily unavailable.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "unavailable": {
+                "summary": "BVN lookup unavailable",
+                "value": {
+                  "status": "error",
+                  "message": "Rojifi could not check the BVN. Try again.",
+                  "error": {
+                    "type": "provider_error",
+                    "code": "bvn_lookup_unavailable"
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              }
             }
           }
         }

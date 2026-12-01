@@ -7,16 +7,18 @@ After you [create a customer](/guides/customers/create-a-customer), supply the p
 
 ## Update the profile and upload documents
 
-Use [Update customer](/api-reference/customers/patch-customers-id) to change contact details and profile fields before approval. Omitted profile fields keep their saved values. If you send `profile.directors`, send the full replacement array.
+Use [Update customer](/api-reference/customers/patch-customers-id) to change contact details and profile fields before approval. Omitted profile fields keep their saved values. If you send `profile.directors`, send the full list and include each saved director’s `id` as `_id`. Send a BVN only when you create a deposit account.
 
 Use [Upload document](/api-reference/customers/post-customers-id-documents) to send one file at a time. The multipart fields are `file` and `documentType`. The maximum file size is 20 MiB. Use synthetic documents in sandbox.
 
 ```bash
 curl --fail-with-body "https://sandbox.rojifi.com/v1/customers/${CUSTOMER_ID}/documents" \
   -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
-  -F 'documentType=PASSPORT' \
-  -F 'file=@./sample-passport.pdf;type=application/pdf'
+  -F 'documentType=CERT_INCORPORATION' \
+  -F 'file=@./sample-company-registration.pdf;type=application/pdf'
 ```
+
+For a director’s photo ID, send `DIRECTOR_ID` and the director’s `id` as `directorId`. Use `DIRECTOR_ID_BACK` or `DIRECTOR_PROOF_OF_ADDRESS` for additional director files. You can omit the ID if the profile has one director.
 
 ## Submit and monitor review
 
