@@ -3,6 +3,12 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
+<Update label="Business customers and director BVNs">
+[Create a customer](/api-reference/customers/post-customers) now creates business customers. Omit `type`. A request for an individual customer returns HTTP 422 with `individual_customers_not_supported`.
+
+Send a director’s BVN when you [create an NGN deposit account](/guides/wallets-and-deposits/deposit-accounts) in production. Send the director ID when the business has more than one director. Sandbox accepts any 11 digits and skips the lookup.
+</Update>
+
 <Update label="NGN deposit account creation">
 Omit `currency` to create an NGN deposit account. Both create endpoints now return HTTP 501 with `deposit_method_unavailable` for USD, EUR and GBP, including in the sandbox. You can still retrieve existing sandbox accounts in those currencies.
 

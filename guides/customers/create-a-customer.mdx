@@ -1,11 +1,11 @@
 ---
 title: "Create a customer"
-description: "Create an individual or business customer in the sandbox."
+description: "Create a business customer in the sandbox."
 ---
 
-Use [Create customer](/api-reference/customers/post-customers) with your own `externalReference`, a `type`, an `email` and a nested `profile`. An `INDIVIDUAL` profile needs `firstName` and `lastName`.
+Use [Create customer](/api-reference/customers/post-customers) to register a business. Send your own `externalReference`, an `email` and a `profile` with `companyName` and `registrationNumber`. Add the remaining profile details and documents before you submit for review.
 
-A `BUSINESS` profile needs `companyName` and `registrationNumber`. These fields create the record. Supply the applicable review information before submission.
+The response has `type: "BUSINESS"`. Calls from older clients can still send `type: "BUSINESS"` in any letter case. Other values return HTTP 422 with `individual_customers_not_supported`. You can still read existing individual records.
 
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/customers' \
@@ -14,9 +14,8 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/customers' \
   -H 'Content-Type: application/json' \
   --data '{
     "externalReference": "customer-001",
-    "type": "INDIVIDUAL",
     "email": "alex@example.com",
-    "profile": {"firstName": "Alex", "lastName": "Example"}
+    "profile": {"companyName": "Example Business", "registrationNumber": "EXAMPLE-001"}
   }'
 ```
 
