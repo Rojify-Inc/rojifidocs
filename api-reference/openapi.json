@@ -1200,53 +1200,52 @@
               "minLength": 1,
               "pattern": "\\S"
             },
-            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
+            "description": "Send a nonempty key with the request."
           }
         ],
         "responses": {
           "201": {
-            "$ref": "#/components/responses/Response11",
-            "description": "Created."
+            "$ref": "#/components/responses/CustomerDepositAccountCreated"
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "401": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "403": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "404": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountConflict"
           },
           "413": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "415": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "422": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountIdentityRequired"
           },
           "429": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "500": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "501": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountMethodUnavailable"
           },
           "503": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           }
         },
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -1254,28 +1253,24 @@
                 "properties": {
                   "currency": {
                     "type": "string",
-                    "pattern": "^(?:[Uu][Ss][Dd]|[Nn][Gg][Nn]|[Ee][Uu][Rr]|[Gg][Bb][Pp])$",
-                    "description": "The currency code USD, NGN, EUR or GBP, in upper or lower case."
+                    "pattern": "^[Nn][Gg][Nn]$",
+                    "default": "NGN",
+                    "description": "The currency code. Use NGN in upper or lower case. If omitted, the API uses NGN."
                   },
-                  "method": {
+                  "beneficiaryName": {
                     "type": "string",
-                    "description": "The requested deposit method, which defaults to bank transfer when omitted.",
-                    "default": "BANK_TRANSFER"
-                  },
-                  "railOrNetwork": {
-                    "type": "string",
-                    "description": "The requested payment network, which accepts only NUBAN when specified in production."
+                    "description": "The requested name for the deposit account. In production, the bank supplies the account holder name."
                   }
-                },
-                "required": [
-                  "currency"
-                ]
+                }
+              },
+              "example": {
+                "beneficiaryName": "Ada Example"
               }
             }
           }
         },
         "x-response-format": "legacy",
-        "description": "Create a deposit account in USD, NGN, EUR or GBP in the sandbox, or an NGN bank account in production."
+        "description": "Does the same as `POST /deposit-accounts` with `customerId`. Use the customer ID in the path. Only NGN bank accounts (NUBAN) are available in sandbox and production. The currency defaults to NGN."
       }
     },
     "/beneficiaries": {
@@ -1820,53 +1815,52 @@
               "minLength": 1,
               "pattern": "\\S"
             },
-            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
+            "description": "Send a nonempty key with the request."
           }
         ],
         "responses": {
           "201": {
-            "$ref": "#/components/responses/Response11",
-            "description": "Created."
+            "$ref": "#/components/responses/DepositAccountCreated"
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "401": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "403": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "404": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountConflict"
           },
           "413": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "415": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "422": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountIdentityRequired"
           },
           "429": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "500": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "501": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountMethodUnavailable"
           },
           "503": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           }
         },
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -1878,32 +1872,25 @@
                   },
                   "currency": {
                     "type": "string",
-                    "pattern": "^(?:[Uu][Ss][Dd]|[Nn][Gg][Nn]|[Ee][Uu][Rr]|[Gg][Bb][Pp])$",
-                    "description": "The currency code USD, NGN, EUR or GBP, in upper or lower case."
-                  },
-                  "method": {
-                    "type": "string",
-                    "description": "The requested deposit method, which defaults to bank transfer when omitted.",
-                    "default": "BANK_TRANSFER"
-                  },
-                  "railOrNetwork": {
-                    "type": "string",
-                    "description": "The requested payment network, which accepts only NUBAN when specified in production."
+                    "pattern": "^[Nn][Gg][Nn]$",
+                    "default": "NGN",
+                    "description": "The currency code. Use NGN in upper or lower case. If omitted, the API uses NGN."
                   },
                   "beneficiaryName": {
                     "type": "string",
-                    "description": "The requested name of the deposit account holder, if you supply one."
+                    "description": "The requested name for the deposit account. In production, the bank supplies the account holder name."
                   }
-                },
-                "required": [
-                  "currency"
-                ]
+                }
+              },
+              "example": {
+                "customerId": "roji_cust_0123456789abcdef0123456789abcdef",
+                "beneficiaryName": "Ada Example"
               }
             }
           }
         },
         "x-response-format": "legacy",
-        "description": "Create a deposit account in USD, NGN, EUR or GBP in the sandbox, or an NGN bank account in production."
+        "description": "Creates a deposit account for a customer when you send `customerId`, and for your own tenant account when you do not. Only NGN bank accounts (NUBAN) are available in sandbox and production. The currency defaults to NGN.\n\nIn production, a customer must be active, approved by Rojifi, active with Checker, and free of any freeze or suspension. If the customer fails these checks, the API returns HTTP 409 with `tenant_deposit_customer_not_ready`. To open an account, Rojifi needs an 11-digit BVN, first and last names, email, phone, date of birth, gender, address and state. Rojifi uses the individual customer profile and contact details, the first director of a business customer, or the first director of your tenant account. If identity details are missing or invalid, the API returns HTTP 422 with `tenant_deposit_provider_identity_required` and lists the fields in `error.fields`. In production there is one NGN deposit account per wallet. A repeat call returns the existing account if the wallet and owner are ready."
       }
     },
     "/deposit-accounts/{id}": {
@@ -6555,6 +6542,83 @@
           "request_id"
         ],
         "additionalProperties": false
+      },
+      "DepositAccountSuccess": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "success",
+            "description": "The result of the request, always `success`."
+          },
+          "message": {
+            "type": "string",
+            "description": "A short message about the result of the request."
+          },
+          "data": {
+            "$ref": "#/components/schemas/DepositAccount",
+            "description": "The deposit account details."
+          },
+          "code": {
+            "const": 200,
+            "description": "The success code in the body, always 200."
+          },
+          "requestId": {
+            "type": "string",
+            "description": "The response ID for support."
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "The UTC response time in US month/day/year and 24-hour time format."
+          },
+          "help": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The contact addresses for support."
+          },
+          "docs": {
+            "type": "string",
+            "description": "The URL of the documentation."
+          },
+          "version": {
+            "type": "string",
+            "description": "The response version."
+          },
+          "copyright": {
+            "type": "object",
+            "properties": {
+              "year": {
+                "type": "string",
+                "description": "The copyright years."
+              },
+              "holder": {
+                "type": "string",
+                "description": "The copyright holder."
+              },
+              "license": {
+                "type": "string",
+                "description": "The name of the license."
+              },
+              "licenseUrl": {
+                "type": "string",
+                "description": "The URL of the license."
+              }
+            },
+            "required": [
+              "year",
+              "holder",
+              "license",
+              "licenseUrl"
+            ],
+            "description": "The copyright and license information."
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "data"
+        ]
       }
     },
     "responses": {
@@ -7569,81 +7633,7 @@
         "content": {
           "application/json": {
             "schema": {
-              "type": "object",
-              "properties": {
-                "status": {
-                  "const": "success",
-                  "description": "The result of the request, always `success`."
-                },
-                "message": {
-                  "type": "string",
-                  "description": "A short message about the result of the request."
-                },
-                "data": {
-                  "$ref": "#/components/schemas/DepositAccount",
-                  "description": "The deposit account details."
-                },
-                "code": {
-                  "const": 200,
-                  "description": "The success code in the body, always 200."
-                },
-                "requestId": {
-                  "type": "string",
-                  "description": "The response ID for support."
-                },
-                "timestamp": {
-                  "type": "string",
-                  "description": "The UTC response time in US month/day/year and 24-hour time format."
-                },
-                "help": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "description": "The contact addresses for support."
-                },
-                "docs": {
-                  "type": "string",
-                  "description": "The URL of the documentation."
-                },
-                "version": {
-                  "type": "string",
-                  "description": "The response version."
-                },
-                "copyright": {
-                  "type": "object",
-                  "properties": {
-                    "year": {
-                      "type": "string",
-                      "description": "The copyright years."
-                    },
-                    "holder": {
-                      "type": "string",
-                      "description": "The copyright holder."
-                    },
-                    "license": {
-                      "type": "string",
-                      "description": "The name of the license."
-                    },
-                    "licenseUrl": {
-                      "type": "string",
-                      "description": "The URL of the license."
-                    }
-                  },
-                  "required": [
-                    "year",
-                    "holder",
-                    "license",
-                    "licenseUrl"
-                  ],
-                  "description": "The copyright and license information."
-                }
-              },
-              "required": [
-                "status",
-                "message",
-                "data"
-              ]
+              "$ref": "#/components/schemas/DepositAccountSuccess"
             }
           }
         }
@@ -11100,6 +11090,320 @@
                 "message",
                 "data"
               ]
+            }
+          }
+        }
+      },
+      "DepositAccountIdentityRequired": {
+        "description": "The profile needs the fields listed in the response.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "missingIdentity": {
+                "summary": "The individual profile needs an 11-digit BVN",
+                "value": {
+                  "status": "error",
+                  "message": "The deposit account needs more identity details. See error.fields.",
+                  "error": {
+                    "type": "validation_error",
+                    "code": "tenant_deposit_provider_identity_required",
+                    "fields": [
+                      {
+                        "field": "profile.bvn",
+                        "code": "tenant_deposit_provider_identity_required"
+                      }
+                    ]
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "DepositAccountConflict": {
+        "description": "The wallet or customer is not ready.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "customerNotReady": {
+                "summary": "The customer is not ready",
+                "value": {
+                  "status": "error",
+                  "message": "The customer is not ready for a deposit account.",
+                  "error": {
+                    "type": "conflict",
+                    "code": "tenant_deposit_customer_not_ready"
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              },
+              "walletNotReady": {
+                "summary": "The wallet is not ready",
+                "value": {
+                  "status": "error",
+                  "message": "The wallet is not ready.",
+                  "error": {
+                    "type": "conflict",
+                    "code": "wallet_not_ready"
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "DepositAccountMethodUnavailable": {
+        "description": "The requested deposit method is unavailable.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "currencyUnavailable": {
+                "summary": "The requested currency is unavailable",
+                "value": {
+                  "status": "error",
+                  "message": "This deposit method is not available.",
+                  "error": {
+                    "type": "api_error",
+                    "code": "deposit_method_unavailable"
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "DepositAccountCreated": {
+        "description": "Deposit account details.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DepositAccountSuccess"
+            },
+            "example": {
+              "status": "success",
+              "message": "Virtual deposit account provisioned successfully",
+              "data": {
+                "id": "dva_0123456789abcdef0123456789abcdef",
+                "_id": "dva_0123456789abcdef0123456789abcdef",
+                "object": "deposit_account",
+                "depositAccountId": "dva_0123456789abcdef0123456789abcdef",
+                "ownerType": "CUSTOMER",
+                "currency": "NGN",
+                "method": "BANK_TRANSFER",
+                "rail": "NUBAN",
+                "bankName": "Simulated bank",
+                "accountNumber": "1000000000",
+                "accountName": "Ada Example",
+                "beneficiaryName": "Ada Example",
+                "memo": "SIMULATED-01234567-89ab-cdef-0123-456789abcdef",
+                "status": "ACTIVE",
+                "createdAt": "2026-12-01T10:00:00Z"
+              },
+              "code": 200
+            }
+          }
+        }
+      },
+      "CustomerDepositAccountCreated": {
+        "description": "Deposit account details.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DepositAccountSuccess"
+            },
+            "example": {
+              "status": "success",
+              "message": "Customer deposit account provisioned successfully",
+              "data": {
+                "id": "dva_0123456789abcdef0123456789abcdef",
+                "_id": "dva_0123456789abcdef0123456789abcdef",
+                "object": "deposit_account",
+                "depositAccountId": "dva_0123456789abcdef0123456789abcdef",
+                "ownerType": "CUSTOMER",
+                "currency": "NGN",
+                "method": "BANK_TRANSFER",
+                "rail": "NUBAN",
+                "bankName": "Simulated bank",
+                "accountNumber": "1000000000",
+                "accountName": "Ada Example",
+                "beneficiaryName": "Ada Example",
+                "memo": "SIMULATED-01234567-89ab-cdef-0123-456789abcdef",
+                "status": "ACTIVE",
+                "createdAt": "2026-12-01T10:00:00Z"
+              },
+              "code": 200
+            }
+          }
+        }
+      },
+      "DepositAccountError": {
+        "description": "The request could not be completed.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
             }
           }
         }
