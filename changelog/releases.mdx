@@ -56,6 +56,10 @@ Every response with HTTP status 400 or more now has the same body. This is a bre
 See [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits) for the types and codes.
 </Update>
 
+<Update label="Business customer onboarding">
+Submit complete business customers for review. The [business checklist](/guides/customers/documents-and-review) includes one photo ID file for each director. Submitting an existing individual record returns HTTP 422 with `individual_onboarding_not_supported`.
+</Update>
+
 <Update label="Payout and transaction pages">
 [List payouts](/api-reference/payouts/get-payouts) and [List transactions](/api-reference/transactions/get-transactions) now use cursor pages, the same as [List events](/api-reference/events/get-events). Send `limit` from 1 to 100 (default 20) and pass `next_cursor` as `cursor` to get the next page. `data.pagination` now has `limit`, `has_more`, `next_cursor`, `previous_cursor` and `total`. Results are newest first and a page never repeats or skips a result.
 
