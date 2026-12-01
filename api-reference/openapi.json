@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "Rojifi public API v1",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "description": "Use the Rojifi sandbox to test customer onboarding, deposits and payments. Production access opens at release."
   },
   "servers": [
@@ -98,10 +98,31 @@
         "x-required-scopes": [
           "read"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "$ref": "#/components/responses/Response3"
+            "$ref": "#/components/responses/WalletList"
           },
           "400": {
             "$ref": "#/components/responses/Error"
@@ -126,7 +147,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the wallets that belong to your account. Use the customer wallets endpoint to list a customer’s wallets."
+        "description": "Get the wallets of your own account, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       }
     },
     "/wallets/{id}": {
@@ -295,26 +316,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -476,6 +481,7 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -484,12 +490,12 @@
             }
           },
           {
-            "name": "page",
+            "name": "cursor",
             "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
+              "type": "string",
+              "maxLength": 512
             }
           },
           {
@@ -497,14 +503,16 @@
             "in": "query",
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Return only customers with this status."
           },
           {
             "name": "type",
             "in": "query",
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Return only customers of this type."
           }
         ],
         "responses": {
@@ -534,7 +542,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the customers that you created, one page at a time."
+        "description": "Get your customers, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       },
       "post": {
         "operationId": "post_customers",
@@ -587,26 +595,13 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/IndividualCustomersNotSupported"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -629,13 +624,6 @@
                     "type": "string",
                     "description": "The reference your account assigns to the customer."
                   },
-                  "type": {
-                    "enum": [
-                      "INDIVIDUAL",
-                      "BUSINESS"
-                    ],
-                    "description": "The type of customer.\n\n- `INDIVIDUAL`: A person.\n- `BUSINESS`: A business."
-                  },
                   "email": {
                     "type": "string",
                     "format": "email",
@@ -646,8 +634,16 @@
                     "description": "The customer phone number, if supplied."
                   },
                   "profile": {
-                    "$ref": "#/components/schemas/CustomerProfile",
-                    "description": "The personal or business details supplied for the customer."
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/BusinessCustomerProfileInput"
+                      }
+                    ],
+                    "required": [
+                      "companyName",
+                      "registrationNumber"
+                    ],
+                    "description": "The company name, registration number and optional business profile details."
                   },
                   "metadata": {
                     "type": "object",
@@ -658,7 +654,6 @@
                 },
                 "required": [
                   "externalReference",
-                  "type",
                   "email",
                   "profile"
                 ]
@@ -667,7 +662,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Create a customer profile for a person or business that you want to serve. The customer must pass review before they can move money."
+        "description": "Create a business customer. The business must pass review before it can move money."
       }
     },
     "/customers/{id}": {
@@ -776,26 +771,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -828,8 +807,8 @@
                     "description": "The new customer phone number, if you supply one."
                   },
                   "profile": {
-                    "$ref": "#/components/schemas/CustomerProfile",
-                    "description": "The customer details to update, if you supply them."
+                    "$ref": "#/components/schemas/BusinessCustomerProfileInput",
+                    "description": "The business details to update."
                   }
                 },
                 "required": []
@@ -838,7 +817,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Omitted profile fields keep their saved values, and edits during review return HTTP 409 with customer_under_review."
+        "description": "Update business profile and contact details. If you send directors, send the full list and include each saved director ID. Edits during review return HTTP 409 with customer_under_review."
       }
     },
     "/customers/{id}/documents": {
@@ -890,26 +869,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -935,7 +898,7 @@
                   },
                   "documentType": {
                     "type": "string",
-                    "description": "The document type. Use DIRECTOR_ID for a director's photo ID. Use DIRECTOR_ID_BACK or DIRECTOR_PROOF_OF_ADDRESS for additional director files."
+                    "description": "Use a company document type such as CERT_INCORPORATION, or send DIRECTOR_ID, DIRECTOR_ID_BACK or DIRECTOR_PROOF_OF_ADDRESS for a director."
                   },
                   "directorId": {
                     "type": "string",
@@ -943,7 +906,7 @@
                   },
                   "type": {
                     "type": "string",
-                    "description": "The document type to use if documentType is absent."
+                    "description": "An alias for documentType."
                   }
                 },
                 "required": [
@@ -966,7 +929,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Upload one identity or business document of up to 20 MiB and set documentType or type."
+        "description": "Upload a business document or a director document. Each request accepts one file of up to 20 MiB."
       }
     },
     "/customers/{id}/submit": {
@@ -1018,30 +981,13 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "422": {
-            "$ref": "#/components/responses/Error",
-            "description": "Individual onboarding returns individual_onboarding_not_supported. An incomplete business returns customer_onboarding_incomplete with the missing fields and documents in data.missing."
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -1054,7 +1000,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Send a complete business customer to Rojifi for review. A repeat request during review returns the original submission time."
+        "description": "Send a complete business customer to Rojifi for review. A repeat request during review returns the original submission time. An individual customer returns HTTP 422 with code `individual_onboarding_not_supported`. An incomplete business returns HTTP 422 with code `customer_onboarding_incomplete` and lists the missing fields and documents in `error.fields`."
       }
     },
     "/customers/{id}/wallets": {
@@ -1084,6 +1030,26 @@
               "$ref": "#/components/schemas/ResourceId"
             },
             "description": "A customer ID or external reference."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
           }
         ],
         "responses": {
@@ -1113,7 +1079,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the wallets that belong to one customer."
+        "description": "Get the wallets of one customer, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       }
     },
     "/customers/{id}/deposit-accounts": {
@@ -1145,6 +1111,26 @@
             "description": "A customer ID or external reference."
           },
           {
+            "name": "limit",
+            "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
             "name": "currency",
             "in": "query",
             "schema": {
@@ -1154,7 +1140,7 @@
         ],
         "responses": {
           "200": {
-            "$ref": "#/components/responses/Response10"
+            "$ref": "#/components/responses/DepositAccountList"
           },
           "400": {
             "$ref": "#/components/responses/Error"
@@ -1179,7 +1165,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the deposit accounts that a customer can use to receive money."
+        "description": "Get the deposit accounts of one customer, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       },
       "post": {
         "operationId": "post_customers_id_deposit-accounts",
@@ -1217,69 +1203,55 @@
               "minLength": 1,
               "pattern": "\\S"
             },
-            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
+            "description": "Send a nonempty key with the request."
           }
         ],
         "responses": {
           "201": {
-            "$ref": "#/components/responses/Response11",
-            "description": "Created."
+            "$ref": "#/components/responses/CustomerDepositAccountCreated"
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "401": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "403": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "404": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountConflict"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "422": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountIdentityRequired"
           },
           "429": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "500": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "501": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountMethodUnavailable"
+          },
+          "502": {
+            "$ref": "#/components/responses/DepositBvnLookupUnavailable"
           },
           "503": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           }
         },
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -1287,28 +1259,34 @@
                 "properties": {
                   "currency": {
                     "type": "string",
-                    "pattern": "^(?:[Uu][Ss][Dd]|[Nn][Gg][Nn]|[Ee][Uu][Rr]|[Gg][Bb][Pp])$",
-                    "description": "The currency code USD, NGN, EUR or GBP, in upper or lower case."
+                    "pattern": "^[Nn][Gg][Nn]$",
+                    "default": "NGN",
+                    "description": "The currency code. Use NGN in upper or lower case. If omitted, the API uses NGN."
                   },
-                  "method": {
+                  "beneficiaryName": {
                     "type": "string",
-                    "description": "The requested deposit method, which defaults to bank transfer when omitted.",
-                    "default": "BANK_TRANSFER"
+                    "description": "The requested name for the deposit account. In production, the bank supplies the account holder name."
                   },
-                  "railOrNetwork": {
+                  "bvn": {
                     "type": "string",
-                    "description": "The requested payment network, which accepts only NUBAN when specified in production."
+                    "pattern": "^\\d{11}$",
+                    "description": "The director’s 11-digit Bank Verification Number. Required for a new NGN account in production. In sandbox, any 11 digits work and Rojifi skips the lookup."
+                  },
+                  "directorId": {
+                    "type": "string",
+                    "description": "The ID of the director whose BVN you send. Required when the business has more than one director. For a customer, use the id from profile.directors in the customer response. For your own account, use a director from your tenant business profile."
                   }
-                },
-                "required": [
-                  "currency"
-                ]
+                }
+              },
+              "example": {
+                "beneficiaryName": "Ada Example",
+                "bvn": "00000000000"
               }
             }
           }
         },
         "x-response-format": "legacy",
-        "description": "Create a deposit account in USD, NGN, EUR or GBP in the sandbox, or an NGN bank account in production."
+        "description": "Create an NGN bank account for the business customer in the path. The currency defaults to NGN.\n\nIn production, send the director’s BVN. Rojifi checks the director’s first and last names against the BVN. Send directorId if the business has more than one director. Rojifi can use the BVN lookup to fill missing date of birth, gender and phone. A customer must be active, approved by Rojifi, active with Checker and free of any freeze or suspension. A repeat call returns the existing account if the wallet and owner are ready.\n\nSandbox bank details are simulated. You can send any 11-digit BVN. Rojifi skips the lookup."
       }
     },
     "/beneficiaries": {
@@ -1333,23 +1311,22 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "default": 50
-            },
-            "description": "The number of results per page, from 1 to 100. Other values return HTTP 400."
+              "default": 20
+            }
           },
           {
-            "name": "page",
+            "name": "cursor",
             "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
-            },
-            "description": "The page number, starting at 1. Other values return HTTP 400."
+              "type": "string",
+              "maxLength": 512
+            }
           },
           {
             "name": "customerId",
@@ -1387,7 +1364,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the saved people and businesses that you can pay out to."
+        "description": "Get your active beneficiaries, one page at a time. Each item has the same fields as Get a beneficiary. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       },
       "post": {
         "operationId": "post_beneficiaries",
@@ -1440,26 +1417,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -1644,26 +1605,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -1796,6 +1741,26 @@
         ],
         "parameters": [
           {
+            "name": "limit",
+            "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
             "name": "customerId",
             "in": "query",
             "schema": {
@@ -1812,7 +1777,7 @@
         ],
         "responses": {
           "200": {
-            "$ref": "#/components/responses/Response10"
+            "$ref": "#/components/responses/DepositAccountList"
           },
           "400": {
             "$ref": "#/components/responses/Error"
@@ -1837,7 +1802,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get all deposit accounts for your account and your customers."
+        "description": "Get the deposit accounts of your account or of one customer, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       },
       "post": {
         "operationId": "post_deposit_accounts",
@@ -1866,69 +1831,55 @@
               "minLength": 1,
               "pattern": "\\S"
             },
-            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
+            "description": "Send a nonempty key with the request."
           }
         ],
         "responses": {
           "201": {
-            "$ref": "#/components/responses/Response11",
-            "description": "Created."
+            "$ref": "#/components/responses/DepositAccountCreated"
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "401": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "403": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "404": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountConflict"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "422": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountIdentityRequired"
           },
           "429": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "500": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           },
           "501": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountMethodUnavailable"
+          },
+          "502": {
+            "$ref": "#/components/responses/DepositBvnLookupUnavailable"
           },
           "503": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/DepositAccountError"
           }
         },
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -1940,32 +1891,35 @@
                   },
                   "currency": {
                     "type": "string",
-                    "pattern": "^(?:[Uu][Ss][Dd]|[Nn][Gg][Nn]|[Ee][Uu][Rr]|[Gg][Bb][Pp])$",
-                    "description": "The currency code USD, NGN, EUR or GBP, in upper or lower case."
-                  },
-                  "method": {
-                    "type": "string",
-                    "description": "The requested deposit method, which defaults to bank transfer when omitted.",
-                    "default": "BANK_TRANSFER"
-                  },
-                  "railOrNetwork": {
-                    "type": "string",
-                    "description": "The requested payment network, which accepts only NUBAN when specified in production."
+                    "pattern": "^[Nn][Gg][Nn]$",
+                    "default": "NGN",
+                    "description": "The currency code. Use NGN in upper or lower case. If omitted, the API uses NGN."
                   },
                   "beneficiaryName": {
                     "type": "string",
-                    "description": "The requested name of the deposit account holder, if you supply one."
+                    "description": "The requested name for the deposit account. In production, the bank supplies the account holder name."
+                  },
+                  "bvn": {
+                    "type": "string",
+                    "pattern": "^\\d{11}$",
+                    "description": "The director’s 11-digit Bank Verification Number. Required for a new NGN account in production. In sandbox, any 11 digits work and Rojifi skips the lookup."
+                  },
+                  "directorId": {
+                    "type": "string",
+                    "description": "The ID of the director whose BVN you send. Required when the business has more than one director. For a customer, use the id from profile.directors in the customer response. For your own account, use a director from your tenant business profile."
                   }
-                },
-                "required": [
-                  "currency"
-                ]
+                }
+              },
+              "example": {
+                "customerId": "roji_cust_0123456789abcdef0123456789abcdef",
+                "beneficiaryName": "Ada Example",
+                "bvn": "00000000000"
               }
             }
           }
         },
         "x-response-format": "legacy",
-        "description": "Create a deposit account in USD, NGN, EUR or GBP in the sandbox, or an NGN bank account in production."
+        "description": "Create an NGN bank account for your business. Send customerId to create one for a business customer. The currency defaults to NGN.\n\nIn production, send the director’s BVN. Rojifi checks the director’s first and last names against the BVN. Send directorId if the business has more than one director. Rojifi can use the BVN lookup to fill missing date of birth, gender and phone. A customer must be active, approved by Rojifi, active with Checker and free of any freeze or suspension. A repeat call returns the existing account if the wallet and owner are ready.\n\nSandbox bank details are simulated. You can send any 11-digit BVN. Rojifi skips the lookup."
       }
     },
     "/deposit-accounts/{id}": {
@@ -2048,20 +2002,21 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "default": 50
+              "default": 20
             }
           },
           {
-            "name": "page",
+            "name": "cursor",
             "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
+              "type": "string",
+              "maxLength": 512
             }
           },
           {
@@ -2113,7 +2068,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the money that arrived in your wallets and your customers' wallets."
+        "description": "Get your deposits, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       }
     },
     "/sandbox/deposits/simulate": {
@@ -2221,26 +2176,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -2623,26 +2562,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -3129,26 +3052,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -3289,26 +3196,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -3363,19 +3254,21 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "default": 50
+              "maximum": 100,
+              "default": 20
             }
           },
           {
-            "name": "page",
+            "name": "cursor",
             "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
+              "type": "string",
+              "maxLength": 512
             }
           }
         ],
@@ -3406,7 +3299,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the currency conversions that you made."
+        "description": "Get your swaps, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       }
     },
     "/swaps/{id}": {
@@ -3518,26 +3411,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -3654,19 +3531,21 @@
           {
             "name": "limit",
             "in": "query",
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`.",
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "default": 50
+              "maximum": 100,
+              "default": 20
             }
           },
           {
-            "name": "page",
+            "name": "cursor",
             "in": "query",
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
+              "type": "string",
+              "maxLength": 512
             }
           }
         ],
@@ -3697,7 +3576,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get the transfers that you made to customers or between customers."
+        "description": "Get your transfers, one page at a time. Results are newest first. Use `next_cursor` from the response to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       }
     },
     "/transfers/{id}": {
@@ -3785,7 +3664,8 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
-            }
+            },
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`."
           },
           {
             "name": "cursor",
@@ -3793,7 +3673,8 @@
             "schema": {
               "type": "string",
               "maxLength": 512
-            }
+            },
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`."
           },
           {
             "name": "type",
@@ -3847,7 +3728,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Get the events that happened on your account, newest first. Use it to catch up on events that your webhook endpoint did not receive."
+        "description": "Get the events that happened on your account, newest first. Use it to catch up on events that your webhook endpoint did not receive. Results are newest first. Use `meta.pagination.next_cursor` to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       }
     },
     "/webhooks": {
@@ -3877,7 +3758,8 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
-            }
+            },
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`."
           },
           {
             "name": "cursor",
@@ -3885,7 +3767,8 @@
             "schema": {
               "type": "string",
               "maxLength": 512
-            }
+            },
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`."
           },
           {
             "name": "created_from",
@@ -3932,7 +3815,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Get the URLs that you set up to receive webhook events."
+        "description": "Get the URLs that you set up to receive webhook events. Results are newest first. Use `meta.pagination.next_cursor` to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       },
       "post": {
         "operationId": "post_webhooks",
@@ -3969,26 +3852,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -4093,7 +3960,8 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
-            }
+            },
+            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`."
           },
           {
             "name": "cursor",
@@ -4101,7 +3969,8 @@
             "schema": {
               "type": "string",
               "maxLength": 512
-            }
+            },
+            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`."
           },
           {
             "name": "endpoint_id",
@@ -4155,7 +4024,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Get the status and attempt count for each webhook delivery, with the last HTTP status code when available."
+        "description": "Get the status and attempt count for each webhook delivery, with the last HTTP status code when available. Results are newest first. Use `meta.pagination.next_cursor` to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
       }
     },
     "/webhooks/deliveries/{id}/resend": {
@@ -4206,26 +4075,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -4340,26 +4193,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -4544,26 +4381,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -4644,26 +4465,10 @@
             "$ref": "#/components/responses/Error"
           },
           "413": {
-            "description": "The request body exceeds the server limit.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "description": "The server cannot decode the request body.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "The server error page when the request fails before a JSON response is available."
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -5523,7 +5328,16 @@
           },
           "code": {
             "type": "string",
-            "description": "The machine-readable code that identifies the error."
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "The machine-readable code for the error, in lowercase snake case. Codes are stable: use them, not `message`, in your code. Keep any code that you do not recognize and use `type` and the HTTP status to handle it."
+          },
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/ErrorField"
+            },
+            "description": "The fields with problems, when the error is about specific input."
           }
         },
         "required": [
@@ -5531,129 +5345,6 @@
           "code"
         ],
         "additionalProperties": false
-      },
-      "ErrorEnvelope": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "const": "error",
-            "description": "The result of the request, always `error`."
-          },
-          "message": {
-            "type": "string",
-            "description": "A short message about the result of the request."
-          },
-          "error": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ApiError"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "code": {
-                    "type": "string",
-                    "description": "The machine-readable code that identifies the error."
-                  },
-                  "fields": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "The names or paths of fields with errors."
-                  }
-                },
-                "required": [
-                  "code",
-                  "fields"
-                ]
-              }
-            ],
-            "description": "The error details, when the response includes them."
-          },
-          "request_id": {
-            "type": "string",
-            "description": "The `req_` ID that identifies this request, if the response includes it."
-          },
-          "requestId": {
-            "type": "string",
-            "description": "The `req-` ID that identifies this request, if the response includes it."
-          },
-          "data": {
-            "type": "object",
-            "properties": {
-              "missing": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "The fields or documents required before Rojifi can review the customer."
-              }
-            },
-            "required": [
-              "missing"
-            ],
-            "description": "The information missing from a customer review request."
-          },
-          "timestamp": {
-            "type": "string",
-            "description": "The UTC response time in US month/day/year and 24-hour time format."
-          },
-          "help": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The contact addresses for support."
-          },
-          "docs": {
-            "type": "string",
-            "description": "The URL of the documentation."
-          },
-          "version": {
-            "type": "string",
-            "description": "The response version."
-          },
-          "copyright": {
-            "type": "object",
-            "properties": {
-              "year": {
-                "type": "string",
-                "description": "The copyright years."
-              },
-              "holder": {
-                "type": "string",
-                "description": "The copyright holder."
-              },
-              "license": {
-                "type": "string",
-                "description": "The name of the license."
-              },
-              "licenseUrl": {
-                "type": "string",
-                "description": "The URL of the license."
-              }
-            },
-            "required": [
-              "year",
-              "holder",
-              "license",
-              "licenseUrl"
-            ],
-            "description": "The copyright and license information."
-          },
-          "code": {
-            "const": 400,
-            "description": "The error code in the body, always 400 when present."
-          }
-        },
-        "required": [
-          "status",
-          "message"
-        ]
       },
       "Pagination": {
         "type": "object",
@@ -5706,7 +5397,7 @@
               "INDIVIDUAL",
               "BUSINESS"
             ],
-            "description": "The type of customer.\n\n- `INDIVIDUAL`: A person.\n- `BUSINESS`: A business."
+            "description": "New customers have type BUSINESS. Existing INDIVIDUAL records stay available to read."
           },
           "email": {
             "type": "string",
@@ -6149,10 +5840,6 @@
             "type": "string",
             "description": "The country that issues the identity document, if supplied."
           },
-          "bvn": {
-            "type": "string",
-            "description": "The person's Nigerian Bank Verification Number, if supplied."
-          },
           "ssn": {
             "type": "string",
             "description": "The person's Social Security number, if supplied."
@@ -6290,10 +5977,6 @@
                   "type": "string",
                   "description": "The type of identity document, if supplied."
                 },
-                "bvn": {
-                  "type": "string",
-                  "description": "The person's Nigerian Bank Verification Number, if supplied."
-                },
                 "ssn": {
                   "type": "string",
                   "description": "The person's Social Security number, if supplied."
@@ -6425,7 +6108,7 @@
           }
         },
         "required": [],
-        "description": "INDIVIDUAL requires firstName and lastName; BUSINESS requires companyName and registrationNumber. Further compliance fields and documents are checked on submission.",
+        "description": "Business profile details. Existing individual records may return personal profile fields.",
         "additionalProperties": false
       },
       "QuoteDestination": {
@@ -6829,11 +6512,393 @@
           "previous_cursor",
           "total"
         ]
+      },
+      "ErrorField": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "The name or path of the field, query parameter or header with the problem. Nested fields use dots, for example `source.amount`."
+          },
+          "code": {
+            "type": "string",
+            "description": "The machine-readable reason for this field, for example `required`."
+          },
+          "message": {
+            "type": "string",
+            "description": "A short message about this field, when available."
+          }
+        },
+        "required": [
+          "field",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "description": "The body of every response with HTTP status 400 or more.",
+        "properties": {
+          "status": {
+            "const": "error",
+            "description": "The result of the request, always `error`."
+          },
+          "message": {
+            "type": "string",
+            "description": "A short, plain message about the error that you can show to a person. The text can change; do not use it in your code."
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_",
+            "description": "The ID of this request. It is the same as the `X-Request-Id` header. Give it to Rojifi support when you ask about this request."
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "error",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "DepositAccountSuccess": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "success",
+            "description": "The result of the request, always `success`."
+          },
+          "message": {
+            "type": "string",
+            "description": "A short message about the result of the request."
+          },
+          "data": {
+            "$ref": "#/components/schemas/DepositAccount",
+            "description": "The deposit account details."
+          },
+          "code": {
+            "const": 200,
+            "description": "The success code in the body, always 200."
+          },
+          "requestId": {
+            "type": "string",
+            "description": "The response ID for support."
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "The UTC response time in US month/day/year and 24-hour time format."
+          },
+          "help": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The contact addresses for support."
+          },
+          "docs": {
+            "type": "string",
+            "description": "The URL of the documentation."
+          },
+          "version": {
+            "type": "string",
+            "description": "The response version."
+          },
+          "copyright": {
+            "type": "object",
+            "properties": {
+              "year": {
+                "type": "string",
+                "description": "The copyright years."
+              },
+              "holder": {
+                "type": "string",
+                "description": "The copyright holder."
+              },
+              "license": {
+                "type": "string",
+                "description": "The name of the license."
+              },
+              "licenseUrl": {
+                "type": "string",
+                "description": "The URL of the license."
+              }
+            },
+            "required": [
+              "year",
+              "holder",
+              "license",
+              "licenseUrl"
+            ],
+            "description": "The copyright and license information."
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "data"
+        ]
+      },
+      "BusinessCustomerProfileInput": {
+        "type": "object",
+        "properties": {
+          "companyName": {
+            "type": "string",
+            "description": "The company's name, if supplied."
+          },
+          "tradingName": {
+            "type": "string",
+            "description": "The name the business trades under, if supplied."
+          },
+          "registrationNumber": {
+            "type": "string",
+            "description": "The business registration number, if supplied."
+          },
+          "businessEntityType": {
+            "type": "string",
+            "description": "The business entity type that Rojifi checks first during verification."
+          },
+          "legalForm": {
+            "type": "string",
+            "description": "The business legal form that Rojifi uses for verification when the business entity type is empty."
+          },
+          "incorporationCountry": {
+            "type": "string",
+            "description": "The country where the company is incorporated, if supplied."
+          },
+          "dateOfIncorporation": {
+            "type": "string",
+            "description": "The incorporation date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
+          },
+          "registrationDate": {
+            "type": "string",
+            "description": "The registration date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
+          },
+          "taxIdentificationNumber": {
+            "type": "string",
+            "description": "The business tax identification number, if supplied."
+          },
+          "businessIndustryType": {
+            "type": "string",
+            "description": "The industry the business reports, if supplied."
+          },
+          "website": {
+            "type": "string",
+            "description": "The company website address, if supplied."
+          },
+          "registeredAddress": {
+            "$ref": "#/components/schemas/Address",
+            "description": "The company's registered address, if supplied."
+          },
+          "actualOperationsAddress": {
+            "$ref": "#/components/schemas/Address",
+            "description": "The address where the company does business, if supplied."
+          },
+          "directors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "firstName": {
+                  "type": "string",
+                  "description": "The person's first name, if supplied."
+                },
+                "lastName": {
+                  "type": "string",
+                  "description": "The person's last name, if supplied."
+                },
+                "dateOfBirth": {
+                  "type": "string",
+                  "description": "The person's birth date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
+                },
+                "nationality": {
+                  "type": "string",
+                  "description": "The person's nationality, if supplied."
+                },
+                "idNumber": {
+                  "type": "string",
+                  "description": "The number on the identity document, if supplied."
+                },
+                "isDirector": {
+                  "type": "boolean",
+                  "description": "Whether the person is a director, if recorded."
+                },
+                "isUBO": {
+                  "type": "boolean",
+                  "description": "Whether the person ultimately owns or controls the company, if recorded."
+                },
+                "middleName": {
+                  "type": "string",
+                  "description": "The person's middle name, if supplied."
+                },
+                "email": {
+                  "type": "string",
+                  "description": "The person's email address, if supplied."
+                },
+                "jobTitle": {
+                  "type": "string",
+                  "description": "The person's job title, if supplied."
+                },
+                "role": {
+                  "type": "string",
+                  "description": "The person's role in the company, if recorded."
+                },
+                "gender": {
+                  "type": "string",
+                  "description": "The gender the person reports, if supplied."
+                },
+                "phoneCode": {
+                  "type": "string",
+                  "description": "The country calling code for the person's phone number, if supplied."
+                },
+                "phoneNumber": {
+                  "type": "string",
+                  "description": "The person's phone number, if supplied."
+                },
+                "idType": {
+                  "type": "string",
+                  "description": "The type of identity document, if supplied."
+                },
+                "ssn": {
+                  "type": "string",
+                  "description": "The person's Social Security number, if supplied."
+                },
+                "issuedCountry": {
+                  "type": "string",
+                  "description": "The country that issues the identity document, if supplied."
+                },
+                "streetAddress": {
+                  "type": "string",
+                  "description": "The person's street address, if supplied."
+                },
+                "city": {
+                  "type": "string",
+                  "description": "The city in the address, if supplied."
+                },
+                "state": {
+                  "type": "string",
+                  "description": "The state or region in the address, if supplied."
+                },
+                "postalCode": {
+                  "type": "string",
+                  "description": "The postal code in the address, if supplied."
+                },
+                "country": {
+                  "type": "string",
+                  "description": "The country in the address, if supplied."
+                },
+                "isShareholder": {
+                  "type": "boolean",
+                  "description": "Whether the person is a shareholder, if recorded."
+                },
+                "isBusinessContact": {
+                  "type": "boolean",
+                  "description": "Whether the person is a contact for the company, if recorded."
+                },
+                "shareholderPercentage": {
+                  "type": "number",
+                  "description": "The person's share of ownership as a percentage from 0 to 100, if recorded."
+                },
+                "sourceOfWealthExplanation": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The explanations the person gives for their sources of wealth, if supplied."
+                },
+                "issueDate": {
+                  "type": "string",
+                  "description": "The identity document issue date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
+                },
+                "expiryDate": {
+                  "type": "string",
+                  "description": "The identity document expiry date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
+                },
+                "_id": {
+                  "type": "string",
+                  "description": "The saved director ID. Use the director’s id from the customer response when you edit that director."
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "description": "The people associated with the company, such as directors or beneficial owners, if recorded."
+          },
+          "companyActivity": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The activities the company reports, if supplied."
+          },
+          "sourceOfWealth": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The sources of wealth the company reports, if supplied."
+          },
+          "anticipatedSourceOfFunds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The expected sources of the company's funds, if supplied."
+          },
+          "countriesOfOperations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The countries where the company does business, if supplied."
+          },
+          "shareCapital": {
+            "type": "number",
+            "description": "A value that you supply without a currency or unit set by Rojifi."
+          },
+          "lastYearTurnover": {
+            "type": "number",
+            "description": "A value that you supply without a currency or unit set by Rojifi."
+          },
+          "companyAssets": {
+            "type": "number",
+            "description": "A value that you supply without a currency or unit set by Rojifi."
+          },
+          "expectedMonthlyInboundFiatPayments": {
+            "type": "number",
+            "description": "A value that you supply without a currency or unit set by Rojifi."
+          },
+          "expectedMonthlyOutboundFiatPayments": {
+            "type": "number",
+            "description": "A value that you supply without a currency or unit set by Rojifi."
+          },
+          "taxIdentificationNumberVerified": {
+            "type": "boolean",
+            "description": "Whether the business tax identification number is verified, if recorded."
+          },
+          "actualOperationsAndRegisteredAddressesMatch": {
+            "type": "boolean",
+            "description": "Whether the company's place of business and registered address are the same, if recorded."
+          },
+          "companyProvideRegulatedFinancialServices": {
+            "type": "boolean",
+            "description": "Whether the company provides regulated financial services, if recorded."
+          },
+          "directorOrBeneficialOwnerIsPEPOrUSPerson": {
+            "type": "boolean",
+            "description": "Whether a director or beneficial owner is a politically exposed person or a US person, if recorded."
+          }
+        },
+        "required": [],
+        "description": "The business profile and its directors. Company name and registration number are required when you create a customer.",
+        "additionalProperties": false
       }
     },
     "responses": {
       "Error": {
-        "description": "The error details from the API or an HTML error from the server.",
+        "description": "Error. The body has the same format for every error.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -6863,13 +6928,22 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/ErrorEnvelope"
-            }
-          },
-          "text/html": {
-            "schema": {
-              "type": "string",
-              "description": "The server error page when the request fails before a JSON response is available."
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "status": "error",
+              "message": "limit must be a whole number from 1 to 100.",
+              "error": {
+                "type": "validation_error",
+                "code": "invalid_limit",
+                "fields": [
+                  {
+                    "field": "limit",
+                    "code": "invalid_limit"
+                  }
+                ]
+              },
+              "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
             }
           }
         }
@@ -7372,36 +7446,8 @@
                       "description": "The customers on this page."
                     },
                     "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "page": {
-                          "type": "integer",
-                          "description": "The current page number, starting at 1."
-                        },
-                        "limit": {
-                          "type": "integer",
-                          "description": "The maximum number of results requested per page."
-                        },
-                        "total": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of results that match the request."
-                        },
-                        "pages": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of pages of matching results."
-                        }
-                      },
-                      "required": [
-                        "page",
-                        "limit",
-                        "total",
-                        "pages"
-                      ],
-                      "description": "The page number, page size, and total number of results and pages."
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
                     }
                   },
                   "required": [
@@ -7631,7 +7677,7 @@
                       "items": {
                         "$ref": "#/components/schemas/Wallet"
                       },
-                      "description": "The customer's wallets and balances."
+                      "description": "The customer's wallets on this page."
                     },
                     "customerId": {
                       "type": "string",
@@ -7644,13 +7690,18 @@
                     "externalReference": {
                       "type": "string",
                       "description": "The reference you assigned to the customer."
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
                     }
                   },
                   "required": [
                     "wallets",
                     "customerId",
                     "customerReference",
-                    "externalReference"
+                    "externalReference",
+                    "pagination"
                   ],
                   "description": "The wallets and balances for the customer."
                 },
@@ -7857,81 +7908,7 @@
         "content": {
           "application/json": {
             "schema": {
-              "type": "object",
-              "properties": {
-                "status": {
-                  "const": "success",
-                  "description": "The result of the request, always `success`."
-                },
-                "message": {
-                  "type": "string",
-                  "description": "A short message about the result of the request."
-                },
-                "data": {
-                  "$ref": "#/components/schemas/DepositAccount",
-                  "description": "The deposit account details."
-                },
-                "code": {
-                  "const": 200,
-                  "description": "The success code in the body, always 200."
-                },
-                "requestId": {
-                  "type": "string",
-                  "description": "The response ID for support."
-                },
-                "timestamp": {
-                  "type": "string",
-                  "description": "The UTC response time in US month/day/year and 24-hour time format."
-                },
-                "help": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "description": "The contact addresses for support."
-                },
-                "docs": {
-                  "type": "string",
-                  "description": "The URL of the documentation."
-                },
-                "version": {
-                  "type": "string",
-                  "description": "The response version."
-                },
-                "copyright": {
-                  "type": "object",
-                  "properties": {
-                    "year": {
-                      "type": "string",
-                      "description": "The copyright years."
-                    },
-                    "holder": {
-                      "type": "string",
-                      "description": "The copyright holder."
-                    },
-                    "license": {
-                      "type": "string",
-                      "description": "The name of the license."
-                    },
-                    "licenseUrl": {
-                      "type": "string",
-                      "description": "The URL of the license."
-                    }
-                  },
-                  "required": [
-                    "year",
-                    "holder",
-                    "license",
-                    "licenseUrl"
-                  ],
-                  "description": "The copyright and license information."
-                }
-              },
-              "required": [
-                "status",
-                "message",
-                "data"
-              ]
+              "$ref": "#/components/schemas/DepositAccountSuccess"
             }
           }
         }
@@ -7978,36 +7955,8 @@
                   "type": "object",
                   "properties": {
                     "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "page": {
-                          "type": "integer",
-                          "description": "The current page number, starting at 1."
-                        },
-                        "limit": {
-                          "type": "integer",
-                          "description": "The maximum number of results per page."
-                        },
-                        "total": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of results that match the request."
-                        },
-                        "pages": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of pages of matching results."
-                        }
-                      },
-                      "required": [
-                        "page",
-                        "limit",
-                        "total",
-                        "pages"
-                      ],
-                      "description": "The page number, page size, and total number of results and pages."
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
                     },
                     "items": {
                       "type": "array",
@@ -8348,33 +8297,14 @@
                       },
                       "description": "The deposits on this page."
                     },
-                    "total": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 9007199254740991,
-                      "description": "The total number of results that match the request."
-                    },
-                    "page": {
-                      "type": "integer",
-                      "description": "The current page number, starting at 1."
-                    },
-                    "limit": {
-                      "type": "integer",
-                      "description": "The maximum number of results requested per page."
-                    },
-                    "totalPages": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 9007199254740991,
-                      "description": "The total number of pages of matching results."
+                    "pagination": {
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
                     }
                   },
                   "required": [
                     "deposits",
-                    "total",
-                    "page",
-                    "limit",
-                    "totalPages"
+                    "pagination"
                   ],
                   "description": "The results on this page and the page details."
                 },
@@ -9280,36 +9210,8 @@
                       "description": "The swaps on this page."
                     },
                     "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "page": {
-                          "type": "integer",
-                          "description": "The current page number, starting at 1."
-                        },
-                        "limit": {
-                          "type": "integer",
-                          "description": "The maximum number of results requested per page."
-                        },
-                        "total": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of results that match the request."
-                        },
-                        "pages": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of pages of matching results."
-                        }
-                      },
-                      "required": [
-                        "page",
-                        "limit",
-                        "total",
-                        "pages"
-                      ],
-                      "description": "The page number, page size, and total number of results and pages."
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
                     }
                   },
                   "required": [
@@ -9539,36 +9441,8 @@
                       "description": "The transfers on this page."
                     },
                     "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "page": {
-                          "type": "integer",
-                          "description": "The current page number, starting at 1."
-                        },
-                        "limit": {
-                          "type": "integer",
-                          "description": "The maximum number of results requested per page."
-                        },
-                        "total": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of results that match the request."
-                        },
-                        "pages": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991,
-                          "description": "The total number of pages of matching results."
-                        }
-                      },
-                      "required": [
-                        "page",
-                        "limit",
-                        "total",
-                        "pages"
-                      ],
-                      "description": "The page number, page size, and total number of results and pages."
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
                     }
                   },
                   "required": [
@@ -11246,11 +11120,757 @@
             }
           }
         }
+      },
+      "DepositAccountList": {
+        "description": "Success.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "A short message about the result of the request."
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "deposit_accounts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DepositAccount"
+                      },
+                      "description": "The deposit accounts on this page."
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
+                    }
+                  },
+                  "required": [
+                    "deposit_accounts",
+                    "pagination"
+                  ],
+                  "description": "The results on this page and the page details."
+                },
+                "code": {
+                  "const": 200,
+                  "description": "The success code in the body, always 200."
+                },
+                "requestId": {
+                  "type": "string",
+                  "description": "The response ID for support."
+                },
+                "timestamp": {
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format."
+                },
+                "help": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The contact addresses for support."
+                },
+                "docs": {
+                  "type": "string",
+                  "description": "The URL of the documentation."
+                },
+                "version": {
+                  "type": "string",
+                  "description": "The response version."
+                },
+                "copyright": {
+                  "type": "object",
+                  "properties": {
+                    "year": {
+                      "type": "string",
+                      "description": "The copyright years."
+                    },
+                    "holder": {
+                      "type": "string",
+                      "description": "The copyright holder."
+                    },
+                    "license": {
+                      "type": "string",
+                      "description": "The name of the license."
+                    },
+                    "licenseUrl": {
+                      "type": "string",
+                      "description": "The URL of the license."
+                    }
+                  },
+                  "required": [
+                    "year",
+                    "holder",
+                    "license",
+                    "licenseUrl"
+                  ],
+                  "description": "The copyright and license information."
+                }
+              },
+              "required": [
+                "status",
+                "message",
+                "data"
+              ]
+            }
+          }
+        }
+      },
+      "WalletList": {
+        "description": "Success.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "A short message about the result of the request."
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "wallets": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Wallet"
+                      },
+                      "description": "The wallets on this page."
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/CountedPagination",
+                      "description": "The page details for this list."
+                    }
+                  },
+                  "required": [
+                    "wallets",
+                    "pagination"
+                  ],
+                  "description": "The results on this page and the page details."
+                },
+                "code": {
+                  "const": 200,
+                  "description": "The success code in the body, always 200."
+                },
+                "requestId": {
+                  "type": "string",
+                  "description": "The response ID for support."
+                },
+                "timestamp": {
+                  "type": "string",
+                  "description": "The UTC response time in US month/day/year and 24-hour time format."
+                },
+                "help": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The contact addresses for support."
+                },
+                "docs": {
+                  "type": "string",
+                  "description": "The URL of the documentation."
+                },
+                "version": {
+                  "type": "string",
+                  "description": "The response version."
+                },
+                "copyright": {
+                  "type": "object",
+                  "properties": {
+                    "year": {
+                      "type": "string",
+                      "description": "The copyright years."
+                    },
+                    "holder": {
+                      "type": "string",
+                      "description": "The copyright holder."
+                    },
+                    "license": {
+                      "type": "string",
+                      "description": "The name of the license."
+                    },
+                    "licenseUrl": {
+                      "type": "string",
+                      "description": "The URL of the license."
+                    }
+                  },
+                  "required": [
+                    "year",
+                    "holder",
+                    "license",
+                    "licenseUrl"
+                  ],
+                  "description": "The copyright and license information."
+                }
+              },
+              "required": [
+                "status",
+                "message",
+                "data"
+              ]
+            }
+          }
+        }
+      },
+      "DepositAccountIdentityRequired": {
+        "description": "The BVN, director selection or identity details need attention.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "missingIdentity": {
+                "summary": "The director needs an address",
+                "value": {
+                  "status": "error",
+                  "message": "The deposit account needs more identity details. See error.fields.",
+                  "error": {
+                    "type": "validation_error",
+                    "code": "tenant_deposit_provider_identity_required",
+                    "fields": [
+                      {
+                        "field": "profile.directors.0.streetAddress",
+                        "code": "tenant_deposit_provider_identity_required"
+                      }
+                    ]
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              },
+              "invalidBvn": {
+                "summary": "The BVN is invalid",
+                "value": {
+                  "status": "error",
+                  "message": "Enter a valid 11-digit BVN.",
+                  "error": {
+                    "type": "validation_error",
+                    "code": "bvn_invalid",
+                    "fields": [
+                      {
+                        "field": "bvn",
+                        "code": "bvn_invalid"
+                      }
+                    ]
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              },
+              "bvnNameMismatch": {
+                "summary": "The name on the BVN differs from the director’s name",
+                "value": {
+                  "status": "error",
+                  "message": "The name on the BVN does not match the director’s name.",
+                  "error": {
+                    "type": "validation_error",
+                    "code": "bvn_name_mismatch",
+                    "fields": [
+                      {
+                        "field": "bvn",
+                        "code": "bvn_name_mismatch"
+                      }
+                    ]
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              },
+              "directorRequired": {
+                "summary": "The business has more than one director",
+                "value": {
+                  "status": "error",
+                  "message": "Send a directorId when the business has more than one director.",
+                  "error": {
+                    "type": "validation_error",
+                    "code": "director_id_required",
+                    "fields": [
+                      {
+                        "field": "directorId",
+                        "code": "director_id_required"
+                      }
+                    ]
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              },
+              "directorNotFound": {
+                "summary": "The director ID does not match a director",
+                "value": {
+                  "status": "error",
+                  "message": "Choose a saved business director.",
+                  "error": {
+                    "type": "validation_error",
+                    "code": "director_not_found",
+                    "fields": [
+                      {
+                        "field": "directorId",
+                        "code": "director_not_found"
+                      }
+                    ]
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              },
+              "businessRequired": {
+                "summary": "Individual customer refused",
+                "value": {
+                  "status": "error",
+                  "message": "Customers must be businesses.",
+                  "error": {
+                    "type": "validation_error",
+                    "code": "individual_customers_not_supported"
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "DepositAccountConflict": {
+        "description": "The wallet or customer is not ready.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "customerNotReady": {
+                "summary": "The customer is not ready",
+                "value": {
+                  "status": "error",
+                  "message": "The customer is not ready for a deposit account.",
+                  "error": {
+                    "type": "conflict",
+                    "code": "tenant_deposit_customer_not_ready"
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              },
+              "walletNotReady": {
+                "summary": "The wallet is not ready",
+                "value": {
+                  "status": "error",
+                  "message": "The wallet is not ready.",
+                  "error": {
+                    "type": "conflict",
+                    "code": "wallet_not_ready"
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "DepositAccountMethodUnavailable": {
+        "description": "The requested deposit method is unavailable.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "currencyUnavailable": {
+                "summary": "The requested currency is unavailable",
+                "value": {
+                  "status": "error",
+                  "message": "This deposit method is not available.",
+                  "error": {
+                    "type": "api_error",
+                    "code": "deposit_method_unavailable"
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "DepositAccountCreated": {
+        "description": "Deposit account details.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DepositAccountSuccess"
+            },
+            "example": {
+              "status": "success",
+              "message": "Virtual deposit account provisioned successfully",
+              "data": {
+                "id": "dva_0123456789abcdef0123456789abcdef",
+                "_id": "dva_0123456789abcdef0123456789abcdef",
+                "object": "deposit_account",
+                "depositAccountId": "dva_0123456789abcdef0123456789abcdef",
+                "ownerType": "CUSTOMER",
+                "currency": "NGN",
+                "method": "BANK_TRANSFER",
+                "rail": "NUBAN",
+                "bankName": "Simulated bank",
+                "accountNumber": "1000000000",
+                "accountName": "Ada Example",
+                "beneficiaryName": "Ada Example",
+                "memo": "SIMULATED-01234567-89ab-cdef-0123-456789abcdef",
+                "status": "ACTIVE",
+                "createdAt": "2026-12-01T10:00:00Z"
+              },
+              "code": 200
+            }
+          }
+        }
+      },
+      "CustomerDepositAccountCreated": {
+        "description": "Deposit account details.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DepositAccountSuccess"
+            },
+            "example": {
+              "status": "success",
+              "message": "Customer deposit account provisioned successfully",
+              "data": {
+                "id": "dva_0123456789abcdef0123456789abcdef",
+                "_id": "dva_0123456789abcdef0123456789abcdef",
+                "object": "deposit_account",
+                "depositAccountId": "dva_0123456789abcdef0123456789abcdef",
+                "ownerType": "CUSTOMER",
+                "currency": "NGN",
+                "method": "BANK_TRANSFER",
+                "rail": "NUBAN",
+                "bankName": "Simulated bank",
+                "accountNumber": "1000000000",
+                "accountName": "Ada Example",
+                "beneficiaryName": "Ada Example",
+                "memo": "SIMULATED-01234567-89ab-cdef-0123-456789abcdef",
+                "status": "ACTIVE",
+                "createdAt": "2026-12-01T10:00:00Z"
+              },
+              "code": 200
+            }
+          }
+        }
+      },
+      "DepositAccountError": {
+        "description": "The request could not be completed.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "IndividualCustomersNotSupported": {
+        "description": "Customers must be businesses.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "businessRequired": {
+                "summary": "Individual customer refused",
+                "value": {
+                  "status": "error",
+                  "message": "Customers must be businesses.",
+                  "error": {
+                    "type": "validation_error",
+                    "code": "individual_customers_not_supported"
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              }
+            }
+          }
+        }
+      },
+      "DepositBvnLookupUnavailable": {
+        "description": "The BVN check is temporarily unavailable.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "unavailable": {
+                "summary": "BVN lookup unavailable",
+                "value": {
+                  "status": "error",
+                  "message": "Rojifi could not check the BVN. Try again.",
+                  "error": {
+                    "type": "provider_error",
+                    "code": "bvn_lookup_unavailable"
+                  },
+                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "headers": {
       "X-Request-Id": {
-        "description": "The request ID for support, when available.",
+        "description": "The ID of this request. Error bodies contain the same value in `request_id`. Give it to Rojifi support when you ask about a request.",
         "schema": {
           "type": "string"
         }
@@ -11349,47 +11969,99 @@
     }
   },
   "x-error-codes": {
-    "authentication": [
+    "description": "Error codes by type. Every error body has `error.type` and `error.code`. Rojifi can add new codes: keep any code that you do not recognize and use `error.type` and the HTTP status to handle it.",
+    "authentication_error": [
+      "authentication_required",
+      "invalid_api_key",
       "key_environment_mismatch"
     ],
-    "permission": [
+    "permission_error": [
+      "forbidden",
       "insufficient_scope",
+      "ip_restricted",
+      "live_money_key_requires_ip_allowlist",
       "tenant_suspended",
-      "operations_only"
+      "operations_only",
+      "sandbox_only",
+      "origin_not_allowed",
+      "mandate_required"
     ],
-    "idempotency": [
-      "idempotency_key_required",
-      "idempotency_key_reused",
-      "request_in_progress"
-    ],
-    "rate_limit": [
-      "rate_limited",
-      "rate_limit_unavailable"
-    ],
-    "resources": [
-      "not_found",
-      "quote_unavailable",
-      "quote_expired",
-      "quote_consumed",
-      "quote_mismatch",
-      "deposit_method_unavailable",
-      "catalogue_unavailable"
-    ],
-    "webhooks": [
+    "validation_error": [
+      "invalid_request",
+      "invalid_json",
+      "payload_too_large",
+      "unsupported_encoding",
+      "missing_field",
+      "field_not_allowed",
+      "tenant_mismatch",
+      "invalid_limit",
+      "page_not_supported",
+      "invalid_cursor",
+      "invalid_status",
+      "invalid_type",
+      "invalid_customer_id",
+      "invalid_currency",
+      "invalid_owner_type",
+      "invalid_time_filter",
       "invalid_query",
-      "not_found",
-      "delivery_not_resendable",
-      "rotation_in_progress",
-      "invalid_rotation_window",
+      "invalid_id",
+      "invalid_amount",
+      "invalid_direction",
+      "invalid_destination",
+      "invalid_reference",
+      "unsupported_currency",
+      "quote_required",
+      "unsupported_quote_pair",
+      "self_transfer",
+      "missing_file",
+      "missing_document_type",
+      "missing_currency",
+      "individual_onboarding_not_supported",
+      "customer_onboarding_incomplete",
       "invalid_webhook_events",
       "invalid_webhook_status",
       "invalid_webhook_url",
       "unsafe_webhook_address",
-      "invalid_limit",
-      "invalid_cursor",
-      "invalid_time_filter",
+      "invalid_rotation_window",
       "webhook_request_failed"
     ],
-    "description": "Some errors use a code and others use plain text. Use the HTTP status to handle the error and keep any code you do not recognize."
+    "idempotency_error": [
+      "idempotency_key_required",
+      "idempotency_key_reused",
+      "idempotency_conflict",
+      "request_in_progress"
+    ],
+    "not_found": [
+      "not_found",
+      "route_not_found",
+      "tenant_not_found"
+    ],
+    "conflict": [
+      "conflict",
+      "quote_expired",
+      "quote_consumed",
+      "quote_mismatch",
+      "wallet_not_ready",
+      "customer_not_ready",
+      "customer_not_approved",
+      "customer_under_review",
+      "delivery_not_resendable",
+      "rotation_in_progress"
+    ],
+    "rate_limit_error": [
+      "rate_limited"
+    ],
+    "provider_error": [
+      "quote_unavailable"
+    ],
+    "api_error": [
+      "internal_error",
+      "authentication_failed",
+      "rate_limit_unavailable",
+      "catalogue_unavailable",
+      "wallet_ledger_unavailable",
+      "deposit_method_unavailable",
+      "service_not_ready"
+    ]
   }
 }

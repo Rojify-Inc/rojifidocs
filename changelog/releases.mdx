@@ -3,8 +3,61 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
+<Update label="Business customers and director BVNs">
+[Create a customer](/api-reference/customers/post-customers) now creates business customers. Omit `type`. A request for an individual customer returns HTTP 422 with `individual_customers_not_supported`.
+
+Send a director’s BVN when you [create an NGN deposit account](/guides/wallets-and-deposits/deposit-accounts) in production. Send the director ID when the business has more than one director. Sandbox accepts any 11 digits and skips the lookup.
+</Update>
+
+<Update label="NGN deposit account creation">
+Omit `currency` to create an NGN deposit account. Both create endpoints now return HTTP 501 with `deposit_method_unavailable` for USD, EUR and GBP, including in the sandbox. You can still retrieve existing sandbox accounts in those currencies.
+
+The customer endpoint now accepts `beneficiaryName` and lists missing production identity details in `error.fields`. See [Create a deposit account](/api-reference/deposit-accounts/post-deposit-accounts) and [Create a deposit account for a customer](/api-reference/customers/post-customers-id-deposit-accounts).
+</Update>
+
+<Update label="Cursor pages for every list">
+Every list now uses cursor pages, the same as [List payouts](/api-reference/payouts/get-payouts). This is a breaking change for sandbox clients that send `page` or read the old page fields.
+
+- Send `limit` from 1 to 100 (default 20) and pass `next_cursor` as `cursor` to get the next page. Results are newest first.
+- `data.pagination` now has `limit`, `has_more`, `next_cursor`, `previous_cursor` and `total`. The `page`, `pages` and `totalPages` fields are removed.
+- A `page` parameter now returns HTTP 400 with code `page_not_supported`. The `invalid_page` code is removed.
+- [List customers](/api-reference/customers/get-customers), [List beneficiaries](/api-reference/beneficiaries/get-beneficiaries), [List deposits](/api-reference/deposits/get-deposits), [List swaps](/api-reference/swaps/get-swaps) and [List transfers](/api-reference/transfers/get-transfers) change from page numbers to cursors. The default `limit` for beneficiaries, deposits, swaps and transfers changes from 50 to 20. [List deposits](/api-reference/deposits/get-deposits) moves `total` into `data.pagination`.
+- [List wallets](/api-reference/wallets/get-wallets), [List customer wallets](/api-reference/customers/get-customers-id-wallets), [List deposit accounts](/api-reference/deposit-accounts/get-deposit-accounts) and [List customer deposit accounts](/api-reference/customers/get-customers-id-deposit-accounts) now have pages. List wallets and both deposit account lists no longer return a plain array in `data`. They return `wallets` or `deposit_accounts` with `pagination`. Wallets are now newest first, not sorted by currency.
+- [List events](/api-reference/events/get-events) and the webhook lists keep `meta.pagination`. They now also reject `page`.
+- A filter value that you send more than one time returns HTTP 400 with a code such as `invalid_status` or `invalid_currency`.
+
+See [Pagination](/guides/core-concepts/pagination).
+</Update>
+
+<Update label="One error format">
+Every response with HTTP status 400 or more now has the same body. This is a breaking change for sandbox clients that read the old error fields.
+
+```json
+{
+  "status": "error",
+  "message": "limit must be a whole number from 1 to 100.",
+  "error": {
+    "type": "validation_error",
+    "code": "invalid_limit",
+    "fields": [{ "field": "limit", "code": "invalid_limit" }]
+  },
+  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+}
+```
+
+- `error` is always an object with `type` and `code`. It is no longer text. Use `error.code` in your code, not `message`.
+- `error.fields` replaces the list of field names in `error.fields` and the `data.missing` list on [Submit a customer for review](/api-reference/customers/post-customers-id-submit). Each item now has `field` and `code`.
+- Codes are lowercase. For example, `CUSTOMER_NOT_FOUND` is now `not_found`. Messages that were codes, such as `quote_expired`, are now plain text, and the code is in `error.code`.
+- `request_id` is always present and is the same as the `X-Request-Id` header. The `code`, `data`, `timestamp`, `requestId`, `help`, `docs`, `version` and `copyright` fields are no longer in error bodies.
+- Invalid JSON, a body that is too large and an unknown endpoint now return this JSON body, not an HTML page.
+- Server errors no longer show internal error text.
+- [List swaps](/api-reference/swaps/get-swaps) and [List transfers](/api-reference/transfers/get-transfers) now accept `limit` from 1 to 100 and `page` from 1. Other values return HTTP 400 with code `invalid_limit` or `invalid_page`.
+
+See [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits) for the types and codes.
+</Update>
+
 <Update label="Business customer onboarding">
-Submit complete business customers for review. The checklist now includes one ID file for each director. Individual records can still be created and edited, and individual submissions return HTTP 422.
+Submit complete business customers for review. The [business checklist](/guides/customers/documents-and-review) includes one photo ID file for each director. Submitting an existing individual record returns HTTP 422 with `individual_onboarding_not_supported`.
 </Update>
 
 <Update label="Payout and transaction pages">

@@ -16,11 +16,13 @@ const response = await fetch('https://sandbox.rojifi.com/v1/currencies', {
   },
 });
 
+const body = await response.json();
 if (!response.ok) {
-  throw new Error(`Rojifi request failed with HTTP ${response.status}`);
+  // Every error has the same body. Use error.code in your code.
+  throw new Error(`Rojifi ${response.status} ${body.error.code}: ${body.message} (${body.request_id})`);
 }
 
-const { data } = await response.json();
+const { data } = body;
 console.log(data);
 ```
 

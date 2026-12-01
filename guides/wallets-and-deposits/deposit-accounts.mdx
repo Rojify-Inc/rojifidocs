@@ -3,19 +3,31 @@ title: "Deposit accounts"
 description: "Create and retrieve sandbox deposit accounts."
 ---
 
-The deposit-account service provisions NGN virtual accounts on the NUBAN rail. A sandbox account is a simulated record.
+Sandbox and production create NGN bank accounts on the NUBAN rail. Omit `currency` to use NGN. Sandbox bank details are simulated.
 
-It needs an existing wallet for the owner and currency.
+Use [Create a deposit account](/api-reference/deposit-accounts/post-deposit-accounts) with `customerId` for a customer. Omit `customerId` for your own account. You can also use [Create a deposit account for a customer](/api-reference/customers/post-customers-id-deposit-accounts) with the customer ID in the path.
 
-Use [Create deposit account](/api-reference/deposit-accounts/post-deposit-accounts) for a tenant account. Omit `customerId` to select the tenant. For a customer use [Create customer deposit account](/api-reference/customers/post-customers-id-deposit-accounts) with the customer's public ID in the path.
+For a new production account, send the director’s 11-digit Bank Verification Number in `bvn`. Send `directorId` when the business has more than one director. For a customer account, get the director’s `id` from `profile.directors`. For your own account, use a director from your tenant business profile.
+
+Rojifi checks that the director’s first and last names match the BVN record. It can use the record to fill missing date of birth, gender and phone. A repeat call returns the existing account if the wallet and owner are ready.
+
+In sandbox, set `SANDBOX_BVN` to any 11 digits. Rojifi skips the lookup.
 
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/deposit-accounts' \
   -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
   -H 'Idempotency-Key: tenant-ngn-account-001' \
   -H 'Content-Type: application/json' \
-  --data '{"currency":"NGN","method":"VIRTUAL_ACCOUNT","railOrNetwork":"NUBAN"}'
+  --data "{\"beneficiaryName\":\"Example Business\",\"bvn\":\"${SANDBOX_BVN}\"}"
 ```
+
+| HTTP status | Error code | Action |
+| --- | --- | --- |
+| 422 | `bvn_invalid` | Check the director’s 11 digits. |
+| 422 | `bvn_name_mismatch` | Check that the BVN belongs to the director. |
+| 422 | `director_id_required` | Send the ID of the director whose BVN you use. |
+| 422 | `director_not_found` | Choose a saved director. |
+| 502 | `bvn_lookup_unavailable` | Try again later. |
 
 Use [List deposit accounts](/api-reference/deposit-accounts/get-deposit-accounts), [List customer deposit accounts](/api-reference/customers/get-customers-id-deposit-accounts) and [Get deposit account](/api-reference/deposit-accounts/get-deposit-accounts-id) to retrieve existing accounts. Use the returned `depositAccountId` in the simulator when you want the account to select the owner and currency.
 

@@ -3,9 +3,46 @@ title: "Pagination"
 description: "Read response envelopes and request the next page of a list."
 ---
 
-Check each list operation for its filters and page size.
+Paginated lists use cursors. Send the same filters with each cursor.
 
-- For [List customers](/api-reference/customers/get-customers) and [List deposits](/api-reference/deposits/get-deposits), send `page` and `limit`. The default page is 1 and the maximum limit is 100. Customers default to 20 items per page. Deposits default to 50.
-- [List deposits](/api-reference/deposits/get-deposits) returns `deposits`, `total`, `page`, `limit` and `totalPages` in `data`.
-- For [List payouts](/api-reference/payouts/get-payouts) and [List transactions](/api-reference/transactions/get-transactions), send `limit` from 1 to 100. The default is 20. Results are newest first. If `data.pagination.has_more` is true, pass `data.pagination.next_cursor` as `cursor` to get the next page. `data.pagination.total` is the number of results on all pages. These lists do not accept `page`. List payouts also accepts an optional `status` filter; send the same filter with each cursor.
-- For [List events](/api-reference/events/get-events), [List webhook endpoints](/api-reference/webhooks/get-webhooks) and [List deliveries](/api-reference/webhooks/get-webhooks-deliveries), send `limit` from 1 to 100. The default is 20. If `meta.pagination.has_more` is true, pass `meta.pagination.next_cursor` as `cursor` with the same filters.
+- Send `limit` from 1 to 100. The default is 20.
+- Results are newest first. Results with the same created time are in a fixed order, so a page never repeats or skips a result.
+- If `has_more` is true, pass `next_cursor` as `cursor` to get the next page. When `has_more` is false, `next_cursor` is `null`.
+- `previous_cursor` is always `null`. Pages only move forward.
+- Paginated lists return HTTP 400 with code `page_not_supported` if you send `page`. A bad `limit` returns `invalid_limit` and a bad `cursor` returns `invalid_cursor`.
+
+Most lists return the results and `data.pagination`:
+
+```json
+{
+  "status": "success",
+  "message": "Customers retrieved successfully",
+  "data": {
+    "customers": [],
+    "pagination": {
+      "limit": 20,
+      "has_more": true,
+      "next_cursor": "eyJ0aW1lIjoiMjAyNi0xMS0zMFQxMDowMDowMC4wMDBaIiwiaWQiOiI2NzQ4In0",
+      "previous_cursor": null,
+      "total": 42
+    }
+  }
+}
+```
+
+`total` is the number of results on all pages that match your filters.
+
+| List | Results field |
+| --- | --- |
+| [List customers](/api-reference/customers/get-customers) | `customers` |
+| [List beneficiaries](/api-reference/beneficiaries/get-beneficiaries) | `items` |
+| [List deposits](/api-reference/deposits/get-deposits) | `deposits` |
+| [List deposit accounts](/api-reference/deposit-accounts/get-deposit-accounts) and [List customer deposit accounts](/api-reference/customers/get-customers-id-deposit-accounts) | `deposit_accounts` |
+| [List wallets](/api-reference/wallets/get-wallets) and [List customer wallets](/api-reference/customers/get-customers-id-wallets) | `wallets` |
+| [List swaps](/api-reference/swaps/get-swaps) and [List transfers](/api-reference/transfers/get-transfers) | `items` |
+| [List payouts](/api-reference/payouts/get-payouts) | `payouts` |
+| [List transactions](/api-reference/transactions/get-transactions) | `transactions` |
+
+[List events](/api-reference/events/get-events), [List webhook endpoints](/api-reference/webhooks/get-webhooks) and [List deliveries](/api-reference/webhooks/get-webhooks-deliveries) return the results in `data` and the cursors in `meta.pagination`. These lists have no `total`.
+
+[List balances](/api-reference/balances/get-balances) and [List currencies](/api-reference/currencies/get-currencies) are short lists. They return all results at once, with no pages.
