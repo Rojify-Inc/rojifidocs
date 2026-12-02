@@ -7,7 +7,7 @@ After you [create a customer](/guides/customers/create-a-customer), complete the
 
 ## Update the profile and upload documents
 
-Use [Update customer](/api-reference/customers/patch-customers-id) to change contact details and profile fields before approval. Omitted profile fields keep their saved values. If you send `profile.directors`, send the full list and include each saved director’s `id` as `_id`. Send a BVN only when you create a deposit account.
+Use [Update customer](/api-reference/customers/patch-customers-id) to change contact details and profile fields before approval. Omitted profile and address fields keep their saved values. Send an empty string to clear a profile field that accepts it. The API ignores both JSON `null` and the string `"undefined"` in profile and address fields. If you send `profile.directors`, send the full list and include each saved director’s `id` as `_id`. Send a BVN only when you create a deposit account.
 
 Use [Upload document](/api-reference/customers/post-customers-id-documents) to send one file at a time. The multipart fields are `file` and `documentType`. The maximum file size is 20 MiB. Use synthetic documents in sandbox.
 
