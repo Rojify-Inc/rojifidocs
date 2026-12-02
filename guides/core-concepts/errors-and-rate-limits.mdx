@@ -69,6 +69,7 @@ The HTTP status and the body always agree. Server errors (HTTP 5xx) use the code
 | `invalid_status`, `invalid_type`, `invalid_customer_id`, `invalid_currency`, `invalid_owner_type` | A list filter is not valid, for example because you sent it more than one time. `error.fields` names the filter. |
 | `not_found` | The resource does not exist. |
 | `route_not_found` | The endpoint does not exist. |
+| `money_scope_blocked` | HTTP 409. Rojifi must review a ledger used by this request. Contact support with the `request_id`. |
 | `quote_expired` | The quote expired. Create a new quote. |
 | `rate_limited` | Too many requests. |
 | `internal_error` | Rojifi cannot complete the request. |

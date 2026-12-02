@@ -2556,7 +2556,8 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/Error",
+            "description": "Conflict. The money_scope_blocked error code means Rojifi must review a ledger used by this request."
           },
           "410": {
             "$ref": "#/components/responses/Error"
@@ -3190,7 +3191,8 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/Error",
+            "description": "Conflict. The money_scope_blocked error code means Rojifi must review a ledger used by this request."
           },
           "410": {
             "$ref": "#/components/responses/Error"
@@ -3408,7 +3410,8 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/Error",
+            "description": "Conflict. The money_scope_blocked error code means Rojifi must review a ledger used by this request."
           },
           "413": {
             "$ref": "#/components/responses/Error"
