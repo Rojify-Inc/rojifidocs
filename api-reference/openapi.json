@@ -817,7 +817,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Update business profile and contact details. If you send directors, send the full list and include each saved director ID. Edits during review return HTTP 409 with customer_under_review."
+        "description": "Update business profile and contact details. Omitted profile and address fields keep their saved values. Use an empty string to clear a profile field that accepts it. The API ignores null and the string \"undefined\" in profile and address fields. If you send directors, send the full list and include each saved director ID. Edits during review return HTTP 409 with customer_under_review."
       }
     },
     "/customers/{id}/documents": {
