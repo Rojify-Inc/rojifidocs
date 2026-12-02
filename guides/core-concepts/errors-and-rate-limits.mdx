@@ -3,10 +3,98 @@ title: "Errors and rate limits"
 description: "Read API errors, request IDs and rate limit headers."
 ---
 
-Check the HTTP status before you use the response. Standard errors can include `error.type`, `error.code` and `error.fields`.
+## Error format
 
-Legacy errors can use a string or another error shape. Save the response request ID when available.
+Every response with HTTP status 400 or more has the same JSON body:
 
-Authenticated traffic counts toward a per-key and a per-tenant budget. The defaults are 120 per key and 600 per tenant per 60 seconds. The service can configure these limits. `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` describe the tighter budget. Reset uses UTC epoch seconds. HTTP 429 means `rate_limited`. Wait for the number of seconds in `Retry-After` before you retry.
+```json
+{
+  "status": "error",
+  "message": "limit must be a whole number from 1 to 100.",
+  "error": {
+    "type": "validation_error",
+    "code": "invalid_limit",
+    "fields": [{ "field": "limit", "code": "invalid_limit" }]
+  },
+  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `status` | Always `error`. |
+| `message` | A short, plain message that you can show to a person. The text can change. Do not use it in your code. |
+| `error.type` | The category of the error. See the table below. |
+| `error.code` | The machine-readable code, in lowercase snake case. Use this field in your code. |
+| `error.fields` | Optional. The fields, query parameters or headers with problems. Each item has `field` and `code`, and can have `message`. Nested fields use dots, for example `source.fee`. |
+| `request_id` | The ID of the request. It is the same as the `X-Request-Id` response header. |
+
+The HTTP status and the body always agree. Server errors (HTTP 5xx) use the code `internal_error` or another code from the list below, and a general message.
+
+## Error types
+
+| `error.type` | HTTP status | What to do |
+| --- | --- | --- |
+| `authentication_error` | 401 | Check the API key and its environment. |
+| `permission_error` | 403 | Check the key scopes, the IP allowlist and the account status. |
+| `validation_error` | 400, 413, 415, 422 | Correct the request. `error.fields` shows the fields when available. |
+| `idempotency_error` | 400, 409 | Send an `Idempotency-Key`, or use a new key for a different body. See [Idempotency](/guides/core-concepts/idempotency). |
+| `not_found` | 404 | Check the ID, the method and the path. |
+| `conflict` | 409, 410 | The resource state does not allow the request, for example an expired quote. |
+| `rate_limit_error` | 429 | Wait for `Retry-After` seconds, then retry. |
+| `provider_error` | 502, 503 | Retry later. |
+| `api_error` | 500, 503 | Retry later. If the error continues, contact support with the `request_id`. |
+
+## Common codes
+
+| `error.code` | Meaning |
+| --- | --- |
+| `authentication_required` | The request has no API key. |
+| `invalid_api_key` | The API key is not valid or was revoked. |
+| `key_environment_mismatch` | The key is for a different environment. |
+| `insufficient_scope` | The key does not have the scope for this request. |
+| `ip_restricted` | The key cannot be used from this IP address. |
+| `tenant_suspended` | Your account cannot create or change resources now. |
+| `idempotency_key_required` | The request needs an `Idempotency-Key` header. |
+| `idempotency_key_reused` | The key was already used with a different body. |
+| `request_in_progress` | A request with the same key is still in progress. |
+| `invalid_request` | The request is not valid. `message` explains why. |
+| `missing_field` | A required field is missing. `error.fields` lists it. |
+| `field_not_allowed` | The body contains a field that this endpoint does not accept. |
+| `invalid_json` | The body is not valid JSON. |
+| `payload_too_large` | The body is too large. |
+| `invalid_limit` | `limit` is not a whole number from 1 to 100. |
+| `page_not_supported` | The list uses cursor pages. Send `cursor`, not `page`. |
+| `invalid_cursor` | The cursor is not valid. Use `next_cursor` from the last page. |
+| `invalid_status`, `invalid_type`, `invalid_customer_id`, `invalid_currency`, `invalid_owner_type` | A list filter is not valid, for example because you sent it more than one time. `error.fields` names the filter. |
+| `not_found` | The resource does not exist. |
+| `route_not_found` | The endpoint does not exist. |
+| `quote_expired` | The quote expired. Create a new quote. |
+| `rate_limited` | Too many requests. |
+| `internal_error` | Rojifi cannot complete the request. |
+
+Rojifi can add new codes. Keep any code that you do not recognize, and use `error.type` and the HTTP status to handle it. The API Reference lists all codes in `x-error-codes`.
+
+## Handle an error
+
+```javascript
+const response = await fetch("https://sandbox.rojifi.com/v1/payouts?limit=50", {
+  headers: { Authorization: `Bearer ${process.env.ROJIFI_API_KEY}` },
+});
+const body = await response.json();
+
+if (!response.ok) {
+  const { type, code, fields } = body.error;
+  console.error(`Rojifi ${response.status} ${type}/${code}: ${body.message}`, fields, body.request_id);
+}
+```
+
+## Request IDs
+
+Each response has an `X-Request-Id` header. Error bodies contain the same value in `request_id`. Save it and send it to support when you ask about a request.
+
+## Rate limits
+
+Authenticated traffic counts toward a per-key and a per-tenant budget. The defaults are 120 per key and 600 per tenant per 60 seconds. The service can configure these limits. `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` describe the tighter budget. Reset uses UTC epoch seconds. HTTP 429 has the code `rate_limited`. Wait for the number of seconds in `Retry-After` before you retry.
 
 See [Authentication](/guides/get-started/authentication) for headers and scopes.

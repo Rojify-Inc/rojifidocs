@@ -5,7 +5,7 @@ description: "Use a sandbox API key and assign the scopes your integration needs
 
 Create and manage API keys in the Rojifi dashboard. A sandbox key starts with `roji_test_`.
 
-Store its secret on your server. Send it directly as `Authorization: Bearer <key>`. The secret appears once when you create or rotate the key. The [health check](/api-reference/health/get-health) needs no key.
+Store its secret on your server. Send `Authorization: Bearer <key>` or `X-API-Key: <key>`. The secret appears once when you create or rotate the key. The [health check](/api-reference/health/get-health) needs no key.
 
 Set `ROJIFI_API_KEY` in your server environment. This Node.js example calls [List currencies](/api-reference/currencies/get-currencies):
 
@@ -16,11 +16,13 @@ const response = await fetch('https://sandbox.rojifi.com/v1/currencies', {
   },
 });
 
+const body = await response.json();
 if (!response.ok) {
-  throw new Error(`Rojifi request failed with HTTP ${response.status}`);
+  // Every error has the same body. Use error.code in your code.
+  throw new Error(`Rojifi ${response.status} ${body.error.code}: ${body.message} (${body.request_id})`);
 }
 
-const { data } = await response.json();
+const { data } = body;
 console.log(data);
 ```
 

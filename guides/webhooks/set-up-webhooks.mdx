@@ -11,10 +11,10 @@ Sandbox also accepts HTTP. The service refuses local and private addresses.
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhooks' \
   -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
   -H 'Content-Type: application/json' \
-  --data '{"url":"https://hooks.example.com/rojifi","events":["customer.verified","deposit.successful"],"status":"active"}'
+  --data '{"url":"https://hooks.example.com/rojifi","events":["customer.verified","deposit.successful"]}'
 ```
 
-Save `data.id` and `data.signing_secret` securely. Each endpoint has its own secret. The API returns it only on creation or rotation. Use [List](/api-reference/webhooks/get-webhooks), [Get](/api-reference/webhooks/get-webhooks-id), [Update](/api-reference/webhooks/patch-webhooks-id) and [Delete endpoint](/api-reference/webhooks/delete-webhooks-id) to manage subscriptions. New endpoints receive matching events created after registration. Use [Send test webhook](/api-reference/webhooks/post-webhooks-id-test) to queue a test.
+New endpoints start in the `active` state. Save `data.id` and `data.signing_secret` securely. Each endpoint has its own secret. The API returns it only on creation or rotation. Use [List](/api-reference/webhooks/get-webhooks), [Get](/api-reference/webhooks/get-webhooks-id), [Update](/api-reference/webhooks/patch-webhooks-id) and [Delete endpoint](/api-reference/webhooks/delete-webhooks-id) to manage subscriptions. New endpoints receive matching events created after registration. Use [Send test webhook](/api-reference/webhooks/post-webhooks-id-test) to queue a test.
 
 ## Event types
 
