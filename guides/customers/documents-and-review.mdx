@@ -7,7 +7,22 @@ After you [create a customer](/guides/customers/create-a-customer), complete the
 
 ## Update the profile and upload documents
 
-Use [Update customer](/api-reference/customers/patch-customers-id) to change contact details and profile fields before approval. Omitted profile and address fields keep their saved values. Send an empty string to clear a profile field that accepts it. The API ignores both JSON `null` and the string `"undefined"` in profile and address fields. If you send `profile.directors`, send the full list and include each saved director’s `id` as `_id`. Send a BVN only when you create a deposit account.
+Use [Update customer](/api-reference/customers/patch-customers-id) to change contact details and profile fields. Edits during review return HTTP 409 with `customer_under_review`. Edits after approval return HTTP 400. A successful edit to a rejected profile returns it to `started`. Omitted profile and address fields keep their saved values. Send an empty string to clear a profile field that accepts it. The API ignores both JSON `null` and the string `"undefined"` in profile and address fields. To change one field in an address, send only that field in the address object. If you send `profile.directors`, send the full list and include each saved director’s `id` as `_id`. The API ignores BVNs in profile updates, including in director records. Send a BVN only when you create a deposit account.
+
+For an existing individual customer, send `profile.firstName`, `profile.lastName`, `profile.middleName` or `profile.dateOfBirth` as strings. You can also send `profile.residentialAddress` with the address fields you want to change. You can omit both business addresses.
+
+For example, this request body changes the middle name and the city. The rest of the profile and address keep their saved values.
+
+```json
+{
+  "profile": {
+    "middleName": "Ada",
+    "residentialAddress": {
+      "city": "Lagos"
+    }
+  }
+}
+```
 
 Use [Upload document](/api-reference/customers/post-customers-id-documents) to send one file at a time. The multipart fields are `file` and `documentType`. The maximum file size is 20 MiB. Use synthetic documents in sandbox.
 

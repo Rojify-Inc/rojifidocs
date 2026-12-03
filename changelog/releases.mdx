@@ -9,6 +9,8 @@ The API returns HTTP 409 with `money_scope_blocked` when Rojifi must review a le
 
 <Update label="Customer profile updates">
 [Update a customer](/api-reference/customers/patch-customers-id) keeps saved profile and address values when you omit the field or send `null` or `"undefined"`. Send an empty string to clear a field that accepts it.
+
+For an existing individual customer, you can update the name, date of birth or residential address and omit the business addresses. See [Documents and review](/guides/customers/documents-and-review).
 </Update>
 
 <Update label="Business customers and director BVNs">
