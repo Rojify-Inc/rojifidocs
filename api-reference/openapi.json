@@ -807,8 +807,278 @@
                     "description": "The new customer phone number, if you supply one."
                   },
                   "profile": {
-                    "$ref": "#/components/schemas/BusinessCustomerProfileInput",
-                    "description": "The business details to update."
+                    "type": "object",
+                    "required": [],
+                    "description": "The profile fields to update. Omitted fields keep their saved values. The API ignores null and the string \"undefined\" in profile and address fields. Edits during review return HTTP 409. Approved profiles cannot be edited directly.",
+                    "additionalProperties": false,
+                    "properties": {
+                      "companyName": {
+                        "type": "string",
+                        "description": "The company's name, if supplied."
+                      },
+                      "tradingName": {
+                        "type": "string",
+                        "description": "The name the business trades under, if supplied."
+                      },
+                      "registrationNumber": {
+                        "type": "string",
+                        "description": "The business registration number, if supplied."
+                      },
+                      "businessEntityType": {
+                        "type": "string",
+                        "description": "The business entity type that Rojifi checks first during verification."
+                      },
+                      "legalForm": {
+                        "type": "string",
+                        "description": "The business legal form that Rojifi uses for verification when the business entity type is empty."
+                      },
+                      "incorporationCountry": {
+                        "type": "string",
+                        "description": "The country where the company is incorporated, if supplied."
+                      },
+                      "dateOfIncorporation": {
+                        "type": "string",
+                        "description": "The incorporation date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
+                      },
+                      "registrationDate": {
+                        "type": "string",
+                        "description": "The registration date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
+                      },
+                      "taxIdentificationNumber": {
+                        "type": "string",
+                        "description": "The business tax identification number, if supplied."
+                      },
+                      "businessIndustryType": {
+                        "type": "string",
+                        "description": "The industry the business reports, if supplied."
+                      },
+                      "website": {
+                        "type": "string",
+                        "description": "The company website address, if supplied."
+                      },
+                      "registeredAddress": {
+                        "$ref": "#/components/schemas/Address",
+                        "description": "The company's registered address, if supplied."
+                      },
+                      "actualOperationsAddress": {
+                        "$ref": "#/components/schemas/Address",
+                        "description": "The address where the company does business, if supplied."
+                      },
+                      "directors": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "firstName": {
+                              "type": "string",
+                              "description": "The person's first name, if supplied."
+                            },
+                            "lastName": {
+                              "type": "string",
+                              "description": "The person's last name, if supplied."
+                            },
+                            "dateOfBirth": {
+                              "type": "string",
+                              "description": "The person's birth date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
+                            },
+                            "nationality": {
+                              "type": "string",
+                              "description": "The person's nationality, if supplied."
+                            },
+                            "idNumber": {
+                              "type": "string",
+                              "description": "The number on the identity document, if supplied."
+                            },
+                            "isDirector": {
+                              "type": "boolean",
+                              "description": "Whether the person is a director, if recorded."
+                            },
+                            "isUBO": {
+                              "type": "boolean",
+                              "description": "Whether the person ultimately owns or controls the company, if recorded."
+                            },
+                            "middleName": {
+                              "type": "string",
+                              "description": "The person's middle name, if supplied."
+                            },
+                            "email": {
+                              "type": "string",
+                              "description": "The person's email address, if supplied."
+                            },
+                            "jobTitle": {
+                              "type": "string",
+                              "description": "The person's job title, if supplied."
+                            },
+                            "role": {
+                              "type": "string",
+                              "description": "The person's role in the company, if recorded."
+                            },
+                            "gender": {
+                              "type": "string",
+                              "description": "The gender the person reports, if supplied."
+                            },
+                            "phoneCode": {
+                              "type": "string",
+                              "description": "The country calling code for the person's phone number, if supplied."
+                            },
+                            "phoneNumber": {
+                              "type": "string",
+                              "description": "The person's phone number, if supplied."
+                            },
+                            "idType": {
+                              "type": "string",
+                              "description": "The type of identity document, if supplied."
+                            },
+                            "ssn": {
+                              "type": "string",
+                              "description": "The person's Social Security number, if supplied."
+                            },
+                            "issuedCountry": {
+                              "type": "string",
+                              "description": "The country that issues the identity document, if supplied."
+                            },
+                            "streetAddress": {
+                              "type": "string",
+                              "description": "The person's street address, if supplied."
+                            },
+                            "city": {
+                              "type": "string",
+                              "description": "The city in the address, if supplied."
+                            },
+                            "state": {
+                              "type": "string",
+                              "description": "The state or region in the address, if supplied."
+                            },
+                            "postalCode": {
+                              "type": "string",
+                              "description": "The postal code in the address, if supplied."
+                            },
+                            "country": {
+                              "type": "string",
+                              "description": "The country in the address, if supplied."
+                            },
+                            "isShareholder": {
+                              "type": "boolean",
+                              "description": "Whether the person is a shareholder, if recorded."
+                            },
+                            "isBusinessContact": {
+                              "type": "boolean",
+                              "description": "Whether the person is a contact for the company, if recorded."
+                            },
+                            "shareholderPercentage": {
+                              "type": "number",
+                              "description": "The person's share of ownership as a percentage from 0 to 100, if recorded."
+                            },
+                            "sourceOfWealthExplanation": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "The explanations the person gives for their sources of wealth, if supplied."
+                            },
+                            "issueDate": {
+                              "type": "string",
+                              "description": "The identity document issue date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
+                            },
+                            "expiryDate": {
+                              "type": "string",
+                              "description": "The identity document expiry date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
+                            },
+                            "_id": {
+                              "type": "string",
+                              "description": "The saved director ID. Use the director’s id from the customer response when you edit that director."
+                            }
+                          },
+                          "required": [],
+                          "additionalProperties": false
+                        },
+                        "description": "The people associated with the company, such as directors or beneficial owners, if recorded."
+                      },
+                      "companyActivity": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The activities the company reports, if supplied."
+                      },
+                      "sourceOfWealth": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The sources of wealth the company reports, if supplied."
+                      },
+                      "anticipatedSourceOfFunds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The expected sources of the company's funds, if supplied."
+                      },
+                      "countriesOfOperations": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The countries where the company does business, if supplied."
+                      },
+                      "shareCapital": {
+                        "type": "number",
+                        "description": "A value that you supply without a currency or unit set by Rojifi."
+                      },
+                      "lastYearTurnover": {
+                        "type": "number",
+                        "description": "A value that you supply without a currency or unit set by Rojifi."
+                      },
+                      "companyAssets": {
+                        "type": "number",
+                        "description": "A value that you supply without a currency or unit set by Rojifi."
+                      },
+                      "expectedMonthlyInboundFiatPayments": {
+                        "type": "number",
+                        "description": "A value that you supply without a currency or unit set by Rojifi."
+                      },
+                      "expectedMonthlyOutboundFiatPayments": {
+                        "type": "number",
+                        "description": "A value that you supply without a currency or unit set by Rojifi."
+                      },
+                      "taxIdentificationNumberVerified": {
+                        "type": "boolean",
+                        "description": "Whether the business tax identification number is verified, if recorded."
+                      },
+                      "actualOperationsAndRegisteredAddressesMatch": {
+                        "type": "boolean",
+                        "description": "Whether the company's place of business and registered address are the same, if recorded."
+                      },
+                      "companyProvideRegulatedFinancialServices": {
+                        "type": "boolean",
+                        "description": "Whether the company provides regulated financial services, if recorded."
+                      },
+                      "directorOrBeneficialOwnerIsPEPOrUSPerson": {
+                        "type": "boolean",
+                        "description": "Whether a director or beneficial owner is a politically exposed person or a US person, if recorded."
+                      },
+                      "firstName": {
+                        "type": "string",
+                        "description": "The individual customer’s first name."
+                      },
+                      "lastName": {
+                        "type": "string",
+                        "description": "The individual customer’s last name."
+                      },
+                      "middleName": {
+                        "type": "string",
+                        "description": "The individual customer’s middle name. Send an empty string to clear it."
+                      },
+                      "dateOfBirth": {
+                        "type": "string",
+                        "description": "The individual customer’s date of birth. This endpoint stores the value as text."
+                      },
+                      "residentialAddress": {
+                        "$ref": "#/components/schemas/Address",
+                        "description": "The individual customer’s home address. Send only the address fields you want to change."
+                      }
+                    }
                   }
                 },
                 "required": []
