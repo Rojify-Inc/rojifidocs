@@ -88,6 +88,8 @@ spec.components.schemas = Object.fromEntries(Object.entries(schemas).map(([name,
 }));
 
 const publicDescriptions = new Map([
+  ['Conflict. MONEY_SCOPE_BLOCKED means a ledger used by this operation requires review.',
+    'Conflict. The money_scope_blocked error code means Rojifi must review a ledger used by this request.'],
   ['Send only the fields that you want to change. Tenant edits during review return HTTP 409 with customer_under_review.',
     'Send only the fields that you want to change. If you edit a customer during review, the API returns HTTP 409 with customer_under_review.'],
   ['Rojifi onboarding review status. Submitted means the record is complete and ready for the tenant to submit for review.',
