@@ -7,8 +7,17 @@ Delivery is at least once. Events can arrive out of order, including during retr
 
 Use the resource read endpoint when you need the current state. The event body and `evt_` ID stay the same on retry. The signature timestamp is fresh for each attempt.
 
-Network errors, timeouts, HTTP 408, 429 and 5xx retry with exponential backoff and jitter, with a delay capped at one hour. Other 4xx responses stop after three such responses. The retry window lasts up to 72 hours. A disabled or removed endpoint stops pending delivery.
+Rojifi retries temporary delivery failures with increasing delays. The retry window lasts up to 72 hours. Delete the webhook to stop pending deliveries.
 
-Use [List deliveries](/api-reference/webhooks/get-webhooks-deliveries) to find a delivery ID. [Resend delivery](/api-reference/webhooks/post-webhooks-deliveries-id-resend) returns HTTP 200 when it queues a failed or delivered attempt for a new 72-hour window with the same event ID. When the delivery service manages retries, the endpoint must still subscribe to the event and at least one attempt must exist. Retry a resend request if HTTP 409 returns `webhook_update_in_progress`. Use [List events](/api-reference/events/get-events) to retrieve the original event bodies for reconciliation.
+Find the event with `GET /events` or read it with `GET /events/{id}`. The `webhook` field gives the status of the latest delivery. It can also include the HTTP status, the number of attempts and the time of the last attempt. [List events](/api-reference/events/get-events) · [Get an event](/api-reference/events/get-event)
+
+Send the event ID in the body of `POST /webhook/resend`. HTTP 200 confirms that Rojifi queued the resend. The webhook needs a delivery record for the event. An event that is still in progress can return HTTP 409 with code `delivery_not_resendable`. If the code is `webhook_update_in_progress`, retry after the update completes. [Resend an event](/api-reference/webhooks/post-webhook-resend)
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhook/resend' \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -H 'Content-Type: application/json' \
+  --data '{"event_id":"evt_0123456789abcdef0123456789abcdef"}'
+```
 
 See [event types](/guides/webhooks/set-up-webhooks#event-types) for resource snapshots.
