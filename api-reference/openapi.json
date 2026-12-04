@@ -2850,7 +2850,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Create a China payout to a beneficiary at the price of a payout quote. Save the payout ID to upload a document for review.",
+        "description": "Create a China payout with a payout quote and a purpose code. To retrieve a saved payout, repeat the original request with the same idempotency key, even if it had no purpose code.",
         "x-response-format": "legacy",
         "requestBody": {
           "required": true,
@@ -3041,7 +3041,7 @@
           "payouts"
         ],
         "summary": "Upload a payout document",
-        "description": "Upload an invoice or contract while a China payout is in documents_required or in_review. If the result is UNKNOWN, upload the file again.",
+        "description": "Upload an invoice or contract while a China payout is in documents_required or in_review. Uploads are available in the sandbox pilot. If the result is UNKNOWN, upload again. Five unconfirmed attempts in 24 hours stop new attempts for that payout until the limit clears.",
         "security": [
           {
             "ApiKey": []
@@ -5450,7 +5450,7 @@
               "payout.cancelled",
               "ping.test"
             ],
-            "description": "The change or action that causes the event.\n\n- `customer.created`: Rojifi creates the customer.\n- `customer.updated`: Customer details or status change.\n- `customer.under_review`: Rojifi reviews the customer.\n- `customer.verified`: Customer verification succeeds.\n- `customer.rejected`: Rojifi rejects the customer review or verification.\n- `customer.action_required`: Customer verification needs more information or action.\n- `deposit.successful`: The deposit completes.\n- `beneficiary.created`: Rojifi creates the beneficiary.\n- `beneficiary.updated`: Beneficiary details or status change.\n- `beneficiary.deleted`: Rojifi deletes the beneficiary.\n- `payout.created`: Rojifi creates the payout.\n- `payout.documents_required`: The payout needs a confirmed document or a reason.\n- `payout.in_review`: The payout has a reason and a confirmed document.\n- `payout.rejected`: Rojifi rejected the payout and returned its funds.\n- `payout.collection_failed`: Rojifi cannot collect the funds for the payout.\n- `payout.accepted`: The payout is accepted for processing.\n- `payout.reconciliation_required`: Rojifi needs to confirm the payout or its funding.\n- `payout.refunded`: Rojifi issues a refund for the payout.\n- `payout.returned`: Funds from the payout return to Rojifi.\n- `payout.awaiting_execution`: The payout has funds and waits to be sent.\n- `payout.completed`: The payout completes.\n- `payout.failed`: The payout fails.\n- `payout.reversed`: The payout is reversed.\n- `payout.cancelled`: The payout is cancelled.\n- `ping.test`: Rojifi sends a webhook test."
+            "description": "The change or action that causes the event.\n\n- `customer.created`: Rojifi creates the customer.\n- `customer.updated`: Customer details or status change.\n- `customer.under_review`: Rojifi reviews the customer.\n- `customer.verified`: Customer verification succeeds.\n- `customer.rejected`: Rojifi rejects the customer review or verification.\n- `customer.action_required`: Customer verification needs more information or action.\n- `deposit.successful`: The deposit completes.\n- `beneficiary.created`: Rojifi creates the beneficiary.\n- `beneficiary.updated`: Beneficiary details or status change.\n- `beneficiary.deleted`: Rojifi deletes the beneficiary.\n- `payout.created`: Rojifi creates the payout.\n- `payout.documents_required`: The payout needs a confirmed document or a reason.\n- `payout.in_review`: The payout has a reason and a confirmed document.\n- `payout.rejected`: Rojifi rejected the payout during review and returned the held funds.\n- `payout.collection_failed`: Rojifi cannot collect the funds for the payout.\n- `payout.accepted`: The payout is accepted for processing.\n- `payout.reconciliation_required`: Rojifi needs to confirm the payout or its funding.\n- `payout.refunded`: Rojifi issues a refund for the payout.\n- `payout.returned`: Funds from the payout return to Rojifi.\n- `payout.awaiting_execution`: The payout has funds and waits to be sent.\n- `payout.completed`: The payout completes.\n- `payout.failed`: The payout fails.\n- `payout.reversed`: The payout is reversed.\n- `payout.cancelled`: The payout is cancelled.\n- `ping.test`: Rojifi sends a webhook test."
           },
           "environment": {
             "enum": [
@@ -5622,7 +5622,16 @@
           },
           "reason": {
             "type": "string",
-            "description": "The reason code sent with a payout rejection."
+            "description": "The reason code on a saved event that used the earlier event format."
+          },
+          "reasonCode": {
+            "enum": [
+              "DOCUMENTS_INVALID",
+              "RECEIVER_INVALID",
+              "COMPLIANCE_REJECTED",
+              "OTHER"
+            ],
+            "description": "The reason Rojifi rejected the payout during review."
           },
           "funds_returned": {
             "$ref": "#/components/schemas/Amount",
@@ -5661,13 +5670,16 @@
           "chinaPayoutIssue": {
             "enum": [
               null,
+              "ADDRESS_REQUIRED",
+              "NO_CHECKER_CUSTOMER",
               "receiver_not_registered",
               "registration_pending",
               "receiver_mismatch",
               "registration_unconfirmed",
-              "registration_failed"
+              "registration_failed",
+              "CHECKER_REGISTRATION_FAILED"
             ],
-            "description": "The reason the China beneficiary is not ready. Null for ready beneficiaries and beneficiaries outside China."
+            "description": "The reason the China beneficiary is not ready. ADDRESS_REQUIRED means the receiver must provide a street address, city, postal code, and country CN. NO_CHECKER_CUSTOMER means the linked customer is not set up for China payouts. Null for ready beneficiaries and beneficiaries outside China."
           }
         },
         "required": [
@@ -6108,13 +6120,16 @@
           "chinaPayoutIssue": {
             "enum": [
               null,
+              "ADDRESS_REQUIRED",
+              "NO_CHECKER_CUSTOMER",
               "receiver_not_registered",
               "registration_pending",
               "receiver_mismatch",
               "registration_unconfirmed",
-              "registration_failed"
+              "registration_failed",
+              "CHECKER_REGISTRATION_FAILED"
             ],
-            "description": "The reason the China beneficiary is not ready. Null for ready beneficiaries and beneficiaries outside China."
+            "description": "The reason the China beneficiary is not ready. ADDRESS_REQUIRED means the receiver must provide a street address, city, postal code, and country CN. NO_CHECKER_CUSTOMER means the linked customer is not set up for China payouts. Null for ready beneficiaries and beneficiaries outside China."
           }
         },
         "required": [

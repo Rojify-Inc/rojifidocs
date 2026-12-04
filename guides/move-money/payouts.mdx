@@ -3,7 +3,7 @@ title: "Payouts"
 description: "Use a quote to place and track a China payout order."
 ---
 
-The China corridor requires tenant entitlement and a price. It uses USD source funds, CNY pricing and USD delivery.
+The China payout review flow is available as a **sandbox pilot**. The corridor requires tenant entitlement and a price. It uses USD source funds, CNY pricing and USD delivery.
 
 [List currencies](/api-reference/currencies/get-currencies) shows whether payout quotes are enabled for the tenant.
 
@@ -23,9 +23,19 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts' \
 
 A successful request reserves funds in the customer wallet and queues the order. Collection and execution are separate. Execution requires Rojifi Operations. Save the `txn_` ID and use [Get payout](/api-reference/payouts/get-payouts-id), [List payouts](/api-reference/payouts/get-payouts), or [payout events](/guides/webhooks/event-types/payout-events) to track it. A completed payout can have a [PDF receipt](/api-reference/payouts/get-payouts-id-receipt).
 
+## Check beneficiary readiness
+
+Use `chinaPayoutReady` to check if the current beneficiary details are ready for a China payout. If it is false, check `chinaPayoutIssue`.
+
+| Issue | What it means |
+| --- | --- |
+| `ADDRESS_REQUIRED` | Add the recipient’s street address, city and postal code with country `CN`. |
+| `NO_CHECKER_CUSTOMER` | The linked customer needs to complete setup for China payouts. |
+| `registration_unconfirmed` | Rojifi could not confirm the registration attempt. Check [Get beneficiary](/api-reference/beneficiaries/get-beneficiaries-id) or wait for a [beneficiary update](/guides/webhooks/event-types/beneficiary-events#beneficiary-updated). |
+
 ## Upload an invoice or contract
 
-A China payout starts in `documents_required`. Use [Upload a payout document](/api-reference/payouts/post-payouts-id-documents) with a key that has `money:write` scope. Send `documentType` as `INVOICE` or `CONTRACT`. Send a PDF, JPEG or PNG of up to 10,000,000 bytes.
+A China payout starts in `documents_required`. In the sandbox pilot, use [Upload a payout document](/api-reference/payouts/post-payouts-id-documents) with a key that has `money:write` scope. Send `documentType` as `INVOICE` or `CONTRACT`. Send a PDF, JPEG or PNG of up to 10,000,000 bytes.
 
 ```bash
 curl --fail-with-body "https://sandbox.rojifi.com/v1/payouts/${PAYOUT_ID}/documents" \
@@ -36,7 +46,7 @@ curl --fail-with-body "https://sandbox.rojifi.com/v1/payouts/${PAYOUT_ID}/docume
 
 With a confirmed document and a saved purpose, the payout changes to `in_review`. You can add documents while the payout is in `documents_required` or `in_review`. Get or list payouts to see `purposeCode` and each upload result in `documents`. List payouts accepts both status values as filters.
 
-If an upload returns `UNKNOWN`, upload the file again. If a payout has five unconfirmed attempts in 24 hours, further uploads return HTTP 429 with `checker_document_upload_retry_limit`. An unconfirmed upload does not satisfy the document requirement.
+If an upload returns `UNKNOWN`, upload the file again. Only a confirmed file satisfies the document requirement. After five unconfirmed attempts for the same payout in 24 hours, further uploads return HTTP 429 with `checker_document_upload_retry_limit` until the limit clears. The limit includes uploads by your team and Rojifi staff.
 
 A reservation refund releases the original reservation and can emit `payout.refunded`. A settled return is a linked credit that leaves the original payout status intact and can emit `payout.returned`. The public API reports these events. Refund and return initiation are handled by Rojifi.
 
