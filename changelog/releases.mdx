@@ -3,6 +3,12 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
+<Update label="China payout sandbox pilot">
+New China payouts in the sandbox pilot require `purposeCode`: `PAYMENT_FOR_PHYSICAL_GOODS` or `OTHER`. Eligible payouts accept invoice and contract uploads while `documents_required` or `in_review`. See [Payouts](/guides/move-money/payouts) for the flow and upload limits.
+
+Webhook resends can return `webhook_update_in_progress` while an endpoint update is in progress. Retry after the update completes. See [Retries and replay](/guides/webhooks/retries-and-replay).
+</Update>
+
 <Update label="Ledger review errors">
 The API returns HTTP 409 with `money_scope_blocked` when Rojifi must review a ledger used by a request. Contact support with the `request_id`.
 </Update>

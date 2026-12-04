@@ -3,13 +3,13 @@ title: "Payouts"
 description: "Use a quote to place and track a China payout order."
 ---
 
-The China corridor requires tenant entitlement and a price. It uses USD source funds, CNY pricing and USD delivery.
+New China payouts are available only to tenants in the sandbox pilot. The corridor requires tenant entitlement and a price. It uses USD source funds, CNY pricing and USD delivery.
 
 [List currencies](/api-reference/currencies/get-currencies) shows whether payout quotes are enabled for the tenant.
 
 1. Use [Create beneficiary](/api-reference/beneficiaries/post-beneficiaries) to save the recipient. Supply `name`, `bankName` and `accountNumber`. For this corridor use `currency: "CNY"` and `country: "CN"`. Include `customerId` if you want to bind the beneficiary to that customer. Use [List](/api-reference/beneficiaries/get-beneficiaries), [Get](/api-reference/beneficiaries/get-beneficiaries-id), [Update](/api-reference/beneficiaries/put-beneficiaries-id) or [Delete beneficiary](/api-reference/beneficiaries/delete-beneficiaries-id) to manage saved records.
 2. Request a payout quote with `purpose: "payout"`, `source_currency: "USD"`, `target_currency: "CNY"`, the customer in `customer_id` and the saved beneficiary in `beneficiary_id`. The quote returns `price_amount` in CNY and `exchange_rate` as a decimal string in CNY per USD. The `target_amount` field also shows the CNY price. `delivery_amount` is the USD principal. The fee is separate and in USD.
-3. Use [Create payout](/api-reference/payouts/post-payouts) with `customerId`, `quoteId`, the same `beneficiaryId` and a `source` object. Set `source.currency` to `USD` and `source.amount` to the quoted USD source principal in major units. The destination must match the quote. The API also accepts an inline bank snapshot that matches a quote created for that snapshot.
+3. Use [Create payout](/api-reference/payouts/post-payouts) with `customerId`, `quoteId`, the same `beneficiaryId` a `purposeCode` (`PAYMENT_FOR_PHYSICAL_GOODS` or `OTHER`) and a `source` object. Set `source.currency` to `USD` and `source.amount` to the quoted USD source principal in major units. The destination must match the quote. The API also accepts an inline bank snapshot that matches a quote created for that snapshot.
 
 This example assumes the quote's `source_amount.value` is `10000` USD cents. Set `QUOTE_ID` and `BENEFICIARY_ID` to the values for your payout.
 
@@ -18,10 +18,25 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts' \
   -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
   -H 'Idempotency-Key: payout-001' \
   -H 'Content-Type: application/json' \
-  --data "{\"customerId\":\"${CUSTOMER_ID}\",\"quoteId\":\"${QUOTE_ID}\",\"beneficiaryId\":\"${BENEFICIARY_ID}\",\"source\":{\"currency\":\"USD\",\"amount\":100}}"
+  --data "{\"customerId\":\"${CUSTOMER_ID}\",\"quoteId\":\"${QUOTE_ID}\",\"beneficiaryId\":\"${BENEFICIARY_ID}\",\"purposeCode\":\"PAYMENT_FOR_PHYSICAL_GOODS\",\"source\":{\"currency\":\"USD\",\"amount\":100}}"
 ```
 
 A successful request reserves funds in the customer wallet and queues the order. Collection and execution are separate. Execution requires Rojifi Operations. Save the `txn_` ID and use [Get payout](/api-reference/payouts/get-payouts-id), [List payouts](/api-reference/payouts/get-payouts), or [payout events](/guides/webhooks/event-types/payout-events) to track it. A completed payout can have a [PDF receipt](/api-reference/payouts/get-payouts-id-receipt).
+
+## Supply payout documents
+
+If the payout is `documents_required` or `in_review`, use [Upload a payout document](/api-reference/payouts/post-payouts-id-documents) with `money:write`. Send multipart fields `documentType` (`INVOICE` or `CONTRACT`) and `file` (PDF, JPEG or PNG, up to 10,000,000 bytes).
+
+```bash
+curl --fail-with-body "https://sandbox.rojifi.com/v1/payouts/${PAYOUT_ID}/documents" \
+  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -F 'documentType=INVOICE' \
+  -F 'file=@invoice.pdf'
+```
+
+The upload returns `CONFIRMED` when receipt of the file is confirmed, or `UNKNOWN` when you can upload it again. Five unconfirmed attempts within 24 hours stop new attempts for that payout until the limit clears. An uploaded document does not mean the payment is complete; keep checking the payout status. The `collection_pending` list filter includes both `documents_required` and `in_review`.
+
+To retrieve an existing payout after a create request times out, repeat the original request with the same idempotency key. This also works for older requests that did not include a purpose code. Do not create a second payout to resolve an uncertain outcome.
 
 A reservation refund releases the original reservation and can emit `payout.refunded`. A settled return is a linked credit that leaves the original payout status intact and can emit `payout.returned`. The public API reports these events. Refund and return initiation are handled by Rojifi.
 
