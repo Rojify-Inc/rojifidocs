@@ -2822,7 +2822,8 @@
             "$ref": "#/components/responses/Error"
           },
           "403": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/Error",
+            "description": "Forbidden. For a new payout outside the sandbox pilot, the error code is china_payout_not_available."
           },
           "404": {
             "$ref": "#/components/responses/Error"
@@ -2850,7 +2851,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Create a China payout with a payout quote and a purpose code. To retrieve a saved payout, repeat the original request with the same idempotency key, even if it had no purpose code.",
+        "description": "Create a China payout with a payout quote and a purpose code. Only tenants in the sandbox pilot can create new payouts. To retrieve a saved payout, repeat the original request with the same idempotency key, even if it had no purpose code.",
         "x-response-format": "legacy",
         "requestBody": {
           "required": true,

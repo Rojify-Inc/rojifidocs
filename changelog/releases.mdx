@@ -3,6 +3,10 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
+<Update label="China payout availability">
+New China payouts are available only to tenants in the sandbox pilot. Outside the pilot, the API returns HTTP 403 with `china_payout_not_available` before it reserves funds. See [Payouts](/guides/move-money/payouts).
+</Update>
+
 <Update label="China payout review sandbox pilot">
 China payout creation requires `purposeCode` in the sandbox pilot. Upload an invoice or contract and track `documents_required` and `in_review` through payout responses and webhooks. Five unconfirmed attempts per payout in 24 hours pause further uploads.
 

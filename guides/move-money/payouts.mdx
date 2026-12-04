@@ -3,11 +3,11 @@ title: "Payouts"
 description: "Use a quote to place and track a China payout order."
 ---
 
-The China payout review flow is available as a **sandbox pilot**. The corridor requires tenant entitlement and a price. It uses USD source funds, CNY pricing and USD delivery.
+Only tenants in the **sandbox pilot** can create China payouts. A new request outside the pilot returns HTTP 403 with `china_payout_not_available` before funds are reserved. The corridor requires tenant entitlement and a price. It uses USD source funds, CNY pricing and USD delivery.
 
 [List currencies](/api-reference/currencies/get-currencies) shows whether payout quotes are enabled for the tenant.
 
-1. Use [Create beneficiary](/api-reference/beneficiaries/post-beneficiaries) to save the recipient. Supply `name`, `bankName` and `accountNumber`. For this corridor use `currency: "CNY"` and `country: "CN"`. Send the funding customer’s `customerId` when you create a beneficiary for that customer. Rojifi schedules China beneficiary registration after saving the details. Check `chinaPayoutReady` and `chinaPayoutIssue` on the beneficiary to track registration. Use [List](/api-reference/beneficiaries/get-beneficiaries), [Get](/api-reference/beneficiaries/get-beneficiaries-id), [Update](/api-reference/beneficiaries/put-beneficiaries-id) or [Delete beneficiary](/api-reference/beneficiaries/delete-beneficiaries-id) to manage saved records.
+1. Use [Create beneficiary](/api-reference/beneficiaries/post-beneficiaries) to save the recipient. Supply `name`, `bankName`, `accountNumber` and the receiver’s address. For this corridor use `currency: "CNY"` and `country: "CN"`. Send the funding customer’s `customerId` when you create a beneficiary for that customer. Rojifi schedules China beneficiary registration after saving the details. Check `chinaPayoutReady` and `chinaPayoutIssue` on the beneficiary to track registration. Use [List](/api-reference/beneficiaries/get-beneficiaries), [Get](/api-reference/beneficiaries/get-beneficiaries-id), [Update](/api-reference/beneficiaries/put-beneficiaries-id) or [Delete beneficiary](/api-reference/beneficiaries/delete-beneficiaries-id) to manage saved records.
 2. Request a payout quote with `purpose: "payout"`, `source_currency: "USD"`, `target_currency: "CNY"`, the customer in `customer_id` and the saved beneficiary in `beneficiary_id`. The quote returns `price_amount` in CNY and `exchange_rate` as a decimal string in CNY per USD. The `target_amount` field also shows the CNY price. `delivery_amount` is the USD principal. The fee is separate and in USD.
 3. Use [Create payout](/api-reference/payouts/post-payouts) with `customerId`, `quoteId`, the same `beneficiaryId` and a `source` object. Set `purposeCode` to `PAYMENT_FOR_PHYSICAL_GOODS` or `OTHER`. Set `source.currency` to `USD` and `source.amount` to the quoted USD source principal in major units. The destination must match the quote. The API also accepts an inline bank snapshot that matches a quote created for that snapshot.
 
@@ -29,7 +29,7 @@ Use `chinaPayoutReady` to check if the current beneficiary details are ready for
 
 | Issue | What it means |
 | --- | --- |
-| `ADDRESS_REQUIRED` | Add the recipient’s street address, city and postal code with country `CN`. |
+| `ADDRESS_REQUIRED` | [Update the beneficiary](/api-reference/beneficiaries/put-beneficiaries-id) with the recipient’s street address, city and postal code. Set `address.country` to `CN`. Save the address before you create the payout. |
 | `NO_CHECKER_CUSTOMER` | The linked customer needs to complete setup for China payouts. |
 | `registration_unconfirmed` | Rojifi could not confirm the registration attempt. Check [Get beneficiary](/api-reference/beneficiaries/get-beneficiaries-id) or wait for a [beneficiary update](/guides/webhooks/event-types/beneficiary-events#beneficiary-updated). |
 
