@@ -25,6 +25,18 @@ Use `data.id` with [Get payout](/api-reference/payouts/get-payouts-id). A curren
 
 Rojifi admitted the payout order and reserved funds.
 
+## `payout.documents_required`
+
+The China payout needs a confirmed document or a saved purpose. Use [Upload a payout document](/api-reference/payouts/post-payouts-id-documents) to add an invoice or contract.
+
+## `payout.in_review`
+
+The China payout has a confirmed document and a saved purpose. Rojifi can review it.
+
+## `payout.rejected`
+
+Rojifi rejected the China payout before execution and returned the funds to the customer wallet. Read `data.reason` for the reason code and `data.funds_returned` for the USD amount returned in cents. The payout status is `cancelled`.
+
 ## `payout.collection_failed`
 
 Collection for the order failed.
