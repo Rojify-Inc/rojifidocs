@@ -1771,7 +1771,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Save the bank details of a person or business that you want to pay. You can then use the beneficiary in a quote or a payout."
+        "description": "Save the bank details of a person or business that you want to pay. You can then use the beneficiary in a quote or a payout. Rojifi schedules registration for beneficiaries in China."
       }
     },
     "/beneficiaries/{id}": {
@@ -1932,7 +1932,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Change the saved bank or contact details of a beneficiary. Send only the fields that you want to change."
+        "description": "Change the saved bank or contact details of a beneficiary. Send only the fields that you want to change. If the beneficiary is in China, Rojifi schedules registration for the changed details."
       },
       "delete": {
         "operationId": "delete_beneficiaries_id",
@@ -2565,7 +2565,7 @@
           {
             "name": "status",
             "in": "query",
-            "description": "Return only payouts with this status. The value is not case sensitive.",
+            "description": "Return only payouts with this status. The value is not case sensitive. The collection_pending filter includes both documents_required and in_review.",
             "schema": {
               "type": "string",
               "enum": [
@@ -2583,7 +2583,9 @@
                 "held",
                 "ngn_received",
                 "payout_processing",
-                "reconciliation_required"
+                "reconciliation_required",
+                "documents_required",
+                "in_review"
               ]
             }
           }
@@ -2820,7 +2822,8 @@
             "$ref": "#/components/responses/Error"
           },
           "403": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/Error",
+            "description": "Forbidden. For a new payout outside the sandbox pilot, the error code is china_payout_not_available."
           },
           "404": {
             "$ref": "#/components/responses/Error"
@@ -2848,7 +2851,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Create a payout to a beneficiary at the price of a payout quote. Rojifi reserves the funds and queues collection. Subscribe to payout events to track its progress.",
+        "description": "Create a China payout with a payout quote and a purpose code. Only tenants in the sandbox pilot can create new payouts. To retrieve a saved payout, repeat the original request with the same idempotency key, even if it had no purpose code.",
         "x-response-format": "legacy",
         "requestBody": {
           "required": true,
@@ -2859,7 +2862,8 @@
                 "required": [
                   "customerId",
                   "quoteId",
-                  "source"
+                  "source",
+                  "purposeCode"
                 ],
                 "properties": {
                   "customerId": {
@@ -2931,6 +2935,9 @@
                     },
                     "required": [],
                     "description": "The bank details for the payout, which must match the quote."
+                  },
+                  "purposeCode": {
+                    "$ref": "#/components/schemas/ChinaPayoutPurpose"
                   }
                 },
                 "description": "The API rejects source.fee, destination.amount and autoExecute.",
@@ -3025,6 +3032,210 @@
           }
         },
         "description": "Get one payout and its status.",
+        "x-response-format": "legacy"
+      }
+    },
+    "/payouts/{id}/documents": {
+      "post": {
+        "operationId": "post_payouts_id_documents",
+        "tags": [
+          "payouts"
+        ],
+        "summary": "Upload a payout document",
+        "description": "Upload an invoice or contract while a China payout is in documents_required or in_review. Uploads are available in the sandbox pilot. If the result is UNKNOWN, upload again. Five unconfirmed attempts in 24 hours stop new attempts for that payout until the limit clears.",
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "ApiKeyHeader": []
+          }
+        ],
+        "x-required-scopes": [
+          "money:write"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The public transaction ID of the payout.",
+            "schema": {
+              "$ref": "#/components/schemas/TransactionId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "documentType"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "A PDF, JPEG or PNG file up to 10,000,000 bytes."
+                  },
+                  "documentType": {
+                    "type": "string",
+                    "enum": [
+                      "INVOICE",
+                      "CONTRACT"
+                    ],
+                    "description": "The type of document."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "success",
+                      "description": "The result of the request, always `success`."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "A short message about the result of the request."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PayoutDocument",
+                      "description": "The result of the upload."
+                    },
+                    "code": {
+                      "const": 200,
+                      "description": "The success code in the body, always 200."
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "The response ID for support."
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "description": "The UTC response time in US month/day/year and 24-hour time format."
+                    },
+                    "help": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The contact addresses for support."
+                    },
+                    "docs": {
+                      "type": "string",
+                      "description": "The URL of the documentation."
+                    },
+                    "version": {
+                      "type": "string",
+                      "description": "The response version."
+                    },
+                    "copyright": {
+                      "type": "object",
+                      "properties": {
+                        "year": {
+                          "type": "string",
+                          "description": "The copyright years."
+                        },
+                        "holder": {
+                          "type": "string",
+                          "description": "The copyright holder."
+                        },
+                        "license": {
+                          "type": "string",
+                          "description": "The name of the license."
+                        },
+                        "licenseUrl": {
+                          "type": "string",
+                          "description": "The URL of the license."
+                        }
+                      },
+                      "required": [
+                        "year",
+                        "holder",
+                        "license",
+                        "licenseUrl"
+                      ],
+                      "description": "The copyright and license information."
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
         "x-response-format": "legacy"
       }
     },
@@ -4170,6 +4381,9 @@
                         "beneficiary.updated",
                         "beneficiary.deleted",
                         "payout.created",
+                        "payout.documents_required",
+                        "payout.in_review",
+                        "payout.rejected",
                         "payout.collection_failed",
                         "payout.accepted",
                         "payout.reconciliation_required",
@@ -4363,7 +4577,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Queue a delivered or failed webhook delivery to send it again with the original event ID."
+        "description": "Queue a webhook delivery again with the original event ID. When the delivery service manages retries, the endpoint must still subscribe to the event and at least one attempt must exist. Retry if HTTP 409 returns webhook_update_in_progress."
       }
     },
     "/webhooks/{id}": {
@@ -4465,6 +4679,9 @@
           "404": {
             "$ref": "#/components/responses/Error"
           },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
           "413": {
             "$ref": "#/components/responses/Error"
           },
@@ -4511,6 +4728,9 @@
                         "beneficiary.updated",
                         "beneficiary.deleted",
                         "payout.created",
+                        "payout.documents_required",
+                        "payout.in_review",
+                        "payout.rejected",
                         "payout.collection_failed",
                         "payout.accepted",
                         "payout.reconciliation_required",
@@ -4548,7 +4768,7 @@
             }
           }
         },
-        "description": "Change the URL or the event types of an endpoint, or turn it on or off."
+        "description": "Change the URL or event types of an endpoint, or turn it on or off. If a delivery or change is in progress, retry after HTTP 409."
       },
       "delete": {
         "operationId": "delete_webhooks_id",
@@ -4593,6 +4813,9 @@
           "404": {
             "$ref": "#/components/responses/Error"
           },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
           "429": {
             "$ref": "#/components/responses/Error"
           },
@@ -4603,7 +4826,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Remove a webhook endpoint. Rojifi stops sending events to it."
+        "description": "Remove a webhook endpoint and stop new deliveries. The response can indicate that the delivery service still needs to apply the deletion."
       }
     },
     "/webhooks/{id}/rotate-secret": {
@@ -5219,6 +5442,9 @@
               "beneficiary.updated",
               "beneficiary.deleted",
               "payout.created",
+              "payout.documents_required",
+              "payout.in_review",
+              "payout.rejected",
               "payout.collection_failed",
               "payout.accepted",
               "payout.reconciliation_required",
@@ -5231,7 +5457,7 @@
               "payout.cancelled",
               "ping.test"
             ],
-            "description": "The change or action that causes the event.\n\n- `customer.created`: Rojifi creates the customer.\n- `customer.updated`: Customer details or status change.\n- `customer.under_review`: Rojifi reviews the customer.\n- `customer.verified`: Customer verification succeeds.\n- `customer.rejected`: Rojifi rejects the customer review or verification.\n- `customer.action_required`: Customer verification needs more information or action.\n- `deposit.successful`: The deposit completes.\n- `beneficiary.created`: Rojifi creates the beneficiary.\n- `beneficiary.updated`: Beneficiary details or status change.\n- `beneficiary.deleted`: Rojifi deletes the beneficiary.\n- `payout.created`: Rojifi creates the payout.\n- `payout.collection_failed`: Rojifi cannot collect the funds for the payout.\n- `payout.accepted`: The payout is accepted for processing.\n- `payout.reconciliation_required`: Rojifi needs to confirm the payout or its funding.\n- `payout.refunded`: Rojifi issues a refund for the payout.\n- `payout.returned`: Funds from the payout return to Rojifi.\n- `payout.awaiting_execution`: The payout has funds and waits to be sent.\n- `payout.completed`: The payout completes.\n- `payout.failed`: The payout fails.\n- `payout.reversed`: The payout is reversed.\n- `payout.cancelled`: The payout is cancelled.\n- `ping.test`: Rojifi sends a webhook test."
+            "description": "The change or action that causes the event.\n\n- `customer.created`: Rojifi creates the customer.\n- `customer.updated`: Customer details or status change.\n- `customer.under_review`: Rojifi reviews the customer.\n- `customer.verified`: Customer verification succeeds.\n- `customer.rejected`: Rojifi rejects the customer review or verification.\n- `customer.action_required`: Customer verification needs more information or action.\n- `deposit.successful`: The deposit completes.\n- `beneficiary.created`: Rojifi creates the beneficiary.\n- `beneficiary.updated`: Beneficiary details or status change.\n- `beneficiary.deleted`: Rojifi deletes the beneficiary.\n- `payout.created`: Rojifi creates the payout.\n- `payout.documents_required`: The payout needs a confirmed document or a reason.\n- `payout.in_review`: The payout has a reason and a confirmed document.\n- `payout.rejected`: Rojifi rejected the payout during review and returned the held funds.\n- `payout.collection_failed`: Rojifi cannot collect the funds for the payout.\n- `payout.accepted`: The payout is accepted for processing.\n- `payout.reconciliation_required`: Rojifi needs to confirm the payout or its funding.\n- `payout.refunded`: Rojifi issues a refund for the payout.\n- `payout.returned`: Funds from the payout return to Rojifi.\n- `payout.awaiting_execution`: The payout has funds and waits to be sent.\n- `payout.completed`: The payout completes.\n- `payout.failed`: The payout fails.\n- `payout.reversed`: The payout is reversed.\n- `payout.cancelled`: The payout is cancelled.\n- `ping.test`: Rojifi sends a webhook test."
           },
           "environment": {
             "enum": [
@@ -5396,6 +5622,27 @@
           "delivery_amount": {
             "$ref": "#/components/schemas/PayoutDeliveryAmount",
             "description": "The USD amount for the beneficiary in minor units, absent if the payout has no saved USD delivery amount."
+          },
+          "purposeCode": {
+            "$ref": "#/components/schemas/ChinaPayoutPurpose",
+            "description": "The saved reason, sent with document review events."
+          },
+          "reason": {
+            "type": "string",
+            "description": "The reason code on a saved event that used the earlier event format."
+          },
+          "reasonCode": {
+            "enum": [
+              "DOCUMENTS_INVALID",
+              "RECEIVER_INVALID",
+              "COMPLIANCE_REJECTED",
+              "OTHER"
+            ],
+            "description": "The reason Rojifi rejected the payout during review."
+          },
+          "funds_returned": {
+            "$ref": "#/components/schemas/Amount",
+            "description": "The amount returned to the customer wallet after the rejection, in minor units."
           }
         },
         "required": [
@@ -5422,6 +5669,24 @@
           "currency": {
             "type": "string",
             "description": "The three-letter currency code of the beneficiary, if available."
+          },
+          "chinaPayoutReady": {
+            "type": "boolean",
+            "description": "True when the current beneficiary details are registered for China payouts."
+          },
+          "chinaPayoutIssue": {
+            "enum": [
+              null,
+              "ADDRESS_REQUIRED",
+              "NO_CHECKER_CUSTOMER",
+              "receiver_not_registered",
+              "registration_pending",
+              "receiver_mismatch",
+              "registration_unconfirmed",
+              "registration_failed",
+              "CHECKER_REGISTRATION_FAILED"
+            ],
+            "description": "The reason the China beneficiary is not ready. ADDRESS_REQUIRED means the receiver must provide a street address, city, postal code, and country CN. NO_CHECKER_CUSTOMER means the linked customer is not set up for China payouts. Null for ready beneficiaries and beneficiaries outside China."
           }
         },
         "required": [
@@ -5463,6 +5728,9 @@
                 "beneficiary.updated",
                 "beneficiary.deleted",
                 "payout.created",
+                "payout.documents_required",
+                "payout.in_review",
+                "payout.rejected",
                 "payout.collection_failed",
                 "payout.accepted",
                 "payout.reconciliation_required",
@@ -5504,6 +5772,10 @@
             "format": "date-time",
             "pattern": "Z$",
             "description": "The time Rojifi created the webhook endpoint, as an ISO 8601 date and time in UTC."
+          },
+          "delivery_sync_pending": {
+            "type": "boolean",
+            "description": "True while Rojifi applies the endpoint change to the delivery service."
           }
         },
         "required": [
@@ -5568,7 +5840,7 @@
               "null"
             ],
             "format": "date-time",
-            "description": "The time the next attempt is due, as an ISO 8601 date and time in UTC, or null when the delivery is no longer pending."
+            "description": "The time the next attempt is due, as an ISO 8601 date and time in UTC, or null when the time is unavailable."
           }
         },
         "required": [
@@ -5851,6 +6123,24 @@
             "type": "string",
             "format": "date-time",
             "description": "The time Rojifi last updated the beneficiary."
+          },
+          "chinaPayoutReady": {
+            "type": "boolean",
+            "description": "True when the current beneficiary details are registered for China payouts."
+          },
+          "chinaPayoutIssue": {
+            "enum": [
+              null,
+              "ADDRESS_REQUIRED",
+              "NO_CHECKER_CUSTOMER",
+              "receiver_not_registered",
+              "registration_pending",
+              "receiver_mismatch",
+              "registration_unconfirmed",
+              "registration_failed",
+              "CHECKER_REGISTRATION_FAILED"
+            ],
+            "description": "The reason the China beneficiary is not ready. ADDRESS_REQUIRED means the receiver must provide a street address, city, postal code, and country CN. NO_CHECKER_CUSTOMER means the linked customer is not set up for China payouts. Null for ready beneficiaries and beneficiaries outside China."
           }
         },
         "required": [
@@ -6023,6 +6313,24 @@
             "type": "string",
             "format": "date-time",
             "description": "The time Rojifi last updated the payout."
+          },
+          "purposeCode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChinaPayoutPurpose"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reason for the China payout. Null when there is no saved reason."
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayoutDocument"
+            },
+            "description": "The documents and upload results for the payout."
           }
         },
         "required": [
@@ -6585,7 +6893,7 @@
           },
           "status": {
             "type": "string",
-            "description": "The current status of the payout."
+            "description": "The current status of the payout. In documents_required, the payout needs a confirmed document or reason. In in_review, the payout has a confirmed document and a reason and is ready for review."
           },
           "source_amount": {
             "$ref": "#/components/schemas/Amount",
@@ -6616,6 +6924,24 @@
           "delivery_amount": {
             "$ref": "#/components/schemas/PayoutDeliveryAmount",
             "description": "The USD amount for the beneficiary in minor units, absent if the payout has no saved USD delivery amount."
+          },
+          "purposeCode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChinaPayoutPurpose"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reason for the China payout. Null when there is no saved reason."
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayoutDocument"
+            },
+            "description": "The documents and upload results for the payout."
           }
         },
         "required": [
@@ -7167,6 +7493,52 @@
         "required": [],
         "description": "The business profile and its directors. Company name and registration number are required when you create a customer.",
         "additionalProperties": false
+      },
+      "ChinaPayoutPurpose": {
+        "type": "string",
+        "enum": [
+          "PAYMENT_FOR_PHYSICAL_GOODS",
+          "OTHER"
+        ],
+        "description": "The reason for the China payout."
+      },
+      "PayoutDocument": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "documentType",
+          "status",
+          "uploadedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^doc_[A-Za-z0-9_-]{1,120}$",
+            "description": "The public ID of the upload record."
+          },
+          "documentType": {
+            "type": "string",
+            "enum": [
+              "INVOICE",
+              "CONTRACT"
+            ],
+            "description": "The type of document."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CONFIRMED",
+              "UNKNOWN"
+            ],
+            "description": "CONFIRMED means Rojifi received confirmation for the file. UNKNOWN means you can upload it again."
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The UTC time of the upload."
+          }
+        }
       }
     },
     "responses": {
@@ -10202,6 +10574,10 @@
                     "deleted": {
                       "const": true,
                       "description": "Whether Rojifi deletes the endpoint, always true."
+                    },
+                    "delivery_sync_pending": {
+                      "type": "boolean",
+                      "description": "True while Rojifi applies the endpoint change to the delivery service."
                     }
                   },
                   "required": [
@@ -11088,6 +11464,9 @@
                           "beneficiary.updated",
                           "beneficiary.deleted",
                           "payout.created",
+                          "payout.documents_required",
+                          "payout.in_review",
+                          "payout.rejected",
                           "payout.collection_failed",
                           "payout.accepted",
                           "payout.reconciliation_required",
@@ -11133,6 +11512,10 @@
                     "signing_secret": {
                       "type": "string",
                       "description": "The `whsec_` secret used to verify signatures, returned only when you create the endpoint or rotate its secret."
+                    },
+                    "delivery_sync_pending": {
+                      "type": "boolean",
+                      "description": "True while Rojifi applies the endpoint change to the delivery service."
                     }
                   },
                   "required": [
@@ -11233,6 +11616,9 @@
                           "beneficiary.updated",
                           "beneficiary.deleted",
                           "payout.created",
+                          "payout.documents_required",
+                          "payout.in_review",
+                          "payout.rejected",
                           "payout.collection_failed",
                           "payout.accepted",
                           "payout.reconciliation_required",
@@ -11284,6 +11670,10 @@
                       "format": "date-time",
                       "pattern": "Z$",
                       "description": "The time the previous secret expires, as an ISO 8601 date and time in UTC, returned only after rotation."
+                    },
+                    "delivery_sync_pending": {
+                      "type": "boolean",
+                      "description": "True while Rojifi applies the endpoint change to the delivery service."
                     }
                   },
                   "required": [
@@ -12319,6 +12709,7 @@
       "customer_not_approved",
       "customer_under_review",
       "delivery_not_resendable",
+      "webhook_update_in_progress",
       "rotation_in_progress"
     ],
     "rate_limit_error": [

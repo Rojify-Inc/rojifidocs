@@ -169,6 +169,7 @@
               "GET /payouts",
               "POST /payouts",
               "GET /payouts/{id}",
+              "POST /payouts/{id}/documents",
               "GET /payouts/{id}/receipt"
             ]
           },
