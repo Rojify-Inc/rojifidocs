@@ -25,6 +25,29 @@ Use `data.id` with [Get payout](/api-reference/payouts/get-payouts-id). A curren
 
 Rojifi admitted the payout order and reserved funds.
 
+## `payout.documents_required`
+
+The China payout needs a confirmed document or a saved purpose. Use [Upload a payout document](/api-reference/payouts/post-payouts-id-documents) to add an invoice or contract.
+
+## `payout.in_review`
+
+The China payout has a confirmed document and a saved purpose. Rojifi can review it.
+
+## `payout.rejected`
+
+In the sandbox pilot, Rojifi sends this event when it rejects a China payout before execution and returns the funds to the customer wallet. The payout status is `cancelled`. Read `data.funds_returned` for the USD amount returned in cents.
+
+`data.reasonCode` has one of these values.
+
+| Code | Reason |
+| --- | --- |
+| `DOCUMENTS_INVALID` | The documents did not meet the requirements. |
+| `RECEIVER_INVALID` | The receiver details did not meet the requirements. |
+| `COMPLIANCE_REJECTED` | The payout did not pass compliance review. |
+| `OTHER` | Rojifi rejected the payout for another reason. |
+
+Earlier saved events can carry the reason in `data.reason`.
+
 ## `payout.collection_failed`
 
 Collection for the order failed.

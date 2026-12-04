@@ -5,10 +5,10 @@ description: "Read beneficiary snapshots and track changes to saved records."
 
 Beneficiary events report changes to saved beneficiaries.
 
-Use `data.id` with [Get beneficiary](/api-reference/beneficiaries/get-beneficiaries-id) while the record is active. The snapshot contains the public ID, status and currency.
+Use `data.id` with [Get beneficiary](/api-reference/beneficiaries/get-beneficiaries-id) while the record is active. The snapshot includes the public ID, status and currency. Current events also include `chinaPayoutReady` and `chinaPayoutIssue`.
 
 ```json
-{"id":"ben_example","object":"beneficiary","status":"active","currency":"CNY"}
+{"id":"ben_example","object":"beneficiary","status":"active","currency":"CNY","chinaPayoutReady":false,"chinaPayoutIssue":"registration_pending"}
 ```
 
 ## `beneficiary.created`
@@ -17,7 +17,9 @@ Rojifi created the beneficiary.
 
 ## `beneficiary.updated`
 
-The beneficiary record changed.
+The beneficiary record or its China payout readiness changed.
+
+In the sandbox pilot, `NO_CHECKER_CUSTOMER` means the linked customer still needs to complete setup for China payouts. `registration_unconfirmed` means Rojifi could not confirm a registration attempt. Use the current `chinaPayoutReady` value to check readiness. See [Check beneficiary readiness](/guides/move-money/payouts#check-beneficiary-readiness).
 
 ## `beneficiary.deleted`
 
