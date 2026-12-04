@@ -3214,20 +3214,16 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error",
-            "description": "The payout is no longer accepting documents."
+            "$ref": "#/components/responses/Error"
           },
           "413": {
-            "$ref": "#/components/responses/Error",
-            "description": "The file exceeds 10,000,000 bytes."
+            "$ref": "#/components/responses/Error"
           },
           "415": {
-            "$ref": "#/components/responses/Error",
-            "description": "The file is not a PDF, JPEG or PNG."
+            "$ref": "#/components/responses/Error"
           },
           "429": {
-            "$ref": "#/components/responses/Error",
-            "description": "Rate limit or unconfirmed upload retry limit reached."
+            "$ref": "#/components/responses/Error"
           },
           "500": {
             "$ref": "#/components/responses/Error"
