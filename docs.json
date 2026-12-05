@@ -71,6 +71,7 @@
               "guides/webhooks/set-up-webhooks",
               "guides/webhooks/verify-signatures",
               "guides/webhooks/retries-and-replay",
+              "guides/webhooks/handle-duplicate-events",
               {
                 "group": "Event types",
                 "expanded": true,
