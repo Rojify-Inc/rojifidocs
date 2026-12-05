@@ -20,9 +20,12 @@ for (const name of readdirSync(guides, { recursive: true }).filter((file) => fil
     const code = fence[1];
     const explicitMethod = code.match(/(?:--request|-X)\s+['"]?([A-Z]+)|\bmethod:\s*['"]([A-Z]+)['"]/);
     const method = (explicitMethod?.[1] ?? explicitMethod?.[2] ??
+      code.match(/\brequests\.(get|post|put|patch|delete|head|options)\s*\(/i)?.[1] ??
       (/\s(?:--data(?:-\w+)?|-d|--form|-F)\s/.test(code) ? 'POST' : 'GET')).toLowerCase();
 
-    for (const match of code.matchAll(/https?:\/\/[^\s"'`<>]+/g)) {
+    // Replace interpolations before URL extraction: Python expressions can contain quotes.
+    const normalizedCode = code.replace(/\$?\{[^}\n]+\}/g, 'sample-id');
+    for (const match of normalizedCode.matchAll(/https?:\/\/[^\s"'`<>]+/g)) {
       const url = new URL(match[0].replace(/\$\{[^}]+\}/g, 'sample-id'));
       if (!apiHosts.has(url.host)) continue;
 
