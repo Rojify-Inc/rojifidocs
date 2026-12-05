@@ -30,7 +30,7 @@ Use [List events](/api-reference/events/get-events) or [Get event](/api-referenc
 
 | Delivery field | Meaning |
 | --- | --- |
-| `status` | `pending`, `delivered` or `failed`. |
+| `status` | `pending`, `delivered`, `failed` or `not_sent`. A status of `not_sent` means no delivery record exists. |
 | `attempts` | Number of attempts recorded. |
 | `http_status` | Latest HTTP status, when available. |
 | `last_attempt_at` | Time of the latest attempt, when available. |
