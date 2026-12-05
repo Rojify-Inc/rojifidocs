@@ -9,6 +9,14 @@ China payouts now send `payout.in_review` when documents are confirmed, `payout.
 Active endpoints receive all 15 business event types. Filter [List events](/api-reference/events/get-events) with each new event name. See [Payout events](/guides/webhooks/event-types/payout-events).
 </Update>
 
+<Update label="2026-12-05 — Individual customer profiles">
+The API Reference now includes individual customer creation and submission when enabled for your account. Use `type: "INDIVIDUAL"` and the required name fields. Business creation remains the default.
+
+Customer profiles include identity, employment, income, source of funds, tax and residential address fields in `snake_case`. Partial updates keep omitted values; an explicit empty string clears an address field that accepts it. See [Documents and review](/guides/customers/documents-and-review).
+
+Send your customer reference as `reference`. Customer responses use `data.reference`; the customer wallet list returns it as `data.external_reference`. See [Create a customer](/guides/customers/create-a-customer).
+</Update>
+
 <Update label="2026-12-05 — Consistent statuses and idempotency">
 All response fields ending in `status` now use lowercase snake_case. Responses and webhook payloads omit the former resource discriminator field. Filter events with `?event=payout.completed`. Delivery summaries use `status_code`.
 
