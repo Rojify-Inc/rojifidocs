@@ -3,7 +3,7 @@ title: "Verify signatures"
 description: "Check webhook signatures with the endpoint signing secret."
 ---
 
-Outpost delivery uses the same `Rojifi-Signature` header and verifier. Read the header, which has the form `t=<unix-seconds>,v1=<hex>`. Compute HMAC-SHA256 with the endpoint secret over the exact bytes of the timestamp, a dot, and the raw request body.
+Read `Rojifi-Signature`, which has the form `t=<unix-seconds>,v1=<hex>`. Compute HMAC-SHA256 with the endpoint secret over the exact bytes of the timestamp, a dot, and the raw request body.
 
 During rotation the header can include two `v1` entries. Accept a match against any active secret for that endpoint.
 
@@ -43,8 +43,8 @@ export function verifyRojifiWebhook(rawBody, header, secrets) {
 }
 ```
 
-Verify before you parse JSON. Store the top-level `id` (`evt_…`) from the body with your processing record and apply the handler only once for each ID. Return 2xx after you accept the event. [Rotate secret](/api-reference/webhooks/post-webhooks-id-rotate-secret) accepts `overlap_seconds` from 60 to 86,400 and defaults to 3,600. Keep accepting the old secret during the overlap.
+Verify before you parse JSON. Store the top-level `id` (`evt_…`) from the body with your processing record and apply the handler only once for each ID. Return 2xx after you accept the event. [Rotate secret](/api-reference/webhooks/post-webhook-rotate-secret) accepts `overlap_seconds` from 60 to 86,400 and defaults to 3,600. Keep accepting the old secret during the overlap.
 
-Outpost adds `x-outpost-event-id`, `x-outpost-topic` and `x-outpost-timestamp`. Use the timestamp in `Rojifi-Signature` for verification. The `User-Agent` changes from `Rojifi-Webhooks/1.0` to `Outpost/<version>`. Do not use the user agent to allowlist webhook requests.
+When Outpost manages delivery, it adds `x-outpost-event-id`, `x-outpost-topic` and `x-outpost-timestamp` and sends `Outpost/<version>` as the `User-Agent`. Continue to use the timestamp in `Rojifi-Signature` for verification. Restrict access with signature verification and keep the user agent out of your allowlist rules.
 
 See [Retries and replay](/guides/webhooks/retries-and-replay) for repeat deliveries.

@@ -37,8 +37,8 @@ New keys default to `read`. The key sets the tenant and environment for the requ
 | `deposits:write` | Create [deposit accounts](/api-reference/deposit-accounts/post-deposit-accounts) and [simulate deposits](/api-reference/deposits/post-sandbox-deposits-simulate). |
 | `money:write` | Create [quotes](/api-reference/quotes/post-quotes), [swaps](/api-reference/swaps/post-swaps), [transfers](/api-reference/transfers/post-transfers) and [payouts](/api-reference/payouts/post-payouts). |
 | `events:read` | Read the [event log](/api-reference/events/get-events). |
-| `webhooks:read` | Read [webhook endpoints](/api-reference/webhooks/get-webhooks) and [deliveries](/api-reference/webhooks/get-webhooks-deliveries). |
-| `webhooks:write` | Create or change [webhook endpoints](/api-reference/webhooks/post-webhooks), rotate their secrets, send tests and request delivery resends. |
+| `webhooks:read` | Read [the webhook](/api-reference/webhooks/get-webhook). |
+| `webhooks:write` | Create or change [the webhook](/api-reference/webhooks/post-webhook), rotate its secret, send tests and resend events. |
 
 HTTP 401 can indicate an invalid, expired, revoked or wrong-environment key. HTTP 403 with `insufficient_scope` means the key lacks the operation's scope. You can also restrict a key to source IP addresses or CIDR ranges.
 

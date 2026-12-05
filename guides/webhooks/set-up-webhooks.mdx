@@ -1,24 +1,26 @@
 ---
 title: "Set up webhooks"
-description: "Register a webhook endpoint and select event types."
+description: "Set the webhook URL and select event types."
 ---
 
-Call [Create webhook endpoint](/api-reference/webhooks/post-webhooks) with a public receiver URL and an array of [event types](/guides/webhooks/set-up-webhooks#event-types). Use HTTPS.
+Each environment has one webhook. Send a public receiver URL and an array of [event types](/guides/webhooks/set-up-webhooks#event-types) to `POST /webhook`. Use HTTPS. [Create or replace the webhook endpoint](/api-reference/webhooks/post-webhook)
 
 Sandbox also accepts HTTP. The service refuses local and private addresses.
 
 ```bash
-curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhooks' \
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhook' \
   -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
   -H 'Content-Type: application/json' \
   --data '{"url":"https://hooks.example.com/rojifi","events":["customer.verified","deposit.successful"]}'
 ```
 
-New endpoints start in the `active` state. Save `data.id` and `data.signing_secret` securely. Each endpoint has its own secret. The API returns it only on creation or rotation. Use [List](/api-reference/webhooks/get-webhooks), [Get](/api-reference/webhooks/get-webhooks-id), [Update](/api-reference/webhooks/patch-webhooks-id) and [Delete endpoint](/api-reference/webhooks/delete-webhooks-id) to manage subscriptions. New endpoints receive matching events created after registration. Use [Send test webhook](/api-reference/webhooks/post-webhooks-id-test) to queue a test.
+A new webhook returns HTTP 201 with `data.signing_secret`. Store the secret securely. To change the URL or event types, send the full settings again. HTTP 200 returns `data.replaced: true` and keeps the webhook ID, signing secret and delivery history. The response omits the signing secret. Subsequent delivery attempts use the new URL.
+
+Use `GET /webhook` to check the settings, `DELETE /webhook` to stop deliveries, and `POST /webhook/test` to queue a test. [Get the webhook](/api-reference/webhooks/get-webhook) · [Delete the webhook](/api-reference/webhooks/delete-webhook) · [Send a test](/api-reference/webhooks/post-webhook-test)
 
 ## Event types
 
-[Register an endpoint](/api-reference/webhooks/post-webhooks) with the types you want to receive. [List events](/api-reference/events/get-events) returns the same event objects sent to webhooks. It supports `type`, `created_from`, `created_to`, `limit` and `cursor`.
+Use `GET /events` to see the events and their webhook delivery status. It supports `type`, `created_from`, `created_to`, `limit` and `cursor`. [List events](/api-reference/events/get-events)
 
 An event includes `id`, `object: "event"`, `type`, `environment`, `created_at` in UTC and a resource snapshot in `data`. Deduplicate by the top-level `id`. Use `data.id` for the resource lookup. The examples show the data sent for each resource family.
 
