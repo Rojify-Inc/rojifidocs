@@ -99,6 +99,7 @@ A new endpoint returns HTTP 201. This sample shows `data`; response metadata is 
   "events": [
     "customer.verified", "customer.rejected", "customer.action_required",
     "deposit.successful", "deposit.failed", "payout.documents_required",
+    "payout.in_review", "payout.awaiting_execution", "payout.awaiting_provider",
     "payout.completed", "payout.failed", "payout.rejected",
     "payout.cancelled", "payout.refunded", "payout.reversed"
   ],
@@ -136,13 +137,13 @@ Sandbox also accepts HTTP for testing. Use HTTPS for your deployed receiver. Sub
 
 ## Event reference
 
-Every active webhook receives all 12 business event types for its environment. `ping.test` is a separate test event.
+Every active webhook receives all 15 business event types for its environment. `ping.test` is a separate test event.
 
 | Events | Count | Reference |
 | --- | --- | --- |
 | Customer verification and action | 3 | [Customer events](/guides/webhooks/event-types/customer-events) |
 | Deposit success and failure | 2 | [Deposit events](/guides/webhooks/event-types/deposit-events) |
-| Payout results and documents | 7 | [Payout events](/guides/webhooks/event-types/payout-events) |
+| Payout steps, results and documents | 10 | [Payout events](/guides/webhooks/event-types/payout-events) |
 | Receiver test | Separate | [Test event](/guides/webhooks/event-types/test-event) |
 
 The delivery body has these five envelope fields.

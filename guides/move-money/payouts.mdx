@@ -304,13 +304,13 @@ Only the events below are public payout webhook events. Some intermediate states
 | Status | Meaning | Final? | Webhook event |
 | --- | --- | --- | --- |
 | `documents_required` | Supply the required documents or purpose. | No | `payout.documents_required` |
-| `in_review` | Documents and purpose are ready for review. | No | None |
+| `in_review` | Documents and purpose are ready for review. | No | `payout.in_review` |
 | `collection_pending` | Collection is pending on an older payout. The list filter also includes document and review states. | No | None |
 | `collection_unknown` | Collection has an uncertain result. | No | None |
 | `collection_failed` | Collection failed. Read the payout and balance. | Yes, collection stopped | `payout.failed` |
-| `awaiting_execution` | Collection is confirmed; Operations must execute. | No | None |
+| `awaiting_execution` | Collection is confirmed; Operations must execute. | No | `payout.awaiting_execution` |
 | `executing` | Execution is in progress. | No | None |
-| `awaiting_provider` | Rojifi is waiting for the provider result. | No | None |
+| `awaiting_provider` | Rojifi is waiting for the provider result. | No | `payout.awaiting_provider` |
 | `held` | Rojifi must resolve a hold. | No | None |
 | `reconciliation_required` | Rojifi must check conflicting or incomplete evidence. | No | None |
 | `completed` | The payout completed. A later return is possible. | Yes, payment complete | `payout.completed` |

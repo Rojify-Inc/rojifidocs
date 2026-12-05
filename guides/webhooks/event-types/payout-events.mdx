@@ -54,6 +54,18 @@ Rojifi needs documents to continue the payout. [Upload a payout document](/api-r
 }
 ```
 
+## `payout.in_review`
+
+The required documents are confirmed. The payout waits for review. `data.status` is `in_review`. The envelope and data fields are the same as `payout.documents_required` above. Each transition creates one event. Repeating the same action does not create another event.
+
+## `payout.awaiting_execution`
+
+Rojifi released the payout. It waits for execution. `data.status` is `awaiting_execution`. The envelope and data fields are the same as `payout.documents_required` above. Each transition creates one event. Repeating the same action does not create another event.
+
+## `payout.awaiting_provider`
+
+The execute step has finished. Rojifi waits for a provider result. This is not a completion confirmation. `data.status` is `awaiting_provider`. The envelope and data fields are the same as `payout.documents_required` above. Each transition creates one event. Repeating the same action does not create another event.
+
 ## `payout.completed`
 
 The payout completed. Mark the payout as complete in your records.

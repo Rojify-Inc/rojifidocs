@@ -3,6 +3,12 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
+<Update label="2026-12-05 — China payout step events">
+China payouts now send `payout.in_review` when documents are confirmed, `payout.awaiting_execution` after release, and `payout.awaiting_provider` when execution leaves the payout waiting for a provider result. Each event uses the matching lowercase `data.status` and the existing payout fields. Repeated actions do not create duplicate transition events.
+
+Active endpoints receive all 15 business event types. Filter [List events](/api-reference/events/get-events) with each new event name. See [Payout events](/guides/webhooks/event-types/payout-events).
+</Update>
+
 <Update label="2026-12-05 — Consistent statuses and idempotency">
 All response fields ending in `status` now use lowercase snake_case. Responses and webhook payloads omit the former resource discriminator field. Filter events with `?event=payout.completed`. Delivery summaries use `status_code`.
 

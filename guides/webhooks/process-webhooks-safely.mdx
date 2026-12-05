@@ -69,6 +69,9 @@ The event name is not always the resource status. Use this table when you design
 | Event | Snapshot field and value | Action |
 | --- | --- | --- |
 | `payout.documents_required` | `status: documents_required` | Upload documents. This is not a final outcome. |
+| `payout.in_review` | `status: in_review` | Wait for review. |
+| `payout.awaiting_execution` | `status: awaiting_execution` | Wait for execution. |
+| `payout.awaiting_provider` | `status: awaiting_provider` | Wait for a provider result; do not record completion. |
 | `payout.completed` | `status: completed` | Record completion after verification. A later return is possible. |
 | `payout.failed` | `status: failed` or `collection_failed` | Record failure; do not create an automatic replacement payment. |
 | `payout.rejected` | `status: rejected` | Record rejection and check returned funds. |
