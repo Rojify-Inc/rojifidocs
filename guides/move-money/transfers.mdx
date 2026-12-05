@@ -1,20 +1,158 @@
 ---
 title: "Transfers"
+mode: wide
 description: "Move one currency between eligible wallets."
 ---
 
-[Create transfer](/api-reference/transfers/post-transfers) moves one currency between eligible wallets. Use `TENANT_TO_CUSTOMER` with a `destinationCustomerId`, or `CUSTOMER_TO_CUSTOMER` with both `sourceCustomerId` and `destinationCustomerId`.
+Transfer funds in one currency from your wallet to a customer, or between two customers.
 
-The currency in the amount object must match `currency`. Customer-to-tenant transfers are unavailable.
+## Before you start
 
-```bash
+- Use a sandbox key with `money:write` to create transfers and `read` to retrieve them.
+- Prepare eligible source and destination wallets in the same currency.
+- Save the destination customer ID as `CUSTOMER_ID`.
+
+## Create and track a transfer
+
+<Steps>
+  <Step title="Choose the direction">
+
+| Direction | Source | Customer fields |
+| --- | --- | --- |
+| `TENANT_TO_CUSTOMER` | Your wallet | `destination_customer_id` |
+| `CUSTOMER_TO_CUSTOMER` | A customer wallet | `source_customer_id` and `destination_customer_id` |
+
+Customer-to-tenant transfers are unavailable.
+
+  </Step>
+  <Step title="Send the transfer">
+
+Use [Create transfer](/api-reference/transfers/post-transfers). This example moves NGN 1,250.00 from your wallet to a customer.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `Idempotency-Key` | header string | Yes | Save the key with the transfer. Reuse it for retries. |
+| `direction` | string | Yes | One of the directions above. |
+| `destination_customer_id` | string | Yes | Customer who receives the funds. |
+| `source_customer_id` | string | Between customers | Customer who funds the transfer. |
+| `currency` | string | Yes | NGN, USD, EUR or GBP. |
+| `amount` | amount object | Yes | Minor-unit `value` and matching `currency`. |
+| `purpose` | string | No | Your reason for the transfer. |
+
+<CodeGroup>
+
+```bash curl
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/transfers' \
-  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
   -H 'Idempotency-Key: transfer-001' \
   -H 'Content-Type: application/json' \
-  --data "{\"direction\":\"TENANT_TO_CUSTOMER\",\"destinationCustomerId\":\"${CUSTOMER_ID}\",\"currency\":\"NGN\",\"amount\":{\"value\":125000,\"currency\":\"NGN\"}}"
+  --data @- <<JSON
+{
+  "direction": "TENANT_TO_CUSTOMER",
+  "destination_customer_id": "$CUSTOMER_ID",
+  "currency": "NGN",
+  "amount": {
+    "value": 125000,
+    "currency": "NGN"
+  }
+}
+JSON
 ```
 
-Use [List transfers](/api-reference/transfers/get-transfers) and [Get transfer](/api-reference/transfers/get-transfers-id) to read the result.
+```javascript Node.js
+const response = await fetch("https://sandbox.rojifi.com/v1/transfers", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
+    "Idempotency-Key": "transfer-001",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    "direction": "TENANT_TO_CUSTOMER",
+    "destination_customer_id": process.env.CUSTOMER_ID,
+    "currency": "NGN",
+    "amount": {
+        "value": 125000,
+        "currency": "NGN"
+    }
+}),
+});
+const body = await response.json();
+if (!response.ok) throw new Error(JSON.stringify(body));
+console.log(body.data);
+```
 
-See [Balances](/guides/balances-and-transactions/balances) for the funds available to transfer.
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://sandbox.rojifi.com/v1/transfers",
+    headers={
+        "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
+        "Idempotency-Key": "transfer-001",
+    },
+    json={
+    "direction": "TENANT_TO_CUSTOMER",
+    "destination_customer_id": os.environ["CUSTOMER_ID"],
+    "currency": "NGN",
+    "amount": {
+        "value": 125000,
+        "currency": "NGN"
+    }
+},
+    timeout=30,
+)
+response.raise_for_status()
+print(response.json()["data"])
+```
+
+</CodeGroup>
+
+Example response data (other fields and response metadata omitted):
+
+```json Response
+{
+  "status": "success",
+  "data": {
+    "id": "trf_692484e3632f7ac928701da6",
+    "direction": "tenant_to_customer",
+    "amount": {
+      "value": 125000,
+      "currency": "NGN"
+    },
+    "fee": {
+      "value": 0,
+      "currency": "NGN"
+    },
+    "status": "completed"
+  }
+}
+```
+
+  </Step>
+  <Step title="Save and check the result">
+
+Save `data.id`. Use [Get transfer](/api-reference/transfers/get-transfers-id) for one result and [List transfers](/api-reference/transfers/get-transfers) for history. Successful transfers have status `completed`. Check the source and destination balances.
+
+  </Step>
+</Steps>
+
+<Note>
+  The currency inside `amount` must match `currency`. Legacy numeric or numeric-string amounts use major units. Prefer the amount object to make the unit explicit.
+</Note>
+
+<Warning>
+  If the result is uncertain, retry the same request with the same key and body. Do not create a second transfer.
+</Warning>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Balances" icon="arrow-right" href="/guides/balances-and-transactions/balances">
+    Check the funds available to transfer.
+  </Card>
+  <Card title="Idempotency" icon="arrow-right" href="/guides/core-concepts/idempotency">
+    Keep retries linked to the first transfer.
+  </Card>
+</CardGroup>
