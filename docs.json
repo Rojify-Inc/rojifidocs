@@ -71,7 +71,7 @@
               "guides/webhooks/set-up-webhooks",
               "guides/webhooks/verify-signatures",
               "guides/webhooks/retries-and-replay",
-              "guides/webhooks/handle-duplicate-events",
+              "guides/webhooks/process-webhooks-safely",
               {
                 "group": "Event reference",
                 "expanded": true,
@@ -448,6 +448,10 @@
     {
       "source": "/api-reference/webhooks/post-webhooks-deliveries-id-resend",
       "destination": "/api-reference/webhooks/post-webhook-resend"
+    },
+    {
+      "source": "/guides/webhooks/handle-duplicate-events",
+      "destination": "/guides/webhooks/process-webhooks-safely"
     }
   ],
   "seo": {
