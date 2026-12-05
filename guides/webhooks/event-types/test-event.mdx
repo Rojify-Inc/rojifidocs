@@ -1,19 +1,28 @@
 ---
 title: "Test event"
+mode: wide
 description: "Send a test webhook to an active endpoint."
 ---
 
-Open your webhook in the dashboard and select **Send test**.
+Test your receiver before you enable business event processing.
+
+<Steps>
+  <Step title="Send a test">Open your webhook in the dashboard and select **Send test**.</Step>
+  <Step title="Check the receiver">Verify the signature, save the event and return 2xx. Do not apply a business change.</Step>
+</Steps>
 
 ## `ping.test`
 
 The dashboard queues this event for the active webhook in the selected environment. Check that your receiver verifies the signature and returns a 2xx response.
 
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `data.message` | string | Test message; do not make a business change. |
+
 ```json
 {
   "id": "evt_67e584df727e5fdfb88124894f0c8810",
-  "object": "event",
-  "type": "ping.test",
+  "event": "ping.test",
   "environment": "sandbox",
   "created_at": "2026-12-05T12:00:00.000Z",
   "data": {
@@ -22,4 +31,11 @@ The dashboard queues this event for the active webhook in the selected environme
 }
 ```
 
-See the [event envelope](/guides/webhooks/set-up-webhooks#event-reference) for shared fields.
+See the [event envelope](/guides/webhooks/set-up-webhooks#event-reference) for the shared fields.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Process webhooks safely" href="/guides/webhooks/process-webhooks-safely">Save events and prevent duplicate changes.</Card>
+  <Card title="Retries and replay" href="/guides/webhooks/retries-and-replay">Find events and resend deliveries.</Card>
+</CardGroup>

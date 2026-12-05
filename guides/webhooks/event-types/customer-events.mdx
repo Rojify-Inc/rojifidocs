@@ -1,5 +1,6 @@
 ---
 title: "Customer events"
+mode: wide
 description: "Track customer review and verification results."
 ---
 
@@ -9,16 +10,22 @@ Use `data.id` with [Get customer](/api-reference/customers/get-customers-id). `r
 
 Verification succeeded. Update your customer record to show that verification is complete.
 
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `data.id` | string | Resource ID. Use it to retrieve the current record. |
+| `data.status` | string | `active` |
+| `data.reference` | string | Your saved reference. Historical payouts can return null. |
+| `data.review_status` | string | `approved` |
+| `data.verification_status` | string | `active` |
+
 ```json
 {
   "id": "evt_91d33577509bb2b343fc5a3105175dc7",
-  "object": "event",
-  "type": "customer.verified",
+  "event": "customer.verified",
   "environment": "sandbox",
   "created_at": "2026-12-05T12:00:00.000Z",
   "data": {
     "id": "cus_68a17cf26f0a4adb9048e4715b062cd1",
-    "object": "customer",
     "status": "active",
     "reference": "customer-001",
     "review_status": "approved",
@@ -31,16 +38,22 @@ Verification succeeded. Update your customer record to show that verification is
 
 Rojifi review or verification rejected the customer. Check `review_status` and `verification_status` to see which check rejected the customer.
 
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `data.id` | string | Resource ID. Use it to retrieve the current record. |
+| `data.status` | string | `active` |
+| `data.reference` | string | Your saved reference. Historical payouts can return null. |
+| `data.review_status` | string | `rejected` |
+| `data.verification_status` | string | `not_linked` |
+
 ```json
 {
   "id": "evt_07f7d317754bcc0f2fd368386ec118c6",
-  "object": "event",
-  "type": "customer.rejected",
+  "event": "customer.rejected",
   "environment": "sandbox",
   "created_at": "2026-12-05T12:00:00.000Z",
   "data": {
     "id": "cus_68a17cf26f0a4adb9048e4715b062cd1",
-    "object": "customer",
     "status": "active",
     "reference": "customer-001",
     "review_status": "rejected",
@@ -53,16 +66,22 @@ Rojifi review or verification rejected the customer. Check `review_status` and `
 
 Verification requires action. Read the customer record to see what the customer must do.
 
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `data.id` | string | Resource ID. Use it to retrieve the current record. |
+| `data.status` | string | `active` |
+| `data.reference` | string | Your saved reference. Historical payouts can return null. |
+| `data.review_status` | string | `approved` |
+| `data.verification_status` | string | `action_required` |
+
 ```json
 {
   "id": "evt_ca47e1ac611c639e0c564703f1285b7a",
-  "object": "event",
-  "type": "customer.action_required",
+  "event": "customer.action_required",
   "environment": "sandbox",
   "created_at": "2026-12-05T12:00:00.000Z",
   "data": {
     "id": "cus_68a17cf26f0a4adb9048e4715b062cd1",
-    "object": "customer",
     "status": "active",
     "reference": "customer-001",
     "review_status": "approved",
@@ -71,4 +90,11 @@ Verification requires action. Read the customer record to see what the customer 
 }
 ```
 
-See the [event envelope](/guides/webhooks/set-up-webhooks#event-reference) for shared fields.
+See the [event envelope](/guides/webhooks/set-up-webhooks#event-reference) for the shared fields.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Process webhooks safely" href="/guides/webhooks/process-webhooks-safely">Save events and prevent duplicate changes.</Card>
+  <Card title="Retries and replay" href="/guides/webhooks/retries-and-replay">Find events and resend deliveries.</Card>
+</CardGroup>
