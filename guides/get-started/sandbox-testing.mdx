@@ -107,13 +107,13 @@ Response example (other response metadata omitted):
     },
     "owner_type": "TENANT",
     "deposit_account_id": "dva_58947623727e9b61cb289c3dfbe0c339",
-    "status": "COMPLETED",
+    "status": "completed",
     "simulated": true
   }
 }
 ```
 
-This response excerpt omits bank details, dates and the credited `balance`. A retry with the same key and body returns the original deposit and saved balance. The API returns the deposit status as `COMPLETED`; the related public event is `deposit.successful`.
+This response excerpt omits bank details, dates and the credited `balance`. A retry with the same key and body returns the original deposit and saved balance. The API returns the deposit status as `completed`; the related public event is `deposit.successful`.
 
 ## Test delivery
 

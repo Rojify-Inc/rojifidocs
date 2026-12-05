@@ -26,13 +26,13 @@ Delete the webhook to stop pending deliveries.
 <Steps>
   <Step title="Find the event">
 
-Use [List events](/api-reference/events/get-events) or [Get event](/api-reference/events/get-event). Save its `id`. The `webhook` field describes the latest delivery.
+Use [List events](/api-reference/events/get-events) or [Get event](/api-reference/events/get-event). Filter the list with `?event=payout.completed`. Save its `id`. The `webhook` field describes the latest delivery.
 
 | Delivery field | Meaning |
 | --- | --- |
 | `status` | `pending`, `delivered`, `failed` or `not_sent`. A status of `not_sent` means no delivery record exists. |
 | `attempts` | Number of attempts recorded. |
-| `http_status` | Latest HTTP status, when available. |
+| `status_code` | Latest HTTP status, when available. |
 | `last_attempt_at` | Time of the latest attempt, when available. |
 
   </Step>
@@ -43,7 +43,7 @@ Check its URL, signature verification, logs and database. Log the event ID. Do n
   </Step>
   <Step title="Queue the resend">
 
-Send the event ID to [Resend event](/api-reference/webhooks/post-webhook-resend).
+An optional `Idempotency-Key` prevents a second resend action on retry. The examples supply one. Without a key, each call starts a new action. Send the event ID to [Resend event](/api-reference/webhooks/post-webhook-resend).
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -54,6 +54,7 @@ Send the event ID to [Resend event](/api-reference/webhooks/post-webhook-resend)
 ```bash curl
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhook/resend' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  -H 'Idempotency-Key: webhook-action-001' \
   -H 'Content-Type: application/json' \
   --data @- <<'JSON'
 {
@@ -66,6 +67,7 @@ JSON
 const response = await fetch("https://sandbox.rojifi.com/v1/webhook/resend", {
   method: "POST",
   headers: {
+    "Idempotency-Key": "webhook-action-001",
     Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
     "Content-Type": "application/json",
   },
@@ -84,7 +86,7 @@ import requests
 
 response = requests.post(
     "https://sandbox.rojifi.com/v1/webhook/resend",
-    headers={"Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}"},
+    headers={"Idempotency-Key": "webhook-action-001", "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}"},
     json={"event_id": "evt_0123456789abcdef0123456789abcdef"},
     timeout=30,
 )
@@ -100,6 +102,7 @@ curl_setopt_array($curl, [
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_TIMEOUT => 30,
     CURLOPT_HTTPHEADER => [
+        'Idempotency-Key: webhook-action-001',
         'Authorization: Bearer ' . getenv('ROJIFI_API_KEY'),
         'Content-Type: application/json',
     ],

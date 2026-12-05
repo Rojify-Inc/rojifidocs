@@ -291,9 +291,10 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "pattern": "\\S"
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
             },
-            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
           }
         ],
         "responses": {
@@ -301,7 +302,7 @@
             "$ref": "#/components/responses/Response5"
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyBadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -313,7 +314,7 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "413": {
             "$ref": "#/components/responses/Error"
@@ -391,7 +392,7 @@
             }
           }
         },
-        "description": "Get a quote for a USD-to-CNY payout price or a swap between USD and NGN."
+        "description": "Get a quote for a USD-to-CNY payout price or a swap between USD and NGN. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
       }
     },
     "/quotes/{id}": {
@@ -504,7 +505,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Return only customers with this status."
+            "description": "Return only customers with this status. Use lowercase snake_case. Uppercase values are also accepted."
           },
           {
             "name": "type",
@@ -569,9 +570,10 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "pattern": "\\S"
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
             },
-            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
           }
         ],
         "responses": {
@@ -580,7 +582,7 @@
             "description": "Created."
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyBadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -592,7 +594,7 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "413": {
             "$ref": "#/components/responses/Error"
@@ -620,10 +622,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "externalReference": {
-                    "type": "string",
-                    "description": "The reference your account assigns to the customer."
-                  },
                   "email": {
                     "type": "string",
                     "format": "email",
@@ -640,8 +638,8 @@
                       }
                     ],
                     "required": [
-                      "companyName",
-                      "registrationNumber"
+                      "company_name",
+                      "registration_number"
                     ],
                     "description": "The company name, registration number and optional business profile details."
                   },
@@ -650,10 +648,14 @@
                     "properties": {},
                     "required": [],
                     "description": "The extra information your account supplies for the customer."
+                  },
+                  "reference": {
+                    "type": "string",
+                    "description": "The reference your account assigns to the customer."
                   }
                 },
                 "required": [
-                  "externalReference",
+                  "reference",
                   "email",
                   "profile"
                 ]
@@ -662,7 +664,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Create a business customer. The business must pass review before it can move money."
+        "description": "Create a business customer. The business must pass review before it can move money. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
       }
     },
     "/customers/{id}": {
@@ -793,10 +795,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "externalReference": {
-                    "type": "string",
-                    "description": "The new customer reference, if you supply one."
-                  },
                   "email": {
                     "type": "string",
                     "format": "email",
@@ -812,43 +810,43 @@
                     "description": "The profile fields to update. Omitted fields keep their saved values. The API ignores null and the string \"undefined\" in profile and address fields. Edits during review return HTTP 409. Approved profiles cannot be edited directly.",
                     "additionalProperties": false,
                     "properties": {
-                      "companyName": {
+                      "company_name": {
                         "type": "string",
                         "description": "The company's name, if supplied."
                       },
-                      "tradingName": {
+                      "trading_name": {
                         "type": "string",
                         "description": "The name the business trades under, if supplied."
                       },
-                      "registrationNumber": {
+                      "registration_number": {
                         "type": "string",
                         "description": "The business registration number, if supplied."
                       },
-                      "businessEntityType": {
+                      "business_entity_type": {
                         "type": "string",
                         "description": "The business entity type that Rojifi checks first during verification."
                       },
-                      "legalForm": {
+                      "legal_form": {
                         "type": "string",
                         "description": "The business legal form that Rojifi uses for verification when the business entity type is empty."
                       },
-                      "incorporationCountry": {
+                      "incorporation_country": {
                         "type": "string",
                         "description": "The country where the company is incorporated, if supplied."
                       },
-                      "dateOfIncorporation": {
+                      "date_of_incorporation": {
                         "type": "string",
                         "description": "The incorporation date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
                       },
-                      "registrationDate": {
+                      "registration_date": {
                         "type": "string",
                         "description": "The registration date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
                       },
-                      "taxIdentificationNumber": {
+                      "tax_identification_number": {
                         "type": "string",
                         "description": "The business tax identification number, if supplied."
                       },
-                      "businessIndustryType": {
+                      "business_industry_type": {
                         "type": "string",
                         "description": "The industry the business reports, if supplied."
                       },
@@ -856,11 +854,11 @@
                         "type": "string",
                         "description": "The company website address, if supplied."
                       },
-                      "registeredAddress": {
+                      "registered_address": {
                         "$ref": "#/components/schemas/Address",
                         "description": "The company's registered address, if supplied."
                       },
-                      "actualOperationsAddress": {
+                      "actual_operations_address": {
                         "$ref": "#/components/schemas/Address",
                         "description": "The address where the company does business, if supplied."
                       },
@@ -869,15 +867,15 @@
                         "items": {
                           "type": "object",
                           "properties": {
-                            "firstName": {
+                            "first_name": {
                               "type": "string",
                               "description": "The person's first name, if supplied."
                             },
-                            "lastName": {
+                            "last_name": {
                               "type": "string",
                               "description": "The person's last name, if supplied."
                             },
-                            "dateOfBirth": {
+                            "date_of_birth": {
                               "type": "string",
                               "description": "The person's birth date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
                             },
@@ -885,19 +883,19 @@
                               "type": "string",
                               "description": "The person's nationality, if supplied."
                             },
-                            "idNumber": {
+                            "id_number": {
                               "type": "string",
                               "description": "The number on the identity document, if supplied."
                             },
-                            "isDirector": {
+                            "is_director": {
                               "type": "boolean",
                               "description": "Whether the person is a director, if recorded."
                             },
-                            "isUBO": {
+                            "is_ubo": {
                               "type": "boolean",
                               "description": "Whether the person ultimately owns or controls the company, if recorded."
                             },
-                            "middleName": {
+                            "middle_name": {
                               "type": "string",
                               "description": "The person's middle name, if supplied."
                             },
@@ -905,7 +903,7 @@
                               "type": "string",
                               "description": "The person's email address, if supplied."
                             },
-                            "jobTitle": {
+                            "job_title": {
                               "type": "string",
                               "description": "The person's job title, if supplied."
                             },
@@ -917,15 +915,15 @@
                               "type": "string",
                               "description": "The gender the person reports, if supplied."
                             },
-                            "phoneCode": {
+                            "phone_code": {
                               "type": "string",
                               "description": "The country calling code for the person's phone number, if supplied."
                             },
-                            "phoneNumber": {
+                            "phone_number": {
                               "type": "string",
                               "description": "The person's phone number, if supplied."
                             },
-                            "idType": {
+                            "id_type": {
                               "type": "string",
                               "description": "The type of identity document, if supplied."
                             },
@@ -933,11 +931,11 @@
                               "type": "string",
                               "description": "The person's Social Security number, if supplied."
                             },
-                            "issuedCountry": {
+                            "issued_country": {
                               "type": "string",
                               "description": "The country that issues the identity document, if supplied."
                             },
-                            "streetAddress": {
+                            "street_address": {
                               "type": "string",
                               "description": "The person's street address, if supplied."
                             },
@@ -949,7 +947,7 @@
                               "type": "string",
                               "description": "The state or region in the address, if supplied."
                             },
-                            "postalCode": {
+                            "postal_code": {
                               "type": "string",
                               "description": "The postal code in the address, if supplied."
                             },
@@ -957,30 +955,30 @@
                               "type": "string",
                               "description": "The country in the address, if supplied."
                             },
-                            "isShareholder": {
+                            "is_shareholder": {
                               "type": "boolean",
                               "description": "Whether the person is a shareholder, if recorded."
                             },
-                            "isBusinessContact": {
+                            "is_business_contact": {
                               "type": "boolean",
                               "description": "Whether the person is a contact for the company, if recorded."
                             },
-                            "shareholderPercentage": {
+                            "shareholder_percentage": {
                               "type": "number",
                               "description": "The person's share of ownership as a percentage from 0 to 100, if recorded."
                             },
-                            "sourceOfWealthExplanation": {
+                            "source_of_wealth_explanation": {
                               "type": "array",
                               "items": {
                                 "type": "string"
                               },
                               "description": "The explanations the person gives for their sources of wealth, if supplied."
                             },
-                            "issueDate": {
+                            "issue_date": {
                               "type": "string",
                               "description": "The identity document issue date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
                             },
-                            "expiryDate": {
+                            "expiry_date": {
                               "type": "string",
                               "description": "The identity document expiry date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
                             },
@@ -994,91 +992,95 @@
                         },
                         "description": "The people associated with the company, such as directors or beneficial owners, if recorded."
                       },
-                      "companyActivity": {
+                      "company_activity": {
                         "type": "array",
                         "items": {
                           "type": "string"
                         },
                         "description": "The activities the company reports, if supplied."
                       },
-                      "sourceOfWealth": {
+                      "source_of_wealth": {
                         "type": "array",
                         "items": {
                           "type": "string"
                         },
                         "description": "The sources of wealth the company reports, if supplied."
                       },
-                      "anticipatedSourceOfFunds": {
+                      "anticipated_source_of_funds": {
                         "type": "array",
                         "items": {
                           "type": "string"
                         },
                         "description": "The expected sources of the company's funds, if supplied."
                       },
-                      "countriesOfOperations": {
+                      "countries_of_operations": {
                         "type": "array",
                         "items": {
                           "type": "string"
                         },
                         "description": "The countries where the company does business, if supplied."
                       },
-                      "shareCapital": {
+                      "share_capital": {
                         "type": "number",
                         "description": "A value that you supply without a currency or unit set by Rojifi."
                       },
-                      "lastYearTurnover": {
+                      "last_year_turnover": {
                         "type": "number",
                         "description": "A value that you supply without a currency or unit set by Rojifi."
                       },
-                      "companyAssets": {
+                      "company_assets": {
                         "type": "number",
                         "description": "A value that you supply without a currency or unit set by Rojifi."
                       },
-                      "expectedMonthlyInboundFiatPayments": {
+                      "expected_monthly_inbound_fiat_payments": {
                         "type": "number",
                         "description": "A value that you supply without a currency or unit set by Rojifi."
                       },
-                      "expectedMonthlyOutboundFiatPayments": {
+                      "expected_monthly_outbound_fiat_payments": {
                         "type": "number",
                         "description": "A value that you supply without a currency or unit set by Rojifi."
                       },
-                      "taxIdentificationNumberVerified": {
+                      "tax_identification_number_verified": {
                         "type": "boolean",
                         "description": "Whether the business tax identification number is verified, if recorded."
                       },
-                      "actualOperationsAndRegisteredAddressesMatch": {
+                      "actual_operations_and_registered_addresses_match": {
                         "type": "boolean",
                         "description": "Whether the company's place of business and registered address are the same, if recorded."
                       },
-                      "companyProvideRegulatedFinancialServices": {
+                      "company_provide_regulated_financial_services": {
                         "type": "boolean",
                         "description": "Whether the company provides regulated financial services, if recorded."
                       },
-                      "directorOrBeneficialOwnerIsPEPOrUSPerson": {
+                      "director_or_beneficial_owner_is_pep_or_us_person": {
                         "type": "boolean",
                         "description": "Whether a director or beneficial owner is a politically exposed person or a US person, if recorded."
                       },
-                      "firstName": {
+                      "first_name": {
                         "type": "string",
                         "description": "The individual customer’s first name."
                       },
-                      "lastName": {
+                      "last_name": {
                         "type": "string",
                         "description": "The individual customer’s last name."
                       },
-                      "middleName": {
+                      "middle_name": {
                         "type": "string",
                         "description": "The individual customer’s middle name. Send an empty string to clear it."
                       },
-                      "dateOfBirth": {
+                      "date_of_birth": {
                         "type": "string",
                         "description": "The individual customer’s date of birth. This endpoint stores the value as text."
                       },
-                      "residentialAddress": {
+                      "residential_address": {
                         "$ref": "#/components/schemas/Address",
                         "description": "The individual customer’s home address. Send only the address fields you want to change."
                       }
                     }
+                  },
+                  "reference": {
+                    "type": "string",
+                    "description": "The new customer reference, if you supply one."
                   }
                 },
                 "required": []
@@ -1117,6 +1119,18 @@
               "$ref": "#/components/schemas/ResourceId"
             },
             "description": "A customer ID or external reference."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
+            },
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
           }
         ],
         "responses": {
@@ -1124,7 +1138,7 @@
             "$ref": "#/components/responses/CustomerDocumentUploaded"
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyBadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -1136,7 +1150,7 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "413": {
             "$ref": "#/components/responses/Error"
@@ -1166,17 +1180,17 @@
                     "format": "binary",
                     "description": "The document file to upload as binary data."
                   },
-                  "documentType": {
+                  "document_type": {
                     "type": "string",
                     "description": "Use a company document type such as CERT_INCORPORATION, or send DIRECTOR_ID, DIRECTOR_ID_BACK or DIRECTOR_PROOF_OF_ADDRESS for a director."
                   },
-                  "directorId": {
+                  "director_id": {
                     "type": "string",
                     "description": "The ID from profile.directors for a director document. You can omit it if the business has exactly one director."
                   },
                   "type": {
                     "type": "string",
-                    "description": "An alias for documentType."
+                    "description": "An alias for document_type."
                   }
                 },
                 "required": [
@@ -1185,7 +1199,7 @@
                 "anyOf": [
                   {
                     "required": [
-                      "documentType"
+                      "document_type"
                     ]
                   },
                   {
@@ -1199,7 +1213,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Upload a business document or a director document. Each request accepts one file of up to 20 MiB."
+        "description": "Upload a business document or a director document. Each request accepts one file of up to 20 MiB. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
       }
     },
     "/customers/{id}/submit": {
@@ -1229,6 +1243,18 @@
               "$ref": "#/components/schemas/ResourceId"
             },
             "description": "A customer ID or external reference."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
+            },
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
           }
         ],
         "responses": {
@@ -1236,7 +1262,7 @@
             "$ref": "#/components/responses/Response7"
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyBadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -1248,7 +1274,7 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "413": {
             "$ref": "#/components/responses/Error"
@@ -1270,7 +1296,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Send a complete business customer to Rojifi for review. A repeat request during review returns the original submission time. An individual customer returns HTTP 422 with code `individual_onboarding_not_supported`. An incomplete business returns HTTP 422 with code `customer_onboarding_incomplete` and lists the missing fields and documents in `error.fields`."
+        "description": "Send a complete business customer to Rojifi for review. A repeat request during review returns the original submission time. An individual customer returns HTTP 422 with code `individual_onboarding_not_supported`. An incomplete business returns HTTP 422 with code `customer_onboarding_incomplete` and lists the missing fields and documents in `error.fields`. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
       }
     },
     "/customers/{id}/wallets": {
@@ -1471,9 +1497,10 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "pattern": "\\S"
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
             },
-            "description": "Send a nonempty key with the request."
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
           }
         ],
         "responses": {
@@ -1533,7 +1560,7 @@
                     "default": "NGN",
                     "description": "The currency code. Use NGN in upper or lower case. If omitted, the API uses NGN."
                   },
-                  "beneficiaryName": {
+                  "beneficiary_name": {
                     "type": "string",
                     "description": "The requested name for the deposit account. In production, the bank supplies the account holder name."
                   },
@@ -1542,21 +1569,21 @@
                     "pattern": "^\\d{11}$",
                     "description": "The director’s 11-digit Bank Verification Number. Required for a new NGN account in production. In sandbox, any 11 digits work and Rojifi skips the lookup."
                   },
-                  "directorId": {
+                  "director_id": {
                     "type": "string",
                     "description": "The ID of the director whose BVN you send. Required when the business has more than one director. For a customer, use the id from profile.directors in the customer response. For your own account, use a director from your tenant business profile."
                   }
                 }
               },
               "example": {
-                "beneficiaryName": "Ada Example",
+                "beneficiary_name": "Ada Example",
                 "bvn": "00000000000"
               }
             }
           }
         },
         "x-response-format": "legacy",
-        "description": "Create an NGN bank account for the business customer in the path. The currency defaults to NGN.\n\nIn production, send the director’s BVN. Rojifi checks the director’s first and last names against the BVN. Send directorId if the business has more than one director. Rojifi can use the BVN lookup to fill missing date of birth, gender and phone. A customer must be active, approved by Rojifi, active with Checker and free of any freeze or suspension. A repeat call returns the existing account if the wallet and owner are ready.\n\nSandbox bank details are simulated. You can send any 11-digit BVN. Rojifi skips the lookup."
+        "description": "Create an NGN bank account for the business customer in the path. The currency defaults to NGN.\n\nIn production, send the director’s BVN. Rojifi checks the director’s first and last names against the BVN. Send director_id if the business has more than one director. Rojifi can use the BVN lookup to fill missing date of birth, gender and phone. A customer must be active, approved by Rojifi, active with Checker and free of any freeze or suspension. A repeat call returns the existing account if the wallet and owner are ready.\n\nSandbox bank details are simulated. You can send any 11-digit BVN. Rojifi skips the lookup. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
       }
     },
     "/beneficiaries": {
@@ -1599,7 +1626,7 @@
             }
           },
           {
-            "name": "customerId",
+            "name": "customer_id",
             "in": "query",
             "schema": {
               "type": "string"
@@ -1661,9 +1688,10 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "pattern": "\\S"
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
             },
-            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
           }
         ],
         "responses": {
@@ -1672,7 +1700,7 @@
             "description": "Created."
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyBadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -1684,7 +1712,7 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "413": {
             "$ref": "#/components/responses/Error"
@@ -1709,7 +1737,7 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "customerId": {
+                  "customer_id": {
                     "type": "string",
                     "description": "The customer ID with prefix `cus_` or `roji_cust_`, if the beneficiary belongs to a customer."
                   },
@@ -1729,23 +1757,23 @@
                     "type": "string",
                     "description": "The three-letter currency code of the beneficiary, which defaults to CNY when omitted."
                   },
-                  "bankName": {
+                  "bank_name": {
                     "type": "string",
                     "description": "The name of the beneficiary bank.",
                     "pattern": "\\S"
                   },
-                  "accountNumber": {
+                  "account_number": {
                     "type": "string",
                     "description": "The beneficiary bank account number.",
                     "pattern": "\\S"
                   },
-                  "cnapsCode": {
+                  "cnaps_code": {
                     "type": "string",
                     "description": "The Chinese bank clearing code, if supplied."
                   },
-                  "swiftBic": {
+                  "swift_bic": {
                     "type": "string",
-                    "description": "The SWIFT business identifier code for the beneficiary bank, if supplied."
+                    "description": "The swift business identifier code for the beneficiary bank, if supplied."
                   },
                   "country": {
                     "type": "string",
@@ -1755,7 +1783,7 @@
                     "$ref": "#/components/schemas/Address",
                     "description": "The beneficiary address, if supplied."
                   },
-                  "paymentPurpose": {
+                  "payment_purpose": {
                     "type": "string",
                     "description": "The reason for the payout, which defaults to PAYMENT_FOR_SERVICES.",
                     "default": "PAYMENT_FOR_SERVICES"
@@ -1763,15 +1791,15 @@
                 },
                 "required": [
                   "name",
-                  "bankName",
-                  "accountNumber"
+                  "bank_name",
+                  "account_number"
                 ]
               }
             }
           }
         },
         "x-response-format": "legacy",
-        "description": "Save the bank details of a person or business that you want to pay. You can then use the beneficiary in a quote or a payout. Rojifi schedules registration for beneficiaries in China."
+        "description": "Save the bank details of a person or business that you want to pay. You can then use the beneficiary in a quote or a payout. Rojifi schedules registration for beneficiaries in China. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
       }
     },
     "/beneficiaries/{id}": {
@@ -1901,27 +1929,27 @@
                     "type": "string",
                     "description": "The new name of the beneficiary, if supplied."
                   },
-                  "bankName": {
+                  "bank_name": {
                     "type": "string",
                     "description": "The name of the beneficiary bank, if available."
                   },
-                  "accountNumber": {
+                  "account_number": {
                     "type": "string",
                     "description": "The beneficiary bank account number, if available."
                   },
-                  "cnapsCode": {
+                  "cnaps_code": {
                     "type": "string",
                     "description": "The Chinese bank clearing code, if supplied."
                   },
-                  "swiftBic": {
+                  "swift_bic": {
                     "type": "string",
-                    "description": "The SWIFT business identifier code for the beneficiary bank, if supplied."
+                    "description": "The swift business identifier code for the beneficiary bank, if supplied."
                   },
                   "address": {
                     "$ref": "#/components/schemas/Address",
                     "description": "The beneficiary address, if supplied."
                   },
-                  "paymentPurpose": {
+                  "payment_purpose": {
                     "type": "string",
                     "description": "The reason supplied for the payout, if one is given."
                   }
@@ -2031,7 +2059,7 @@
             }
           },
           {
-            "name": "customerId",
+            "name": "customer_id",
             "in": "query",
             "schema": {
               "type": "string"
@@ -2099,9 +2127,10 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "pattern": "\\S"
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
             },
-            "description": "Send a nonempty key with the request."
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
           }
         ],
         "responses": {
@@ -2155,7 +2184,7 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "customerId": {
+                  "customer_id": {
                     "type": "string",
                     "description": "The customer ID with prefix `cus_` or `roji_cust_`, if the deposit account is for a customer."
                   },
@@ -2165,7 +2194,7 @@
                     "default": "NGN",
                     "description": "The currency code. Use NGN in upper or lower case. If omitted, the API uses NGN."
                   },
-                  "beneficiaryName": {
+                  "beneficiary_name": {
                     "type": "string",
                     "description": "The requested name for the deposit account. In production, the bank supplies the account holder name."
                   },
@@ -2174,22 +2203,22 @@
                     "pattern": "^\\d{11}$",
                     "description": "The director’s 11-digit Bank Verification Number. Required for a new NGN account in production. In sandbox, any 11 digits work and Rojifi skips the lookup."
                   },
-                  "directorId": {
+                  "director_id": {
                     "type": "string",
                     "description": "The ID of the director whose BVN you send. Required when the business has more than one director. For a customer, use the id from profile.directors in the customer response. For your own account, use a director from your tenant business profile."
                   }
                 }
               },
               "example": {
-                "customerId": "roji_cust_0123456789abcdef0123456789abcdef",
-                "beneficiaryName": "Ada Example",
+                "customer_id": "roji_cust_0123456789abcdef0123456789abcdef",
+                "beneficiary_name": "Ada Example",
                 "bvn": "00000000000"
               }
             }
           }
         },
         "x-response-format": "legacy",
-        "description": "Create an NGN bank account for your business. Send customerId to create one for a business customer. The currency defaults to NGN.\n\nIn production, send the director’s BVN. Rojifi checks the director’s first and last names against the BVN. Send directorId if the business has more than one director. Rojifi can use the BVN lookup to fill missing date of birth, gender and phone. A customer must be active, approved by Rojifi, active with Checker and free of any freeze or suspension. A repeat call returns the existing account if the wallet and owner are ready.\n\nSandbox bank details are simulated. You can send any 11-digit BVN. Rojifi skips the lookup."
+        "description": "Create an NGN bank account for your business. Send customer_id to create one for a business customer. The currency defaults to NGN.\n\nIn production, send the director’s BVN. Rojifi checks the director’s first and last names against the BVN. Send director_id if the business has more than one director. Rojifi can use the BVN lookup to fill missing date of birth, gender and phone. A customer must be active, approved by Rojifi, active with Checker and free of any freeze or suspension. A repeat call returns the existing account if the wallet and owner are ready.\n\nSandbox bank details are simulated. You can send any 11-digit BVN. Rojifi skips the lookup. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
       }
     },
     "/deposit-accounts/{id}": {
@@ -2290,7 +2319,7 @@
             }
           },
           {
-            "name": "customerId",
+            "name": "customer_id",
             "in": "query",
             "schema": {
               "type": "string"
@@ -2304,7 +2333,7 @@
             }
           },
           {
-            "name": "ownerType",
+            "name": "owner_type",
             "in": "query",
             "schema": {
               "type": "string"
@@ -2348,7 +2377,7 @@
           "deposits"
         ],
         "summary": "Simulate a deposit (sandbox)",
-        "description": "Add test funds to a sandbox wallet, or reuse the same key and body to get the original deposit and balance.",
+        "description": "Add test funds to a sandbox wallet, or reuse the same key and body to get the original deposit and balance. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key.",
         "security": [
           {
             "ApiKey": []
@@ -2368,9 +2397,10 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "pattern": "\\S"
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
             },
-            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
           }
         ],
         "requestBody": {
@@ -2399,22 +2429,22 @@
                     "type": "string",
                     "description": "The reference for the deposit, which Rojifi generates when omitted."
                   },
-                  "depositAccountId": {
+                  "deposit_account_id": {
                     "type": "string",
                     "description": "The `dva_` ID of the receiving deposit account, if you choose one."
                   },
-                  "ownerType": {
+                  "owner_type": {
                     "enum": [
                       "TENANT",
                       "CUSTOMER"
                     ],
                     "description": "The wallet owner, defaulting to your account when you omit both the owner and deposit account.\n\n- `TENANT`: Your account owns the wallet.\n- `CUSTOMER`: A customer owns the wallet."
                   },
-                  "customerId": {
+                  "customer_id": {
                     "type": "string",
-                    "description": "The customer ID or reference to use for a customer wallet when you omit depositAccountId."
+                    "description": "The customer ID or reference to use for a customer wallet when you omit deposit_account_id."
                   },
-                  "senderName": {
+                  "sender_name": {
                     "type": "string",
                     "description": "The simulated sender name, or a default name if omitted."
                   }
@@ -2431,7 +2461,7 @@
             "$ref": "#/components/responses/DepositSimulated"
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyBadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -2443,7 +2473,7 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "413": {
             "$ref": "#/components/responses/Error"
@@ -2565,7 +2595,7 @@
           {
             "name": "status",
             "in": "query",
-            "description": "Return only payouts with this status. The value is not case sensitive. The collection_pending filter includes both documents_required and in_review.",
+            "description": "Return only payouts with this status. The value is not case sensitive. The collection_pending filter includes both documents_required and in_review. Use lowercase snake_case. Uppercase values are also accepted.",
             "schema": {
               "type": "string",
               "enum": [
@@ -2656,94 +2686,13 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "pattern": "\\S"
-            }
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
+            },
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
           }
         ],
         "responses": {
-          "200": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "const": "success",
-                      "description": "The result of the request, always `success`."
-                    },
-                    "message": {
-                      "type": "string",
-                      "description": "A short message about the result of the request, if included."
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/CanonicalPayout",
-                      "description": "The payout details."
-                    },
-                    "code": {
-                      "const": 200,
-                      "description": "The success code in the body, always 200."
-                    },
-                    "request_id": {
-                      "type": "string",
-                      "description": "The response ID for support."
-                    },
-                    "timestamp": {
-                      "type": "string",
-                      "description": "The UTC response time in US month/day/year and 24-hour time format."
-                    },
-                    "help": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      },
-                      "description": "The contact addresses for support."
-                    },
-                    "docs": {
-                      "type": "string",
-                      "description": "The URL of the documentation."
-                    },
-                    "version": {
-                      "type": "string",
-                      "description": "The response version."
-                    },
-                    "copyright": {
-                      "type": "object",
-                      "properties": {
-                        "year": {
-                          "type": "string",
-                          "description": "The copyright years."
-                        },
-                        "holder": {
-                          "type": "string",
-                          "description": "The copyright holder."
-                        },
-                        "license": {
-                          "type": "string",
-                          "description": "The name of the license."
-                        },
-                        "license_url": {
-                          "type": "string",
-                          "description": "The URL of the license."
-                        }
-                      },
-                      "required": [
-                        "year",
-                        "holder",
-                        "license",
-                        "license_url"
-                      ],
-                      "description": "The copyright and license information."
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "data"
-                  ]
-                }
-              }
-            }
-          },
           "201": {
             "description": "Created.",
             "content": {
@@ -2825,10 +2774,15 @@
                   ]
                 }
               }
+            },
+            "headers": {
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Idempotent-Replayed"
+              }
             }
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyBadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -2841,8 +2795,7 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error",
-            "description": "Conflict. reference_already_used means your reference is bound to another request. MONEY_SCOPE_BLOCKED means a ledger requires review."
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "410": {
             "$ref": "#/components/responses/Error"
@@ -2863,7 +2816,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Create a China payout with your reference, a payout quote and a purpose code. Repeating the same reference and body returns the first payout with HTTP 200; a different body returns HTTP 409 reference_already_used.",
+        "description": "Create a China payout with your reference, a payout quote and a purpose code. Repeating the same reference and body returns the first payout with HTTP 200; a different body returns HTTP 409 reference_already_used. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key.",
         "x-response-format": "legacy",
         "requestBody": {
           "required": true,
@@ -3063,7 +3016,7 @@
           "payouts"
         ],
         "summary": "Upload a payout document",
-        "description": "Upload an invoice or contract while a China payout is in documents_required or in_review. Uploads are available in the sandbox pilot. If the result is UNKNOWN, upload again. Five unconfirmed attempts in 24 hours stop new attempts for that payout until the limit clears.",
+        "description": "Upload an invoice or contract while a China payout is in documents_required or in_review. Uploads are available in the sandbox pilot. If the result is UNKNOWN, upload again. Five unconfirmed attempts in 24 hours stop new attempts for that payout until the limit clears. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key.",
         "security": [
           {
             "ApiKey": []
@@ -3084,6 +3037,18 @@
             "schema": {
               "$ref": "#/components/schemas/TransactionId"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
+            },
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
           }
         ],
         "requestBody": {
@@ -3139,6 +3104,9 @@
               },
               "X-RateLimit-Reset": {
                 "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Idempotent-Replayed"
               }
             },
             "content": {
@@ -3224,7 +3192,7 @@
             }
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyBadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -3236,7 +3204,7 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "413": {
             "$ref": "#/components/responses/Error"
@@ -3533,9 +3501,10 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "pattern": "\\S"
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
             },
-            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
           }
         ],
         "responses": {
@@ -3543,7 +3512,7 @@
             "$ref": "#/components/responses/Response21"
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyBadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -3553,6 +3522,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "413": {
             "$ref": "#/components/responses/Error"
@@ -3577,26 +3549,26 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "ownerType": {
+                  "owner_type": {
                     "enum": [
                       "TENANT",
                       "CUSTOMER"
                     ],
                     "description": "The owner of the wallet for the quote, defaulting to your account when omitted.\n\n- `TENANT`: Your account owns the wallet.\n- `CUSTOMER`: A customer owns the wallet."
                   },
-                  "customerId": {
+                  "customer_id": {
                     "type": "string",
                     "description": "The customer ID with prefix `cus_` or `roji_cust_`, required when the customer owns the wallet."
                   },
-                  "fromCurrency": {
+                  "from_currency": {
                     "type": "string",
                     "description": "The three-letter code of the currency to exchange."
                   },
-                  "toCurrency": {
+                  "to_currency": {
                     "type": "string",
                     "description": "The three-letter code of the currency to receive."
                   },
-                  "fromAmount": {
+                  "from_amount": {
                     "description": "The source amount in major units as a number or numeric string, with up to two decimal places.",
                     "anyOf": [
                       {
@@ -3608,8 +3580,8 @@
                       }
                     ]
                   },
-                  "toAmount": {
-                    "description": "The target amount in major units as a number or numeric string, used when fromAmount is absent.",
+                  "to_amount": {
+                    "description": "The target amount in major units as a number or numeric string, used when from_amount is absent.",
                     "anyOf": [
                       {
                         "type": "number",
@@ -3622,18 +3594,18 @@
                   }
                 },
                 "required": [
-                  "fromCurrency",
-                  "toCurrency"
+                  "from_currency",
+                  "to_currency"
                 ],
                 "anyOf": [
                   {
                     "required": [
-                      "fromAmount"
+                      "from_amount"
                     ]
                   },
                   {
                     "required": [
-                      "toAmount"
+                      "to_amount"
                     ]
                   }
                 ]
@@ -3642,7 +3614,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Get a price for exchanging USD and NGN in either direction."
+        "description": "Get a price for exchanging USD and NGN in either direction. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
       }
     },
     "/swaps": {
@@ -3671,9 +3643,10 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "pattern": "\\S"
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
             },
-            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
           }
         ],
         "responses": {
@@ -3681,7 +3654,7 @@
             "$ref": "#/components/responses/Response22"
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyBadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -3693,8 +3666,7 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error",
-            "description": "Conflict. The money_scope_blocked error code means Rojifi must review a ledger used by this request."
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "410": {
             "$ref": "#/components/responses/Error"
@@ -3722,20 +3694,20 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "quoteId": {
+                  "quote_id": {
                     "$ref": "#/components/schemas/QuoteId",
                     "description": "The `qte_` ID of the quote."
                   }
                 },
                 "required": [
-                  "quoteId"
+                  "quote_id"
                 ]
               }
             }
           }
         },
         "x-response-format": "legacy",
-        "description": "Convert money from one currency to another, at the price of a swap quote."
+        "description": "Convert money from one currency to another, at the price of a swap quote. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
       },
       "get": {
         "operationId": "get_swaps",
@@ -3890,9 +3862,10 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "pattern": "\\S"
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
             },
-            "description": "Each key applies to one operation in your account and environment. Reuse it with the same request body to repeat a request. A different body returns HTTP 409."
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
           }
         ],
         "responses": {
@@ -3900,7 +3873,7 @@
             "$ref": "#/components/responses/Response24"
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyBadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -3912,8 +3885,7 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error",
-            "description": "Conflict. The money_scope_blocked error code means Rojifi must review a ledger used by this request."
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "413": {
             "$ref": "#/components/responses/Error"
@@ -3945,11 +3917,11 @@
                     ],
                     "description": "The direction of the transfer.\n\n- `TENANT_TO_CUSTOMER`: Move funds from your account to a customer.\n- `CUSTOMER_TO_CUSTOMER`: Move funds between two customers."
                   },
-                  "sourceCustomerId": {
+                  "source_customer_id": {
                     "type": "string",
                     "description": "The source customer ID with prefix `cus_` or `roji_cust_`, needed for transfers between customers."
                   },
-                  "destinationCustomerId": {
+                  "destination_customer_id": {
                     "type": "string",
                     "description": "The destination customer ID with prefix `cus_` or `roji_cust_`."
                   },
@@ -3986,7 +3958,7 @@
                 },
                 "required": [
                   "direction",
-                  "destinationCustomerId",
+                  "destination_customer_id",
                   "currency",
                   "amount"
                 ],
@@ -4002,10 +3974,10 @@
                 },
                 "then": {
                   "properties": {
-                    "sourceCustomerId": {}
+                    "source_customer_id": {}
                   },
                   "required": [
-                    "sourceCustomerId"
+                    "source_customer_id"
                   ]
                 }
               }
@@ -4013,7 +3985,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Move money in one currency from your wallet to a customer's wallet, or from one customer's wallet to another. A transfer stays inside Rojifi."
+        "description": "Move money in one currency from your wallet to a customer's wallet, or from one customer's wallet to another. A transfer stays inside Rojifi. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
       },
       "get": {
         "operationId": "get_transfers",
@@ -4182,11 +4154,12 @@
             "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`."
           },
           {
-            "name": "type",
+            "name": "event",
             "in": "query",
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Return events with this event name."
           },
           {
             "name": "created_from",
@@ -4300,7 +4273,20 @@
         "x-required-scopes": [
           "webhooks:write"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
+            },
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
+          }
+        ],
         "responses": {
           "200": {
             "$ref": "#/components/responses/WebhookReplaced"
@@ -4309,7 +4295,7 @@
             "$ref": "#/components/responses/WebhookCreated"
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyBadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -4321,7 +4307,7 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "413": {
             "$ref": "#/components/responses/Error"
@@ -4368,7 +4354,7 @@
             }
           }
         },
-        "description": "Save the URL for the webhook in this environment. Each active webhook receives all 12 event types. HTTP 201 includes the signing secret for a new webhook. HTTP 200 replaces the settings, keeps the same ID, secret and delivery history, and omits the signing secret. This request sets the webhook to active."
+        "description": "Save the URL for the webhook in this environment. Each active webhook receives all 12 event types. HTTP 201 includes the signing secret for a new webhook. HTTP 200 replaces the settings, keeps the same ID, secret and delivery history, and omits the signing secret. This request sets the webhook to active. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
       },
       "delete": {
         "operationId": "delete_webhook",
@@ -4438,13 +4424,26 @@
         "x-required-scopes": [
           "webhooks:write"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
+            },
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
+          }
+        ],
         "responses": {
           "200": {
             "$ref": "#/components/responses/WebhookRotated"
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyBadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -4456,7 +4455,7 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "413": {
             "$ref": "#/components/responses/Error"
@@ -4494,7 +4493,7 @@
             }
           }
         },
-        "description": "Get a new signing secret for the webhook in this environment. Update your receiver to use the new secret."
+        "description": "Get a new signing secret for the webhook in this environment. Update your receiver to use the new secret. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
       }
     },
     "/webhook/test": {
@@ -4515,14 +4514,27 @@
         "x-required-scopes": [
           "webhooks:write"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
+            },
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
+          }
+        ],
         "responses": {
           "201": {
             "$ref": "#/components/responses/Response30",
             "description": "Created."
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyBadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -4532,6 +4544,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "413": {
             "$ref": "#/components/responses/Error"
@@ -4549,7 +4564,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Queue a test event for the webhook in this environment."
+        "description": "Queue a test event for the webhook in this environment. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
       }
     },
     "/webhook/resend": {
@@ -4570,13 +4585,26 @@
         "x-required-scopes": [
           "webhooks:write"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[ -~]+$"
+            },
+            "description": "After trimming, use 1 to 200 printable ASCII characters. Keys are permanent and apply to one route in your account and environment. The same key and body return the original result and status. A different body returns idempotency_key_reused. Uploaded file bytes also bind the key."
+          }
+        ],
         "responses": {
           "200": {
             "$ref": "#/components/responses/WebhookResent"
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyBadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -4588,7 +4616,7 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "413": {
             "$ref": "#/components/responses/Error"
@@ -4606,7 +4634,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Resend an event to the current webhook in this environment. Use the event ID from List events. If the event or webhook does not exist, or there is no delivery for this webhook, the request returns HTTP 404. Rojifi only resends supported webhook event types.",
+        "description": "Resend an event to the current webhook in this environment. Use the event ID from List events. If the event or webhook does not exist, or there is no delivery for this webhook, the request returns HTTP 404. Rojifi only resends supported webhook event types. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4808,10 +4836,6 @@
             "$ref": "#/components/schemas/WalletId",
             "description": "The `wal_` ID of the wallet."
           },
-          "object": {
-            "const": "wallet",
-            "description": "The object type, always `wallet`."
-          },
           "currency": {
             "$ref": "#/components/schemas/Currency",
             "description": "The three-letter currency code."
@@ -4835,7 +4859,6 @@
         },
         "required": [
           "id",
-          "object",
           "currency",
           "available",
           "reserved",
@@ -4849,10 +4872,6 @@
           "id": {
             "$ref": "#/components/schemas/QuoteId",
             "description": "The `qte_` ID of the quote."
-          },
-          "object": {
-            "const": "quote",
-            "description": "The object type, always `quote`."
           },
           "purpose": {
             "enum": [
@@ -4909,7 +4928,6 @@
         },
         "required": [
           "id",
-          "object",
           "purpose",
           "status",
           "source_amount",
@@ -4956,10 +4974,6 @@
             "$ref": "#/components/schemas/TransferId",
             "description": "The `trf_` ID of the transfer."
           },
-          "object": {
-            "const": "transfer",
-            "description": "The object type, always `transfer`."
-          },
           "amount": {
             "$ref": "#/components/schemas/Amount",
             "description": "The amount transferred, in minor units."
@@ -4992,7 +5006,6 @@
         },
         "required": [
           "id",
-          "object",
           "amount",
           "fee",
           "direction",
@@ -5006,10 +5019,6 @@
           "id": {
             "$ref": "#/components/schemas/SwapId",
             "description": "The `swp_` ID of the swap."
-          },
-          "object": {
-            "const": "swap",
-            "description": "The object type, always `swap`."
           },
           "quote_id": {
             "$ref": "#/components/schemas/QuoteId",
@@ -5044,7 +5053,6 @@
         },
         "required": [
           "id",
-          "object",
           "quote_id",
           "source_amount",
           "target_amount",
@@ -5285,7 +5293,8 @@
           },
           "status": {
             "type": "string",
-            "description": "The customer status at the time of the event."
+            "description": "The customer status at the time of the event.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
           "reference": {
             "type": "string",
@@ -5293,32 +5302,32 @@
           },
           "review_status": {
             "type": "string",
-            "description": "The Rojifi review status, if the event includes it."
+            "description": "The Rojifi review status, if the event includes it.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
           "verification_status": {
             "type": "string",
-            "description": "The customer verification status, if the event includes it."
+            "description": "The customer verification status, if the event includes it.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           }
         },
         "required": [
           "id",
           "status"
-        ]
+        ],
+        "additionalProperties": false
       },
       "DepositEvent": {
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "description": "The deposit ID, which can start with `dep_`, `DEP-` or `SIM-DEP-`, or use a supplied reference."
+            "$ref": "#/components/schemas/DepositId",
+            "description": "The stable Rojifi deposit ID."
           },
           "status": {
             "type": "string",
-            "description": "The deposit status at the time of the event."
-          },
-          "reference": {
-            "type": "string",
-            "description": "The deposit ID, which can start with `dep_`, `DEP-` or `SIM-DEP-`, or use a supplied reference."
+            "description": "The deposit status at the time of the event.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
           "amount": {
             "$ref": "#/components/schemas/Amount",
@@ -5327,12 +5336,49 @@
           "simulated": {
             "type": "boolean",
             "description": "Whether the deposit is a simulation, if the event includes this flag."
+          },
+          "bank_reference": {
+            "type": "string",
+            "description": "The bank or network transfer reference, when verified and available."
+          },
+          "customer": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The Rojifi customer ID."
+              },
+              "reference": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Your own customer reference, when available."
+              }
+            },
+            "required": [
+              "id",
+              "reference"
+            ],
+            "description": "The customer who owns the deposit, or null for your own deposit."
+          },
+          "sender_name": {
+            "type": "string",
+            "description": "The name recorded for the sender, when available."
           }
         },
         "required": [
           "id",
-          "status"
-        ]
+          "amount",
+          "status",
+          "simulated",
+          "customer"
+        ],
+        "additionalProperties": false
       },
       "PayoutEvent": {
         "type": "object",
@@ -5343,7 +5389,8 @@
           },
           "status": {
             "type": "string",
-            "description": "The payout status at the time of the event."
+            "description": "The payout status at the time of the event.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
           "reference": {
             "type": [
@@ -5414,17 +5461,18 @@
           },
           "status": {
             "type": "string",
-            "description": "The beneficiary status at the time of the event."
+            "description": "The beneficiary status at the time of the event.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
           "currency": {
             "type": "string",
             "description": "The three-letter currency code of the beneficiary, if available."
           },
-          "chinaPayoutReady": {
+          "china_payout_ready": {
             "type": "boolean",
             "description": "True when the current beneficiary details are registered for China payouts."
           },
-          "chinaPayoutIssue": {
+          "china_payout_issue": {
             "enum": [
               null,
               "ADDRESS_REQUIRED",
@@ -5450,10 +5498,6 @@
           "id": {
             "$ref": "#/components/schemas/WebhookId",
             "description": "The `whk_` ID of the webhook endpoint."
-          },
-          "object": {
-            "const": "webhook_endpoint",
-            "description": "The object type, always `webhook_endpoint`."
           },
           "url": {
             "type": "string",
@@ -5507,7 +5551,6 @@
         },
         "required": [
           "id",
-          "object",
           "url",
           "events",
           "status",
@@ -5521,10 +5564,6 @@
           "id": {
             "$ref": "#/components/schemas/DeliveryId",
             "description": "The `dlv_` ID of the webhook delivery."
-          },
-          "object": {
-            "const": "webhook_delivery",
-            "description": "The object type, always `webhook_delivery`."
           },
           "event_id": {
             "$ref": "#/components/schemas/EventId",
@@ -5572,7 +5611,6 @@
         },
         "required": [
           "id",
-          "object",
           "event_id",
           "endpoint_id",
           "status",
@@ -5656,13 +5694,9 @@
       "Customer": {
         "type": "object",
         "properties": {
-          "customerReference": {
+          "customer_reference": {
             "type": "string",
             "description": "The `cus_` or `roji_cust_` ID of the customer."
-          },
-          "externalReference": {
-            "type": "string",
-            "description": "The reference your account assigns to the customer."
           },
           "type": {
             "enum": [
@@ -5681,7 +5715,8 @@
           },
           "status": {
             "type": "string",
-            "description": "The customer account status, if recorded."
+            "description": "The customer account status, if recorded.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
           "id": {
             "type": "string",
@@ -5693,27 +5728,24 @@
             "pattern": "^(cus_|roji_cust_).+",
             "description": "The same value as `id`, kept for older integrations."
           },
-          "object": {
-            "const": "customer",
-            "description": "The object type, always `customer`."
-          },
           "phone": {
             "type": "string",
             "description": "The customer phone number, if supplied."
           },
-          "checkerStatus": {
+          "checker_status": {
             "type": "string",
-            "description": "The customer verification status, if recorded."
+            "description": "The customer verification status, if recorded.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
           "metadata": {
             "type": "object",
             "description": "The extra information your account supplies for the customer."
           },
-          "createdAt": {
+          "created_at": {
             "type": "string",
             "description": "The time Rojifi created the customer, as an ISO 8601 date and time in UTC, if recorded."
           },
-          "updatedAt": {
+          "updated_at": {
             "type": "string",
             "description": "The time Rojifi last updated the customer, as an ISO 8601 date and time in UTC, if recorded."
           },
@@ -5724,7 +5756,7 @@
             },
             "description": "The documents uploaded for the customer."
           },
-          "rojifiApproval": {
+          "rojifi_approval": {
             "type": "object",
             "additionalProperties": false,
             "properties": {
@@ -5734,16 +5766,17 @@
               },
               "status": {
                 "type": "string",
-                "description": "The Rojifi review status, if recorded."
+                "description": "The Rojifi review status, if recorded.",
+                "pattern": "^[a-z][a-z0-9_]*$"
               },
-              "approvedAt": {
+              "approved_at": {
                 "type": [
                   "string",
                   "null"
                 ],
                 "description": "The time Rojifi approved the customer, as an ISO 8601 date and time in UTC, or null or absent if approval is not recorded."
               },
-              "submittedAt": {
+              "submitted_at": {
                 "type": [
                   "string",
                   "null"
@@ -5762,7 +5795,8 @@
               "approved",
               "rejected"
             ],
-            "description": "Rojifi onboarding review status. Submitted means the record is complete and ready for you to submit for review."
+            "description": "Rojifi onboarding review status. Submitted means the record is complete and ready for you to submit for review.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
           "onboarding_missing": {
             "type": "array",
@@ -5770,16 +5804,19 @@
               "type": "string"
             },
             "description": "Present only for pending customers. Contains paths for missing or invalid required fields and document types."
+          },
+          "reference": {
+            "type": "string",
+            "description": "The reference your account assigns to the customer."
           }
         },
         "required": [
-          "customerReference",
-          "externalReference",
+          "customer_reference",
+          "reference",
           "type",
           "email",
           "id",
           "_id",
-          "object",
           "onboarding_status"
         ],
         "additionalProperties": false,
@@ -5788,11 +5825,11 @@
       "Beneficiary": {
         "type": "object",
         "properties": {
-          "beneficiaryId": {
+          "beneficiary_id": {
             "type": "string",
             "description": "The `ben_` ID of the beneficiary."
           },
-          "customerId": {
+          "customer_id": {
             "type": "string",
             "pattern": "^(cus_|roji_cust_).+",
             "description": "The public ID of the customer that owns the beneficiary. Not present when the beneficiary belongs to your business."
@@ -5809,21 +5846,21 @@
             "type": "string",
             "description": "The three-letter currency code of the beneficiary, if returned."
           },
-          "bankName": {
+          "bank_name": {
             "type": "string",
             "description": "The name of the beneficiary bank, if available."
           },
-          "accountNumber": {
+          "account_number": {
             "type": "string",
             "description": "The beneficiary bank account number, if available."
           },
-          "cnapsCode": {
+          "cnaps_code": {
             "type": "string",
             "description": "The Chinese bank clearing code, if supplied."
           },
-          "swiftBic": {
+          "swift_bic": {
             "type": "string",
-            "description": "The SWIFT business identifier code, if saved."
+            "description": "The swift business identifier code, if saved."
           },
           "country": {
             "type": "string",
@@ -5833,29 +5870,30 @@
             "$ref": "#/components/schemas/Address",
             "description": "The beneficiary address, if supplied."
           },
-          "paymentPurpose": {
+          "payment_purpose": {
             "type": "string",
             "description": "The saved reason for the payout."
           },
           "status": {
             "type": "string",
-            "description": "The beneficiary status, if returned."
+            "description": "The beneficiary status, if returned.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
-          "createdAt": {
+          "created_at": {
             "type": "string",
             "format": "date-time",
             "description": "The time Rojifi created the beneficiary."
           },
-          "updatedAt": {
+          "updated_at": {
             "type": "string",
             "format": "date-time",
             "description": "The time Rojifi last updated the beneficiary."
           },
-          "chinaPayoutReady": {
+          "china_payout_ready": {
             "type": "boolean",
             "description": "True when the current beneficiary details are registered for China payouts."
           },
-          "chinaPayoutIssue": {
+          "china_payout_issue": {
             "enum": [
               null,
               "ADDRESS_REQUIRED",
@@ -5868,10 +5906,14 @@
               "CHECKER_REGISTRATION_FAILED"
             ],
             "description": "The reason the China beneficiary is not ready. ADDRESS_REQUIRED means the receiver must provide a street address, city, postal code, and country CN. NO_CHECKER_CUSTOMER means the linked customer is not set up for China payouts. Null for ready beneficiaries and beneficiaries outside China."
+          },
+          "id": {
+            "$ref": "#/components/schemas/BeneficiaryId",
+            "description": "The Rojifi beneficiary ID."
           }
         },
         "required": [
-          "beneficiaryId",
+          "beneficiary_id",
           "name"
         ],
         "additionalProperties": false,
@@ -5880,7 +5922,7 @@
       "DepositAccount": {
         "type": "object",
         "properties": {
-          "depositAccountId": {
+          "deposit_account_id": {
             "type": "string",
             "description": "The `dva_` ID of the deposit account."
           },
@@ -5894,13 +5936,14 @@
           },
           "status": {
             "type": "string",
-            "description": "The deposit account status, if recorded."
+            "description": "The deposit account status, if recorded.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
-          "accountNumber": {
+          "account_number": {
             "type": "string",
             "description": "The deposit account number, or null or absent when no account number is assigned."
           },
-          "bankName": {
+          "bank_name": {
             "type": "string",
             "description": "The deposit bank name, or null or absent when no bank name is assigned."
           },
@@ -5912,11 +5955,7 @@
             "$ref": "#/components/schemas/DepositAccountId",
             "description": "The same value as `id`, kept for older integrations."
           },
-          "object": {
-            "const": "deposit_account",
-            "description": "The object type, always `deposit_account`."
-          },
-          "ownerType": {
+          "owner_type": {
             "type": "string",
             "enum": [
               "TENANT",
@@ -5928,21 +5967,21 @@
             "type": "string",
             "description": "The payment network that receives deposits."
           },
-          "accountName": {
+          "account_name": {
             "type": "string",
             "description": "The name on the deposit account."
           },
-          "beneficiaryName": {
+          "beneficiary_name": {
             "type": "string",
             "description": "The saved beneficiary name."
           },
-          "routingNumber": {
+          "routing_number": {
             "type": "string",
             "description": "The bank routing number, if available."
           },
-          "swiftBic": {
+          "swift_bic": {
             "type": "string",
-            "description": "The bank's SWIFT business identifier code, if available."
+            "description": "The bank's swift business identifier code, if available."
           },
           "iban": {
             "type": "string",
@@ -5952,19 +5991,18 @@
             "type": "string",
             "description": "The reference or memo to include with the deposit, if available."
           },
-          "createdAt": {
+          "created_at": {
             "type": "string",
             "format": "date-time",
             "description": "The time Rojifi created the deposit account."
           }
         },
         "required": [
-          "depositAccountId",
+          "deposit_account_id",
           "currency",
           "id",
           "_id",
-          "object",
-          "ownerType"
+          "owner_type"
         ],
         "title": "DepositAccount"
       },
@@ -5978,13 +6016,10 @@
               "pattern": "^txn_"
             }
           },
-          "object": {
-            "const": "payout",
-            "description": "The object type, always payout."
-          },
           "status": {
             "type": "string",
-            "description": "The current status of the payout. In documents_required, the payout needs a confirmed document or reason. In in_review, the payout has a confirmed document and a reason and is ready for review."
+            "description": "The current status of the payout. In documents_required, the payout needs a confirmed document or reason. In in_review, the payout has a confirmed document and a reason and is ready for review.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
           "source_amount": {
             "$ref": "#/components/schemas/Amount",
@@ -6052,7 +6087,6 @@
         },
         "required": [
           "id",
-          "object",
           "status",
           "reference"
         ],
@@ -6084,7 +6118,7 @@
             "type": "string",
             "description": "The state or region in the address, if supplied."
           },
-          "postalCode": {
+          "postal_code": {
             "type": "string",
             "description": "The postal code in the address, if supplied."
           },
@@ -6099,19 +6133,19 @@
       "CustomerProfile": {
         "type": "object",
         "properties": {
-          "firstName": {
+          "first_name": {
             "type": "string",
             "description": "The person's first name, if supplied."
           },
-          "lastName": {
+          "last_name": {
             "type": "string",
             "description": "The person's last name, if supplied."
           },
-          "middleName": {
+          "middle_name": {
             "type": "string",
             "description": "The person's middle name, if supplied."
           },
-          "dateOfBirth": {
+          "date_of_birth": {
             "type": "string",
             "description": "The person's birth date as a string, with surrounding spaces removed."
           },
@@ -6119,23 +6153,23 @@
             "type": "string",
             "description": "The person's nationality, if supplied."
           },
-          "identificationType": {
+          "identification_type": {
             "type": "string",
             "description": "The type of identity document, if supplied."
           },
-          "identificationNumber": {
+          "identification_number": {
             "type": "string",
             "description": "The number on the identity document, if supplied."
           },
-          "idIssueDate": {
+          "id_issue_date": {
             "type": "string",
             "description": "The identity document issue date as a string, with surrounding spaces removed."
           },
-          "idExpiryDate": {
+          "id_expiry_date": {
             "type": "string",
             "description": "The identity document expiry date as a string, with surrounding spaces removed."
           },
-          "issuedCountry": {
+          "issued_country": {
             "type": "string",
             "description": "The country that issues the identity document, if supplied."
           },
@@ -6143,43 +6177,43 @@
             "type": "string",
             "description": "The person's Social Security number, if supplied."
           },
-          "companyName": {
+          "company_name": {
             "type": "string",
             "description": "The company's name, if supplied."
           },
-          "tradingName": {
+          "trading_name": {
             "type": "string",
             "description": "The name the business trades under, if supplied."
           },
-          "registrationNumber": {
+          "registration_number": {
             "type": "string",
             "description": "The business registration number, if supplied."
           },
-          "businessEntityType": {
+          "business_entity_type": {
             "type": "string",
             "description": "The business entity type that Rojifi checks first during verification."
           },
-          "legalForm": {
+          "legal_form": {
             "type": "string",
             "description": "The business legal form that Rojifi uses for verification when the business entity type is empty."
           },
-          "incorporationCountry": {
+          "incorporation_country": {
             "type": "string",
             "description": "The country where the company is incorporated, if supplied."
           },
-          "dateOfIncorporation": {
+          "date_of_incorporation": {
             "type": "string",
             "description": "The incorporation date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
           },
-          "registrationDate": {
+          "registration_date": {
             "type": "string",
             "description": "The registration date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
           },
-          "taxIdentificationNumber": {
+          "tax_identification_number": {
             "type": "string",
             "description": "The business tax identification number, if supplied."
           },
-          "businessIndustryType": {
+          "business_industry_type": {
             "type": "string",
             "description": "The industry the business reports, if supplied."
           },
@@ -6194,15 +6228,15 @@
             ],
             "description": "The gender the person reports, if supplied.\n\n- `Female`: Female.\n- `Male`: Male."
           },
-          "residentialAddress": {
+          "residential_address": {
             "$ref": "#/components/schemas/Address",
             "description": "The person's home address, if supplied."
           },
-          "registeredAddress": {
+          "registered_address": {
             "$ref": "#/components/schemas/Address",
             "description": "The company's registered address, if supplied."
           },
-          "actualOperationsAddress": {
+          "actual_operations_address": {
             "$ref": "#/components/schemas/Address",
             "description": "The address where the company does business, if supplied."
           },
@@ -6216,15 +6250,15 @@
                   "readOnly": true,
                   "description": "The director ID to use when you upload a director document."
                 },
-                "firstName": {
+                "first_name": {
                   "type": "string",
                   "description": "The person's first name, if supplied."
                 },
-                "lastName": {
+                "last_name": {
                   "type": "string",
                   "description": "The person's last name, if supplied."
                 },
-                "dateOfBirth": {
+                "date_of_birth": {
                   "type": "string",
                   "description": "The person's birth date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
                 },
@@ -6232,19 +6266,19 @@
                   "type": "string",
                   "description": "The person's nationality, if supplied."
                 },
-                "idNumber": {
+                "id_number": {
                   "type": "string",
                   "description": "The number on the identity document, if supplied."
                 },
-                "isDirector": {
+                "is_director": {
                   "type": "boolean",
                   "description": "Whether the person is a director, if recorded."
                 },
-                "isUBO": {
+                "is_ubo": {
                   "type": "boolean",
                   "description": "Whether the person ultimately owns or controls the company, if recorded."
                 },
-                "middleName": {
+                "middle_name": {
                   "type": "string",
                   "description": "The person's middle name, if supplied."
                 },
@@ -6252,7 +6286,7 @@
                   "type": "string",
                   "description": "The person's email address, if supplied."
                 },
-                "jobTitle": {
+                "job_title": {
                   "type": "string",
                   "description": "The person's job title, if supplied."
                 },
@@ -6264,15 +6298,15 @@
                   "type": "string",
                   "description": "The gender the person reports, if supplied."
                 },
-                "phoneCode": {
+                "phone_code": {
                   "type": "string",
                   "description": "The country calling code for the person's phone number, if supplied."
                 },
-                "phoneNumber": {
+                "phone_number": {
                   "type": "string",
                   "description": "The person's phone number, if supplied."
                 },
-                "idType": {
+                "id_type": {
                   "type": "string",
                   "description": "The type of identity document, if supplied."
                 },
@@ -6280,11 +6314,11 @@
                   "type": "string",
                   "description": "The person's Social Security number, if supplied."
                 },
-                "issuedCountry": {
+                "issued_country": {
                   "type": "string",
                   "description": "The country that issues the identity document, if supplied."
                 },
-                "streetAddress": {
+                "street_address": {
                   "type": "string",
                   "description": "The person's street address, if supplied."
                 },
@@ -6296,7 +6330,7 @@
                   "type": "string",
                   "description": "The state or region in the address, if supplied."
                 },
-                "postalCode": {
+                "postal_code": {
                   "type": "string",
                   "description": "The postal code in the address, if supplied."
                 },
@@ -6304,34 +6338,34 @@
                   "type": "string",
                   "description": "The country in the address, if supplied."
                 },
-                "isShareholder": {
+                "is_shareholder": {
                   "type": "boolean",
                   "description": "Whether the person is a shareholder, if recorded."
                 },
-                "isBusinessContact": {
+                "is_business_contact": {
                   "type": "boolean",
                   "description": "Whether the person is a contact for the company, if recorded."
                 },
-                "isVerificationComplete": {
+                "is_verification_complete": {
                   "type": "boolean",
                   "description": "Whether verification is complete for the person, if recorded."
                 },
-                "shareholderPercentage": {
+                "shareholder_percentage": {
                   "type": "number",
                   "description": "The person's share of ownership as a percentage from 0 to 100, if recorded."
                 },
-                "sourceOfWealthExplanation": {
+                "source_of_wealth_explanation": {
                   "type": "array",
                   "items": {
                     "type": "string"
                   },
                   "description": "The explanations the person gives for their sources of wealth, if supplied."
                 },
-                "issueDate": {
+                "issue_date": {
                   "type": "string",
                   "description": "The identity document issue date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
                 },
-                "expiryDate": {
+                "expiry_date": {
                   "type": "string",
                   "description": "The identity document expiry date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
                 }
@@ -6341,67 +6375,67 @@
             },
             "description": "The people associated with the company, such as directors or beneficial owners, if recorded."
           },
-          "companyActivity": {
+          "company_activity": {
             "type": "array",
             "items": {
               "type": "string"
             },
             "description": "The activities the company reports, if supplied."
           },
-          "sourceOfWealth": {
+          "source_of_wealth": {
             "type": "array",
             "items": {
               "type": "string"
             },
             "description": "The sources of wealth the company reports, if supplied."
           },
-          "anticipatedSourceOfFunds": {
+          "anticipated_source_of_funds": {
             "type": "array",
             "items": {
               "type": "string"
             },
             "description": "The expected sources of the company's funds, if supplied."
           },
-          "countriesOfOperations": {
+          "countries_of_operations": {
             "type": "array",
             "items": {
               "type": "string"
             },
             "description": "The countries where the company does business, if supplied."
           },
-          "shareCapital": {
+          "share_capital": {
             "type": "number",
             "description": "A value that you supply without a currency or unit set by Rojifi."
           },
-          "lastYearTurnover": {
+          "last_year_turnover": {
             "type": "number",
             "description": "A value that you supply without a currency or unit set by Rojifi."
           },
-          "companyAssets": {
+          "company_assets": {
             "type": "number",
             "description": "A value that you supply without a currency or unit set by Rojifi."
           },
-          "expectedMonthlyInboundFiatPayments": {
+          "expected_monthly_inbound_fiat_payments": {
             "type": "number",
             "description": "A value that you supply without a currency or unit set by Rojifi."
           },
-          "expectedMonthlyOutboundFiatPayments": {
+          "expected_monthly_outbound_fiat_payments": {
             "type": "number",
             "description": "A value that you supply without a currency or unit set by Rojifi."
           },
-          "taxIdentificationNumberVerified": {
+          "tax_identification_number_verified": {
             "type": "boolean",
             "description": "Whether the business tax identification number is verified, if recorded."
           },
-          "actualOperationsAndRegisteredAddressesMatch": {
+          "actual_operations_and_registered_addresses_match": {
             "type": "boolean",
             "description": "Whether the company's place of business and registered address are the same, if recorded."
           },
-          "companyProvideRegulatedFinancialServices": {
+          "company_provide_regulated_financial_services": {
             "type": "boolean",
             "description": "Whether the company provides regulated financial services, if recorded."
           },
-          "directorOrBeneficialOwnerIsPEPOrUSPerson": {
+          "director_or_beneficial_owner_is_pep_or_us_person": {
             "type": "boolean",
             "description": "Whether a director or beneficial owner is a politically exposed person or a US person, if recorded."
           }
@@ -6444,30 +6478,6 @@
           "payment_purpose": {
             "type": "string",
             "description": "The reason supplied for the payout, if one is given."
-          },
-          "beneficiaryType": {
-            "type": "string",
-            "description": "The person or business type of the beneficiary, if supplied."
-          },
-          "beneficiaryName": {
-            "type": "string",
-            "description": "The name of the beneficiary, if supplied."
-          },
-          "bankName": {
-            "type": "string",
-            "description": "The name of the beneficiary bank, if available."
-          },
-          "accountNumber": {
-            "type": "string",
-            "description": "The beneficiary bank account number, if available."
-          },
-          "cnapsCode": {
-            "type": "string",
-            "description": "The Chinese bank clearing code, if supplied."
-          },
-          "paymentPurpose": {
-            "type": "string",
-            "description": "The reason supplied for the payout, if one is given."
           }
         },
         "required": []
@@ -6476,20 +6486,8 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "description": "The saved deposit reference."
-          },
-          "_id": {
-            "type": "string",
-            "description": "The saved deposit reference."
-          },
-          "object": {
-            "const": "deposit",
-            "description": "The object type, always `deposit`."
-          },
-          "depositReference": {
-            "type": "string",
-            "description": "The saved deposit reference."
+            "$ref": "#/components/schemas/DepositId",
+            "description": "The stable Rojifi deposit ID."
           },
           "currency": {
             "type": "string",
@@ -6501,60 +6499,84 @@
           },
           "status": {
             "type": "string",
-            "description": "The saved deposit status."
+            "description": "The saved deposit status.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
-          "customerId": {
-            "type": "string",
-            "pattern": "^(cus_|roji_cust_).+",
-            "description": "The public customer ID. You can also use an existing roji_cust_ reference."
-          },
-          "ownerType": {
+          "owner_type": {
             "type": "string",
             "description": "Whether the deposit belongs to your account or a customer, if recorded."
           },
-          "depositAccountId": {
+          "deposit_account_id": {
             "type": "string",
             "description": "The `dva_` ID of the receiving deposit account, absent if the deposit has no assigned account."
           },
-          "accountNumber": {
+          "account_number": {
             "type": "string",
             "description": "The receiving bank account number, absent when the deposit has no account details."
           },
-          "bankName": {
+          "bank_name": {
             "type": "string",
             "description": "The receiving bank name, absent when the deposit has no bank details."
           },
-          "senderName": {
+          "sender_name": {
             "type": "string",
-            "description": "The name recorded for the sender, if available."
+            "description": "The name recorded for the sender, when available."
           },
-          "reference": {
-            "type": "string",
-            "description": "The payment reference recorded for the deposit, if available."
-          },
-          "settledAt": {
+          "settled_at": {
             "type": [
               "string",
               "null"
             ],
             "description": "The time the deposit settled, as an ISO 8601 date and time in UTC, if recorded."
           },
-          "createdAt": {
+          "created_at": {
             "type": "string",
             "description": "The time Rojifi created the deposit, as an ISO 8601 date and time in UTC, if recorded."
           },
           "simulated": {
             "type": "boolean",
             "description": "Whether the deposit is a simulation, if this flag is recorded."
+          },
+          "bank_reference": {
+            "type": "string",
+            "description": "The bank or network transfer reference, when verified and available."
+          },
+          "customer": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The Rojifi customer ID."
+              },
+              "reference": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Your own customer reference, when available."
+              }
+            },
+            "required": [
+              "id",
+              "reference"
+            ],
+            "description": "The customer who owns the deposit, or null for your own deposit."
+          },
+          "balance": {
+            "$ref": "#/components/schemas/Wallet",
+            "description": "The wallet balance after a simulated deposit."
           }
         },
         "required": [
           "id",
-          "_id",
-          "object",
-          "depositReference",
-          "currency",
-          "amount"
+          "amount",
+          "status",
+          "simulated",
+          "customer"
         ],
         "additionalProperties": false,
         "title": "Deposit"
@@ -6568,7 +6590,7 @@
             "pattern": "^doc_",
             "description": "The `doc_` ID of the customer document."
           },
-          "displayName": {
+          "display_name": {
             "type": "string",
             "description": "The display name recorded for the document or a name based on its type."
           },
@@ -6576,24 +6598,25 @@
             "type": "string",
             "description": "The type of customer document."
           },
-          "directorId": {
+          "director_id": {
             "type": "string",
             "description": "The ID of the director who owns this document, if applicable."
           },
-          "verificationStatus": {
+          "verification_status": {
             "type": "string",
-            "description": "The verification status of the customer document."
+            "description": "The verification status of the customer document.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
-          "uploadedAt": {
+          "uploaded_at": {
             "type": "string",
             "description": "The time you uploaded the document, as an ISO 8601 date and time in UTC, if recorded."
           }
         },
         "required": [
           "id",
-          "displayName",
+          "display_name",
           "type",
-          "verificationStatus"
+          "verification_status"
         ],
         "title": "CustomerDocument"
       },
@@ -6655,10 +6678,66 @@
             "description": "The details of the resource or test that causes the event.",
             "anyOf": [
               {
-                "$ref": "#/components/schemas/CustomerEvent"
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The `cus_` or `roji_cust_` ID of the customer."
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "The customer status at the time of the event.",
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "description": "The reference your account assigns to the customer, if available."
+                  },
+                  "review_status": {
+                    "type": "string",
+                    "description": "The Rojifi review status, if the event includes it.",
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "verification_status": {
+                    "type": "string",
+                    "description": "The customer verification status, if the event includes it.",
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "status"
+                ]
               },
               {
-                "$ref": "#/components/schemas/DepositEvent"
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The deposit ID, which can start with `dep_`, `DEP-` or `SIM-DEP-`, or use a supplied reference."
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "The deposit status at the time of the event.",
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "description": "The deposit ID, which can start with `dep_`, `DEP-` or `SIM-DEP-`, or use a supplied reference."
+                  },
+                  "amount": {
+                    "$ref": "#/components/schemas/Amount",
+                    "description": "The deposit amount in minor units, if the event includes it."
+                  },
+                  "simulated": {
+                    "type": "boolean",
+                    "description": "Whether the deposit is a simulation, if the event includes this flag."
+                  }
+                },
+                "required": [
+                  "id",
+                  "status"
+                ]
               },
               {
                 "$ref": "#/components/schemas/PayoutEvent"
@@ -6907,7 +6986,7 @@
             "const": 200,
             "description": "The success code in the body, always 200."
           },
-          "requestId": {
+          "request_id": {
             "type": "string",
             "description": "The response ID for support."
           },
@@ -6945,7 +7024,7 @@
                 "type": "string",
                 "description": "The name of the license."
               },
-              "licenseUrl": {
+              "license_url": {
                 "type": "string",
                 "description": "The URL of the license."
               }
@@ -6954,7 +7033,7 @@
               "year",
               "holder",
               "license",
-              "licenseUrl"
+              "license_url"
             ],
             "description": "The copyright and license information."
           }
@@ -6968,43 +7047,43 @@
       "BusinessCustomerProfileInput": {
         "type": "object",
         "properties": {
-          "companyName": {
+          "company_name": {
             "type": "string",
             "description": "The company's name, if supplied."
           },
-          "tradingName": {
+          "trading_name": {
             "type": "string",
             "description": "The name the business trades under, if supplied."
           },
-          "registrationNumber": {
+          "registration_number": {
             "type": "string",
             "description": "The business registration number, if supplied."
           },
-          "businessEntityType": {
+          "business_entity_type": {
             "type": "string",
             "description": "The business entity type that Rojifi checks first during verification."
           },
-          "legalForm": {
+          "legal_form": {
             "type": "string",
             "description": "The business legal form that Rojifi uses for verification when the business entity type is empty."
           },
-          "incorporationCountry": {
+          "incorporation_country": {
             "type": "string",
             "description": "The country where the company is incorporated, if supplied."
           },
-          "dateOfIncorporation": {
+          "date_of_incorporation": {
             "type": "string",
             "description": "The incorporation date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
           },
-          "registrationDate": {
+          "registration_date": {
             "type": "string",
             "description": "The registration date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
           },
-          "taxIdentificationNumber": {
+          "tax_identification_number": {
             "type": "string",
             "description": "The business tax identification number, if supplied."
           },
-          "businessIndustryType": {
+          "business_industry_type": {
             "type": "string",
             "description": "The industry the business reports, if supplied."
           },
@@ -7012,11 +7091,11 @@
             "type": "string",
             "description": "The company website address, if supplied."
           },
-          "registeredAddress": {
+          "registered_address": {
             "$ref": "#/components/schemas/Address",
             "description": "The company's registered address, if supplied."
           },
-          "actualOperationsAddress": {
+          "actual_operations_address": {
             "$ref": "#/components/schemas/Address",
             "description": "The address where the company does business, if supplied."
           },
@@ -7025,15 +7104,15 @@
             "items": {
               "type": "object",
               "properties": {
-                "firstName": {
+                "first_name": {
                   "type": "string",
                   "description": "The person's first name, if supplied."
                 },
-                "lastName": {
+                "last_name": {
                   "type": "string",
                   "description": "The person's last name, if supplied."
                 },
-                "dateOfBirth": {
+                "date_of_birth": {
                   "type": "string",
                   "description": "The person's birth date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
                 },
@@ -7041,19 +7120,19 @@
                   "type": "string",
                   "description": "The person's nationality, if supplied."
                 },
-                "idNumber": {
+                "id_number": {
                   "type": "string",
                   "description": "The number on the identity document, if supplied."
                 },
-                "isDirector": {
+                "is_director": {
                   "type": "boolean",
                   "description": "Whether the person is a director, if recorded."
                 },
-                "isUBO": {
+                "is_ubo": {
                   "type": "boolean",
                   "description": "Whether the person ultimately owns or controls the company, if recorded."
                 },
-                "middleName": {
+                "middle_name": {
                   "type": "string",
                   "description": "The person's middle name, if supplied."
                 },
@@ -7061,7 +7140,7 @@
                   "type": "string",
                   "description": "The person's email address, if supplied."
                 },
-                "jobTitle": {
+                "job_title": {
                   "type": "string",
                   "description": "The person's job title, if supplied."
                 },
@@ -7073,15 +7152,15 @@
                   "type": "string",
                   "description": "The gender the person reports, if supplied."
                 },
-                "phoneCode": {
+                "phone_code": {
                   "type": "string",
                   "description": "The country calling code for the person's phone number, if supplied."
                 },
-                "phoneNumber": {
+                "phone_number": {
                   "type": "string",
                   "description": "The person's phone number, if supplied."
                 },
-                "idType": {
+                "id_type": {
                   "type": "string",
                   "description": "The type of identity document, if supplied."
                 },
@@ -7089,11 +7168,11 @@
                   "type": "string",
                   "description": "The person's Social Security number, if supplied."
                 },
-                "issuedCountry": {
+                "issued_country": {
                   "type": "string",
                   "description": "The country that issues the identity document, if supplied."
                 },
-                "streetAddress": {
+                "street_address": {
                   "type": "string",
                   "description": "The person's street address, if supplied."
                 },
@@ -7105,7 +7184,7 @@
                   "type": "string",
                   "description": "The state or region in the address, if supplied."
                 },
-                "postalCode": {
+                "postal_code": {
                   "type": "string",
                   "description": "The postal code in the address, if supplied."
                 },
@@ -7113,30 +7192,30 @@
                   "type": "string",
                   "description": "The country in the address, if supplied."
                 },
-                "isShareholder": {
+                "is_shareholder": {
                   "type": "boolean",
                   "description": "Whether the person is a shareholder, if recorded."
                 },
-                "isBusinessContact": {
+                "is_business_contact": {
                   "type": "boolean",
                   "description": "Whether the person is a contact for the company, if recorded."
                 },
-                "shareholderPercentage": {
+                "shareholder_percentage": {
                   "type": "number",
                   "description": "The person's share of ownership as a percentage from 0 to 100, if recorded."
                 },
-                "sourceOfWealthExplanation": {
+                "source_of_wealth_explanation": {
                   "type": "array",
                   "items": {
                     "type": "string"
                   },
                   "description": "The explanations the person gives for their sources of wealth, if supplied."
                 },
-                "issueDate": {
+                "issue_date": {
                   "type": "string",
                   "description": "The identity document issue date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
                 },
-                "expiryDate": {
+                "expiry_date": {
                   "type": "string",
                   "description": "The identity document expiry date as supplied for strings or as an ISO 8601 UTC timestamp for stored dates."
                 },
@@ -7150,67 +7229,67 @@
             },
             "description": "The people associated with the company, such as directors or beneficial owners, if recorded."
           },
-          "companyActivity": {
+          "company_activity": {
             "type": "array",
             "items": {
               "type": "string"
             },
             "description": "The activities the company reports, if supplied."
           },
-          "sourceOfWealth": {
+          "source_of_wealth": {
             "type": "array",
             "items": {
               "type": "string"
             },
             "description": "The sources of wealth the company reports, if supplied."
           },
-          "anticipatedSourceOfFunds": {
+          "anticipated_source_of_funds": {
             "type": "array",
             "items": {
               "type": "string"
             },
             "description": "The expected sources of the company's funds, if supplied."
           },
-          "countriesOfOperations": {
+          "countries_of_operations": {
             "type": "array",
             "items": {
               "type": "string"
             },
             "description": "The countries where the company does business, if supplied."
           },
-          "shareCapital": {
+          "share_capital": {
             "type": "number",
             "description": "A value that you supply without a currency or unit set by Rojifi."
           },
-          "lastYearTurnover": {
+          "last_year_turnover": {
             "type": "number",
             "description": "A value that you supply without a currency or unit set by Rojifi."
           },
-          "companyAssets": {
+          "company_assets": {
             "type": "number",
             "description": "A value that you supply without a currency or unit set by Rojifi."
           },
-          "expectedMonthlyInboundFiatPayments": {
+          "expected_monthly_inbound_fiat_payments": {
             "type": "number",
             "description": "A value that you supply without a currency or unit set by Rojifi."
           },
-          "expectedMonthlyOutboundFiatPayments": {
+          "expected_monthly_outbound_fiat_payments": {
             "type": "number",
             "description": "A value that you supply without a currency or unit set by Rojifi."
           },
-          "taxIdentificationNumberVerified": {
+          "tax_identification_number_verified": {
             "type": "boolean",
             "description": "Whether the business tax identification number is verified, if recorded."
           },
-          "actualOperationsAndRegisteredAddressesMatch": {
+          "actual_operations_and_registered_addresses_match": {
             "type": "boolean",
             "description": "Whether the company's place of business and registered address are the same, if recorded."
           },
-          "companyProvideRegulatedFinancialServices": {
+          "company_provide_regulated_financial_services": {
             "type": "boolean",
             "description": "Whether the company provides regulated financial services, if recorded."
           },
-          "directorOrBeneficialOwnerIsPEPOrUSPerson": {
+          "director_or_beneficial_owner_is_pep_or_us_person": {
             "type": "boolean",
             "description": "Whether a director or beneficial owner is a politically exposed person or a US person, if recorded."
           }
@@ -7253,10 +7332,11 @@
           "status": {
             "type": "string",
             "enum": [
-              "CONFIRMED",
-              "UNKNOWN"
+              "confirmed",
+              "unknown"
             ],
-            "description": "CONFIRMED means Rojifi received confirmation for the file. UNKNOWN means you can upload it again."
+            "description": "The upload status: `confirmed` means Rojifi received confirmation for the file; `unknown` means you can upload it again.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
           "uploaded_at": {
             "type": "string",
@@ -7277,12 +7357,6 @@
             ],
             "description": "The delivery status. A pending delivery is queued, in progress or waiting for retry. A status of `not_sent` means the event has no delivery record."
           },
-          "http_status": {
-            "type": "integer",
-            "minimum": 100,
-            "maximum": 599,
-            "description": "The HTTP status from the latest delivery attempt, if the receiver returned one."
-          },
           "attempts": {
             "type": "integer",
             "minimum": 1,
@@ -7293,6 +7367,12 @@
             "format": "date-time",
             "pattern": "Z$",
             "description": "The time of the latest recorded delivery attempt in UTC."
+          },
+          "status_code": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599,
+            "description": "The HTTP status from the latest delivery attempt, if the receiver returned one."
           }
         },
         "required": [
@@ -7334,13 +7414,10 @@
             "$ref": "#/components/schemas/TransactionId",
             "description": "The Rojifi ID of the payout."
           },
-          "object": {
-            "const": "payout",
-            "description": "The object type, always payout."
-          },
           "status": {
             "type": "string",
-            "description": "The current status of the payout. In documents_required, the payout needs a confirmed document or reason. In in_review, the payout has a confirmed document and a reason and is ready for review."
+            "description": "The current status of the payout. In documents_required, the payout needs a confirmed document or reason. In in_review, the payout has a confirmed document and a reason and is ready for review.",
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
           "source_amount": {
             "$ref": "#/components/schemas/Amount",
@@ -7403,7 +7480,6 @@
         },
         "required": [
           "id",
-          "object",
           "status",
           "source_amount",
           "fee",
@@ -7520,7 +7596,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -7558,7 +7634,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -7567,7 +7643,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -7690,7 +7766,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -7728,7 +7804,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -7737,7 +7813,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -7797,7 +7873,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -7835,7 +7911,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -7844,7 +7920,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -7881,6 +7957,9 @@
           },
           "X-RateLimit-Reset": {
             "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/Idempotent-Replayed"
           }
         },
         "content": {
@@ -7978,7 +8057,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -8016,7 +8095,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -8025,7 +8104,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -8088,7 +8167,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -8126,7 +8205,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -8135,7 +8214,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -8197,15 +8276,15 @@
                       },
                       "description": "The customer's wallets on this page."
                     },
-                    "customerId": {
+                    "customer_id": {
                       "type": "string",
                       "description": "The saved reference of the customer."
                     },
-                    "customerReference": {
+                    "customer_reference": {
                       "type": "string",
                       "description": "The saved reference of the customer."
                     },
-                    "externalReference": {
+                    "external_reference": {
                       "type": "string",
                       "description": "The reference you assigned to the customer."
                     },
@@ -8216,9 +8295,9 @@
                   },
                   "required": [
                     "wallets",
-                    "customerId",
-                    "customerReference",
-                    "externalReference",
+                    "customer_id",
+                    "customer_reference",
+                    "external_reference",
                     "pagination"
                   ],
                   "description": "The wallets and balances for the customer."
@@ -8227,7 +8306,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -8265,7 +8344,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -8274,7 +8353,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -8337,7 +8416,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -8375,7 +8454,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -8384,7 +8463,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -8494,7 +8573,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -8532,7 +8611,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -8541,7 +8620,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -8604,7 +8683,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -8642,7 +8721,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -8651,7 +8730,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -8707,7 +8786,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -8745,7 +8824,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -8754,7 +8833,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -8830,7 +8909,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -8868,7 +8947,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -8877,7 +8956,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -8937,7 +9016,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -8975,7 +9054,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -8984,7 +9063,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -9424,6 +9503,9 @@
           },
           "X-RateLimit-Reset": {
             "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/Idempotent-Replayed"
           }
         },
         "content": {
@@ -9442,15 +9524,15 @@
                 "data": {
                   "type": "object",
                   "properties": {
-                    "quoteId": {
+                    "quote_id": {
                       "type": "string",
                       "description": "The `qte_` ID of the quote."
                     },
-                    "fromAmount": {
+                    "from_amount": {
                       "type": "number",
                       "description": "The quoted source amount in major units."
                     },
-                    "toAmount": {
+                    "to_amount": {
                       "type": "number",
                       "description": "The quoted target amount in major units."
                     },
@@ -9462,48 +9544,48 @@
                       "type": "number",
                       "description": "The quoted fee in major units of the source currency, if returned."
                     },
-                    "expiresAt": {
+                    "expires_at": {
                       "type": "string",
                       "format": "date-time",
                       "pattern": "Z$",
                       "description": "The time the quote expires, as an ISO 8601 date and time in UTC, if returned."
                     },
-                    "ownerType": {
+                    "owner_type": {
                       "enum": [
                         "TENANT",
                         "CUSTOMER"
                       ],
                       "description": "The owner of the wallet for the quote, defaulting to your account when omitted.\n\n- `TENANT`: Your account owns the wallet.\n- `CUSTOMER`: A customer owns the wallet."
                     },
-                    "fromCurrency": {
+                    "from_currency": {
                       "type": "string",
                       "description": "The three-letter code of the currency to exchange."
                     },
-                    "toCurrency": {
+                    "to_currency": {
                       "type": "string",
                       "description": "The three-letter code of the currency to receive."
                     },
-                    "feeCurrency": {
+                    "fee_currency": {
                       "type": "string",
                       "description": "The currency code of the quote fee."
                     },
-                    "validitySeconds": {
+                    "validity_seconds": {
                       "const": 300,
                       "description": "The quote validity in seconds."
                     }
                   },
                   "required": [
-                    "quoteId",
-                    "fromAmount",
-                    "toAmount",
+                    "quote_id",
+                    "from_amount",
+                    "to_amount",
                     "rate",
                     "fee",
-                    "expiresAt",
-                    "ownerType",
-                    "fromCurrency",
-                    "toCurrency",
-                    "feeCurrency",
-                    "validitySeconds"
+                    "expires_at",
+                    "owner_type",
+                    "from_currency",
+                    "to_currency",
+                    "fee_currency",
+                    "validity_seconds"
                   ],
                   "description": "The quote and its pricing details."
                 },
@@ -9511,7 +9593,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -9549,7 +9631,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -9558,7 +9640,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -9595,6 +9677,9 @@
           },
           "X-RateLimit-Reset": {
             "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/Idempotent-Replayed"
           }
         },
         "content": {
@@ -9618,7 +9703,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -9656,7 +9741,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -9665,7 +9750,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -9742,7 +9827,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -9780,7 +9865,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -9789,7 +9874,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -9826,6 +9911,9 @@
           },
           "X-RateLimit-Reset": {
             "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/Idempotent-Replayed"
           }
         },
         "content": {
@@ -9849,7 +9937,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -9887,7 +9975,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -9896,7 +9984,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -9973,7 +10061,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -10011,7 +10099,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -10020,7 +10108,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -10337,6 +10425,9 @@
           },
           "X-RateLimit-Reset": {
             "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/Idempotent-Replayed"
           }
         },
         "content": {
@@ -10359,10 +10450,6 @@
                       "$ref": "#/components/schemas/EventId",
                       "description": "The ID of the test event."
                     },
-                    "object": {
-                      "const": "event",
-                      "description": "The object type, always event."
-                    },
                     "status": {
                       "const": "queued",
                       "description": "The status of the test event, always queued."
@@ -10370,7 +10457,6 @@
                   },
                   "required": [
                     "id",
-                    "object",
                     "status"
                   ]
                 },
@@ -10434,10 +10520,6 @@
                       "$ref": "#/components/schemas/WebhookId",
                       "description": "The `whk_` ID of the webhook endpoint."
                     },
-                    "object": {
-                      "const": "webhook_endpoint",
-                      "description": "The object type, always `webhook_endpoint`."
-                    },
                     "deleted": {
                       "const": true,
                       "description": "Whether Rojifi deletes the endpoint, always true."
@@ -10449,7 +10531,6 @@
                   },
                   "required": [
                     "id",
-                    "object",
                     "deleted"
                   ],
                   "description": "The details of the deleted webhook endpoint."
@@ -10515,7 +10596,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -10553,7 +10634,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -10562,7 +10643,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -10599,6 +10680,9 @@
           },
           "X-RateLimit-Reset": {
             "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/Idempotent-Replayed"
           }
         },
         "content": {
@@ -10617,7 +10701,7 @@
                 "data": {
                   "type": "object",
                   "properties": {
-                    "customerReference": {
+                    "customer_reference": {
                       "type": "string",
                       "description": "The saved reference of the customer."
                     },
@@ -10628,13 +10712,14 @@
                       },
                       "description": "The documents uploaded for the customer."
                     },
-                    "checkerStatus": {
+                    "checker_status": {
                       "type": "string",
-                      "description": "The verification status of the customer."
+                      "description": "The verification status of the customer.",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     }
                   },
                   "required": [
-                    "customerReference",
+                    "customer_reference",
                     "documents"
                   ],
                   "description": "The customer and their uploaded documents."
@@ -10643,7 +10728,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -10681,7 +10766,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -10690,7 +10775,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -10727,6 +10812,9 @@
           },
           "X-RateLimit-Reset": {
             "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/Idempotent-Replayed"
           }
         },
         "content": {
@@ -10743,106 +10831,18 @@
                   "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "type": "object",
-                  "properties": {
-                    "_id": {
-                      "type": "string",
-                      "description": "The same record identifier as depositId."
-                    },
-                    "depositId": {
-                      "type": "string",
-                      "description": "The deposit record identifier."
-                    },
-                    "depositReference": {
-                      "type": "string",
-                      "description": "The saved deposit reference."
-                    },
-                    "amount": {
-                      "type": "number",
-                      "description": "The deposit amount in major units."
-                    },
-                    "amountMinor": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "description": "The credited deposit amount rounded to minor units."
-                    },
-                    "currency": {
-                      "type": "string",
-                      "description": "The three-letter currency code."
-                    },
-                    "ownerType": {
-                      "type": "string",
-                      "description": "Whether the deposit belongs to your account or a customer, if recorded."
-                    },
-                    "customerId": {
-                      "type": "string",
-                      "pattern": "^(cus_|roji_cust_).+",
-                      "description": "The public customer ID. You can also use an existing roji_cust_ reference."
-                    },
-                    "depositAccountId": {
-                      "type": "string",
-                      "description": "The `dva_` ID of the receiving deposit account, absent if the deposit has no assigned account."
-                    },
-                    "accountNumber": {
-                      "type": "string",
-                      "description": "The receiving bank account number, absent when the deposit has no account details."
-                    },
-                    "bankName": {
-                      "type": "string",
-                      "description": "The receiving bank name, absent when the deposit has no bank details."
-                    },
-                    "senderName": {
-                      "type": "string",
-                      "description": "The name recorded for the sender, if available."
-                    },
-                    "reference": {
-                      "type": "string",
-                      "description": "The payment reference recorded for the deposit, if available."
-                    },
-                    "status": {
-                      "type": "string",
-                      "description": "The current status of the deposit, if recorded."
-                    },
-                    "simulated": {
-                      "type": "boolean",
-                      "description": "Whether the deposit is a simulation, if this flag is recorded."
-                    },
-                    "settledAt": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "description": "The time the deposit settled, as an ISO 8601 date and time in UTC, if recorded."
-                    },
-                    "customerReference": {
-                      "type": "string",
-                      "description": "The saved customer reference for a customer deposit."
-                    },
-                    "balance": {
-                      "$ref": "#/components/schemas/Wallet",
-                      "description": "The wallet balance immediately after the deposit."
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Deposit"
                     }
-                  },
-                  "required": [
-                    "_id",
-                    "depositId",
-                    "depositReference",
-                    "amount",
-                    "amountMinor",
-                    "currency",
-                    "ownerType",
-                    "reference",
-                    "status",
-                    "simulated",
-                    "settledAt",
-                    "balance"
-                  ]
+                  ],
+                  "description": "The deposit that was created."
                 },
                 "code": {
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -10880,7 +10880,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -10889,7 +10889,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -10926,6 +10926,9 @@
           },
           "X-RateLimit-Reset": {
             "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/Idempotent-Replayed"
           }
         },
         "content": {
@@ -10942,53 +10945,18 @@
                   "description": "A short message about the result of the request."
                 },
                 "data": {
-                  "type": "object",
-                  "properties": {
-                    "depositReference": {
-                      "type": "string",
-                      "description": "The saved deposit reference."
-                    },
-                    "amount": {
-                      "type": "number",
-                      "description": "The deposit amount in major units."
-                    },
-                    "currency": {
-                      "const": "USD",
-                      "description": "The funding currency, always USD."
-                    },
-                    "status": {
-                      "const": "COMPLETED",
-                      "description": "The status of the credit, always COMPLETED."
-                    },
-                    "description": {
-                      "type": "string",
-                      "description": "The note you supplied for the credit, or a default note."
-                    },
-                    "balance": {
-                      "$ref": "#/components/schemas/Wallet",
-                      "description": "The wallet balance immediately after the deposit."
-                    },
-                    "createdAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "description": "The time Rojifi created the credit."
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Deposit"
                     }
-                  },
-                  "required": [
-                    "depositReference",
-                    "amount",
-                    "currency",
-                    "status",
-                    "description",
-                    "balance",
-                    "createdAt"
-                  ]
+                  ],
+                  "description": "The deposit that was created."
                 },
                 "code": {
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -11026,7 +10994,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -11035,7 +11003,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -11118,15 +11086,15 @@
                           "type": "string",
                           "description": "The bank name in the sample instructions."
                         },
-                        "swiftBic": {
+                        "swift_bic": {
                           "type": "string",
-                          "description": "The SWIFT business identifier code."
+                          "description": "The swift business identifier code."
                         },
-                        "routingNumber": {
+                        "routing_number": {
                           "type": "string",
                           "description": "The bank routing number."
                         },
-                        "accountNumber": {
+                        "account_number": {
                           "type": "string",
                           "description": "The sample bank account number."
                         },
@@ -11137,17 +11105,17 @@
                       },
                       "required": [
                         "name",
-                        "swiftBic",
-                        "routingNumber",
-                        "accountNumber",
+                        "swift_bic",
+                        "routing_number",
+                        "account_number",
                         "address"
                       ]
                     },
-                    "referenceMemo": {
+                    "reference_memo": {
                       "type": "string",
                       "description": "The sample reference to put in the transfer details."
                     },
-                    "supportedRails": {
+                    "supported_rails": {
                       "type": "array",
                       "items": {
                         "enum": [
@@ -11158,26 +11126,26 @@
                       },
                       "description": "The networks in the sample instructions."
                     },
-                    "settlementTimeline": {
+                    "settlement_timeline": {
                       "type": "object",
                       "properties": {
-                        "US_FEDWIRE": {
+                        "us_fedwire": {
                           "type": "string",
-                          "description": "The sample time for settlement over US_FEDWIRE."
+                          "description": "The sample time for settlement over us_fedwire."
                         },
-                        "US_ACH": {
+                        "us_ach": {
                           "type": "string",
-                          "description": "The sample time for settlement over US_ACH."
+                          "description": "The sample time for settlement over us_ach."
                         },
-                        "SWIFT": {
+                        "swift": {
                           "type": "string",
-                          "description": "The sample time for settlement over SWIFT."
+                          "description": "The sample time for settlement over swift."
                         }
                       },
                       "required": [
-                        "US_FEDWIRE",
-                        "US_ACH",
-                        "SWIFT"
+                        "us_fedwire",
+                        "us_ach",
+                        "swift"
                       ]
                     },
                     "note": {
@@ -11189,9 +11157,9 @@
                     "currency",
                     "beneficiary",
                     "bank",
-                    "referenceMemo",
-                    "supportedRails",
-                    "settlementTimeline",
+                    "reference_memo",
+                    "supported_rails",
+                    "settlement_timeline",
                     "note"
                   ]
                 },
@@ -11199,7 +11167,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -11237,7 +11205,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -11246,7 +11214,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -11283,6 +11251,9 @@
           },
           "X-RateLimit-Reset": {
             "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/Idempotent-Replayed"
           }
         },
         "content": {
@@ -11304,10 +11275,6 @@
                     "id": {
                       "$ref": "#/components/schemas/WebhookId",
                       "description": "The `whk_` ID of the webhook endpoint."
-                    },
-                    "object": {
-                      "const": "webhook_endpoint",
-                      "description": "The object type, always `webhook_endpoint`."
                     },
                     "url": {
                       "type": "string",
@@ -11365,7 +11332,6 @@
                   },
                   "required": [
                     "id",
-                    "object",
                     "url",
                     "events",
                     "status",
@@ -11413,6 +11379,9 @@
           },
           "X-RateLimit-Reset": {
             "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/Idempotent-Replayed"
           }
         },
         "content": {
@@ -11434,10 +11403,6 @@
                     "id": {
                       "$ref": "#/components/schemas/WebhookId",
                       "description": "The `whk_` ID of the webhook endpoint."
-                    },
-                    "object": {
-                      "const": "webhook_endpoint",
-                      "description": "The object type, always `webhook_endpoint`."
                     },
                     "url": {
                       "type": "string",
@@ -11501,7 +11466,6 @@
                   },
                   "required": [
                     "id",
-                    "object",
                     "url",
                     "events",
                     "status",
@@ -11550,6 +11514,9 @@
           },
           "X-RateLimit-Reset": {
             "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/Idempotent-Replayed"
           }
         },
         "content": {
@@ -11572,10 +11539,6 @@
                       "$ref": "#/components/schemas/DeliveryId",
                       "description": "The ID of the webhook delivery."
                     },
-                    "object": {
-                      "const": "webhook_delivery",
-                      "description": "The object type, always webhook_delivery."
-                    },
                     "event_id": {
                       "$ref": "#/components/schemas/EventId",
                       "description": "The ID of the original event."
@@ -11587,7 +11550,6 @@
                   },
                   "required": [
                     "id",
-                    "object",
                     "event_id",
                     "status"
                   ]
@@ -11670,7 +11632,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -11708,7 +11670,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -11717,7 +11679,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -11794,7 +11756,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -11832,7 +11794,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -11841,7 +11803,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -11996,7 +11958,7 @@
         }
       },
       "DepositAccountConflict": {
-        "description": "The wallet or customer is not ready.",
+        "description": "The wallet or customer is not ready, or the request conflicts with an earlier request. Idempotency errors: idempotency_key_reused, request_in_progress, request_outcome_unknown. A running claim older than five minutes returns request_outcome_unknown without Retry-After. Do not retry with a new key; check the resource or contact support.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -12020,7 +11982,13 @@
             "$ref": "#/components/headers/X-RateLimit-Reset"
           },
           "Retry-After": {
-            "$ref": "#/components/headers/Retry-After"
+            "description": "For request_in_progress, wait one second before retrying.",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
+            }
           }
         },
         "content": {
@@ -12130,6 +12098,9 @@
           },
           "X-RateLimit-Reset": {
             "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/Idempotent-Replayed"
           }
         },
         "content": {
@@ -12143,19 +12114,18 @@
               "data": {
                 "id": "dva_0123456789abcdef0123456789abcdef",
                 "_id": "dva_0123456789abcdef0123456789abcdef",
-                "object": "deposit_account",
-                "depositAccountId": "dva_0123456789abcdef0123456789abcdef",
-                "ownerType": "CUSTOMER",
+                "deposit_account_id": "dva_0123456789abcdef0123456789abcdef",
+                "owner_type": "CUSTOMER",
                 "currency": "NGN",
                 "method": "BANK_TRANSFER",
                 "rail": "NUBAN",
-                "bankName": "Simulated bank",
-                "accountNumber": "1000000000",
-                "accountName": "Ada Example",
-                "beneficiaryName": "Ada Example",
+                "bank_name": "Simulated bank",
+                "account_number": "1000000000",
+                "account_name": "Ada Example",
+                "beneficiary_name": "Ada Example",
                 "memo": "SIMULATED-01234567-89ab-cdef-0123-456789abcdef",
-                "status": "ACTIVE",
-                "createdAt": "2026-12-01T10:00:00Z"
+                "status": "active",
+                "created_at": "2026-12-01T10:00:00Z"
               },
               "code": 200
             }
@@ -12185,6 +12155,9 @@
           },
           "X-RateLimit-Reset": {
             "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/Idempotent-Replayed"
           }
         },
         "content": {
@@ -12198,19 +12171,18 @@
               "data": {
                 "id": "dva_0123456789abcdef0123456789abcdef",
                 "_id": "dva_0123456789abcdef0123456789abcdef",
-                "object": "deposit_account",
-                "depositAccountId": "dva_0123456789abcdef0123456789abcdef",
-                "ownerType": "CUSTOMER",
+                "deposit_account_id": "dva_0123456789abcdef0123456789abcdef",
+                "owner_type": "CUSTOMER",
                 "currency": "NGN",
                 "method": "BANK_TRANSFER",
                 "rail": "NUBAN",
-                "bankName": "Simulated bank",
-                "accountNumber": "1000000000",
-                "accountName": "Ada Example",
-                "beneficiaryName": "Ada Example",
+                "bank_name": "Simulated bank",
+                "account_number": "1000000000",
+                "account_name": "Ada Example",
+                "beneficiary_name": "Ada Example",
                 "memo": "SIMULATED-01234567-89ab-cdef-0123-456789abcdef",
-                "status": "ACTIVE",
-                "createdAt": "2026-12-01T10:00:00Z"
+                "status": "active",
+                "created_at": "2026-12-01T10:00:00Z"
               },
               "code": 200
             }
@@ -12218,7 +12190,7 @@
         }
       },
       "DepositAccountError": {
-        "description": "The request could not be completed.",
+        "description": "The request could not be completed. The request is not valid. Idempotency errors: idempotency_key_required, idempotency_key_invalid. The request is not valid. Idempotency errors: idempotency_key_required, idempotency_key_invalid.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -12376,6 +12348,9 @@
           },
           "X-RateLimit-Reset": {
             "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Idempotent-Replayed": {
+            "$ref": "#/components/headers/Idempotent-Replayed"
           }
         },
         "content": {
@@ -12397,10 +12372,6 @@
                     "id": {
                       "$ref": "#/components/schemas/WebhookId",
                       "description": "The `whk_` ID of the webhook endpoint."
-                    },
-                    "object": {
-                      "const": "webhook_endpoint",
-                      "description": "The object type, always `webhook_endpoint`."
                     },
                     "url": {
                       "type": "string",
@@ -12458,7 +12429,6 @@
                   },
                   "required": [
                     "id",
-                    "object",
                     "url",
                     "events",
                     "status",
@@ -12538,6 +12508,37 @@
             }
           }
         }
+      },
+      "IdempotencyBadRequest": {
+        "description": "The request is not valid. Idempotency errors: idempotency_key_required, idempotency_key_invalid.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "IdempotencyConflict": {
+        "description": "The request conflicts with an earlier request or resource. Idempotency errors: idempotency_key_reused, request_in_progress, request_outcome_unknown. A running claim older than five minutes returns request_outcome_unknown without Retry-After. Do not retry with a new key; check the resource (payouts: GET by reference) or contact support. Payout reference conflicts use reference_already_used.",
+        "headers": {
+          "Retry-After": {
+            "description": "For request_in_progress, wait one second before retrying.",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       }
     },
     "headers": {
@@ -12590,9 +12591,12 @@
         }
       },
       "Idempotent-Replayed": {
-        "description": "true where the resource emits a replay marker.",
+        "description": "true when the server returns the original saved response for a repeated request.",
         "schema": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "true"
+          ]
         }
       }
     }
@@ -12698,8 +12702,8 @@
     ],
     "idempotency_error": [
       "idempotency_key_required",
+      "idempotency_key_invalid",
       "idempotency_key_reused",
-      "idempotency_conflict",
       "request_in_progress"
     ],
     "not_found": [
