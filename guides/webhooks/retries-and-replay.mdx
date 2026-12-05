@@ -3,7 +3,7 @@ title: "Retries and replay"
 description: "Handle delivery retries and resend webhook events."
 ---
 
-Delivery is at least once. Events can arrive out of order, including during retries.
+Delivery is at least once. Events can arrive out of order, including during retries. See [Handle duplicate events](/guides/webhooks/handle-duplicate-events).
 
 Use the resource read endpoint when you need the current state. The event body and `evt_` ID stay the same on retry. The signature timestamp is fresh for each attempt.
 

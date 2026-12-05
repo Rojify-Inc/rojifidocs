@@ -22,7 +22,7 @@ Use `GET /webhook` to check the settings, `DELETE /webhook` to stop deliveries, 
 
 Use `GET /events` to see the events and their webhook delivery status. It supports `type`, `created_from`, `created_to`, `limit` and `cursor`. [List events](/api-reference/events/get-events)
 
-An event includes `id`, `object: "event"`, `type`, `environment`, `created_at` in UTC and a resource snapshot in `data`. Deduplicate by the top-level `id`. Use `data.id` for the resource lookup. The examples show the data sent for each resource family.
+An event includes `id`, `object: "event"`, `type`, `environment`, `created_at` in UTC and a resource snapshot in `data`. Deduplicate by the top-level `id` ([Handle duplicate events](/guides/webhooks/handle-duplicate-events)). Use `data.id` for the resource lookup. The examples show the data sent for each resource family.
 
 - [Customer events](/guides/webhooks/event-types/customer-events)
 - [Deposit events](/guides/webhooks/event-types/deposit-events)
