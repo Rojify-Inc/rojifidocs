@@ -1,41 +1,201 @@
 ---
 title: "Documents and review"
+mode: wide
 description: "Update the profile, upload documents and check the review status."
 ---
 
-After you [create a customer](/guides/customers/create-a-customer), complete the business profile and upload the documents for review.
+Complete a customer's profile and documents, then submit the business for review.
 
-## Update the profile and upload documents
+## Before you start
 
-Use [Update customer](/api-reference/customers/patch-customers-id) to change contact details and profile fields. Edits during review return HTTP 409 with `customer_under_review`. Edits after approval return HTTP 400. A successful edit to a rejected profile returns it to `started`. Omitted profile and address fields keep their saved values. Send an empty string to clear a profile field that accepts it. The API ignores both JSON `null` and the string `"undefined"` in profile and address fields. To change one field in an address, send only that field in the address object. If you send `profile.directors`, send the full list and include each saved director’s `id` as `_id`. The API ignores BVNs in profile updates, including in director records. Send a BVN only when you create a deposit account.
+- [Create a customer](/guides/customers/create-a-customer) and set `CUSTOMER_ID` to its returned ID.
+- Use `customers:write` for updates, uploads and submission. Use `read` to check the customer.
+- Prepare synthetic documents for sandbox tests.
 
-For an existing individual customer, send `profile.firstName`, `profile.lastName`, `profile.middleName` or `profile.dateOfBirth` as strings. You can also send `profile.residentialAddress` with the address fields you want to change. You can omit both business addresses.
+## Complete the profile
 
-For example, this request body changes the middle name and the city. The rest of the profile and address keep their saved values.
+<Steps>
+  <Step title="Read the missing fields">
+    Read `onboarding_missing` on the customer. It lists missing profile details and documents.
+  </Step>
+  <Step title="Update the profile">
+    Use [Update customer](/api-reference/customers/patch-customers-id). Send only the fields you want to change, subject to the rules below.
+  </Step>
+</Steps>
+
+| Update rule | Behavior |
+| --- | --- |
+| Customer is under review | HTTP 409 `customer_under_review`. |
+| Customer is approved | Edits return HTTP 400. |
+| Customer was rejected | A successful edit resets the internal review state to `STARTED`. Read `onboarding_status` again. |
+| Omitted profile or address field | Keeps its saved value. |
+| Empty string | Clears a profile field that accepts it. |
+| JSON `null` or string `"undefined"` | Ignored in profile and address fields. |
+| `profile.directors` | Send the full list. Include each saved director's `id` as `_id`. |
+| BVN | Ignored in profile updates, including directors. Send it only for deposit account creation. |
+
+For an existing individual, you can update `first_name`, `last_name`, `middle_name`, `date_of_birth` and `residential_address` inside `profile`. Business addresses can be omitted for that record.
+
+This business example changes the city. Other address fields keep their saved values.
+
+<CodeGroup>
+
+```bash curl
+curl --fail-with-body --request PATCH "https://sandbox.rojifi.com/v1/customers/${CUSTOMER_ID}" \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  -H 'Content-Type: application/json' \
+  --data @- <<JSON
+{
+  "profile": {
+    "registered_address": {
+      "city": "Lagos"
+    }
+  }
+}
+JSON
+```
+
+```javascript Node.js
+const response = await fetch(`https://sandbox.rojifi.com/v1/customers/${process.env.CUSTOMER_ID}`, {
+  method: "PATCH",
+  headers: {
+    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    "profile": {
+      "registered_address": {
+        "city": "Lagos"
+      }
+    }
+  }),
+});
+const body = await response.json();
+if (!response.ok) throw new Error(JSON.stringify(body));
+console.log(body.data);
+```
+
+```python Python
+import os
+import requests
+
+response = requests.patch(
+    f"https://sandbox.rojifi.com/v1/customers/{os.environ['CUSTOMER_ID']}",
+    headers={
+        "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
+    },
+    json={"profile": {"registered_address": {"city": "Lagos"}}},
+    timeout=30,
+)
+response.raise_for_status()
+print(response.json()["data"])
+```
+
+</CodeGroup>
+
+Response example (other response metadata omitted):
 
 ```json
 {
-  "profile": {
-    "middleName": "Ada",
-    "residentialAddress": {
-      "city": "Lagos"
+  "status": "success",
+  "message": "Customer updated successfully",
+  "data": {
+    "id": "roji_cust_692484e3632f7ac928701da4",
+    "profile": {
+      "registered_address": {
+        "city": "Lagos"
+      }
     }
   }
 }
 ```
 
-Use [Upload document](/api-reference/customers/post-customers-id-documents) to send one file at a time. The multipart fields are `file` and `documentType`. The maximum file size is 20 MiB. Use synthetic documents in sandbox.
+The response excerpt shows the edited field; the full response includes the other saved customer fields.
 
-```bash
+## Upload documents
+
+<Note>
+  Send one file per request. The maximum size is 20 MiB. Let your HTTP client set the multipart content type and boundary.
+</Note>
+
+Use [Upload document](/api-reference/customers/post-customers-id-documents) with these multipart fields:
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `file` | file | Yes | Document content. |
+| `document_type` | string | Yes | A document type from the table below. |
+| `director_id` | string | For a director file with multiple directors | Director's `id` from `profile.directors`. |
+
+
+<CodeGroup>
+
+```bash curl
 curl --fail-with-body "https://sandbox.rojifi.com/v1/customers/${CUSTOMER_ID}/documents" \
-  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
-  -F 'documentType=CERT_INCORPORATION' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  -F 'document_type=CERT_INCORPORATION' \
   -F 'file=@./sample-company-registration.pdf;type=application/pdf'
 ```
 
-Upload each required business document with the `documentType` shown below. Rojifi sends each file to Checker with the mapped file type.
+```javascript Node.js
+import { readFile } from "node:fs/promises";
 
-| Document | `documentType` | Checker file type |
+const form = new FormData();
+form.set("document_type", "CERT_INCORPORATION");
+form.set("file", new Blob([await readFile("./sample-company-registration.pdf")], { type: "application/pdf" }), "sample-company-registration.pdf");
+const response = await fetch(`https://sandbox.rojifi.com/v1/customers/${process.env.CUSTOMER_ID}/documents`, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
+  },
+  body: form,
+});
+const body = await response.json();
+if (!response.ok) throw new Error(JSON.stringify(body));
+console.log(body.data);
+```
+
+```python Python
+import os
+import requests
+
+with open("./sample-company-registration.pdf", "rb") as document:
+    response = requests.post(
+        f"https://sandbox.rojifi.com/v1/customers/{os.environ['CUSTOMER_ID']}/documents",
+        headers={
+            "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
+        },
+        data={"document_type": "CERT_INCORPORATION"},
+        files={"file": ("sample-company-registration.pdf", document, "application/pdf")},
+        timeout=30,
+    )
+response.raise_for_status()
+print(response.json()["data"])
+```
+
+</CodeGroup>
+
+Response example (other response metadata omitted):
+
+```json
+{
+  "status": "success",
+  "message": "Customer document uploaded successfully",
+  "data": {
+    "customer_reference": "roji_cust_692484e3632f7ac928701da4",
+    "documents": [
+      {
+        "id": "doc_58947623727e9b61cb289c3dfbe0c339",
+        "display_name": "sample-company-registration.pdf",
+        "type": "CERT_INCORPORATION",
+        "verification_status": "under_review",
+        "uploaded_at": "2026-12-05T10:00:00.000Z"
+      }
+    ],
+    "checker_status": "NOT_LINKED"
+  }
+}
+```
+| Document | `document_type` | Checker file type |
 | --- | --- | --- |
 | Certificate of incorporation | `CERT_INCORPORATION` | `BUSINESS_REGISTRATION` |
 | Memorandum of association | `MEMORANDUM_OF_ASSOCIATION` | `ARTICLE_OF_ASSOCIATION` |
@@ -45,14 +205,145 @@ Upload each required business document with the `documentType` shown below. Roji
 | Proof of funds | `PROOF_OF_FUNDS` | `SOURCE_OF_FUNDS` |
 | Register of directors | `DIRECTORS_REGISTRY` | `OWNERSHIP_STRUCTURE` |
 
-Upload one photo ID for each director. Send `DIRECTOR_ID` and set `directorId` to the director’s `id` from `profile.directors`. You can omit `directorId` if the profile has one director. Checker receives the photo ID as `IDENTITY_DOCUMENT`. Send `DIRECTOR_ID_BACK` or `DIRECTOR_PROOF_OF_ADDRESS` for additional director files. Checker receives those files as `IDENTITY_DOCUMENT_BACK` or `PROOF_OF_ADDRESS`.
 
-## Submit and monitor review
+Upload one `DIRECTOR_ID` photo ID for each director. You can omit `director_id` if the profile has one director.
 
-Call [Submit customer](/api-reference/customers/post-customers-id-submit) when the business profile and documents are ready. The response shows `data.onboarding_status` as `under_review`. When a rejected profile needs correction, update it before you submit again.
+| Additional director document | Checker file type |
+| --- | --- |
+| `DIRECTOR_ID` | `IDENTITY_DOCUMENT` |
+| `DIRECTOR_ID_BACK` | `IDENTITY_DOCUMENT_BACK` |
+| `DIRECTOR_PROOF_OF_ADDRESS` | `PROOF_OF_ADDRESS` |
 
-An incomplete business returns HTTP 422 with `customer_onboarding_incomplete`. Check `error.fields` for missing fields and documents. Submitting an existing individual record returns HTTP 422 with `individual_onboarding_not_supported`.
+## Submit for review
 
-Use [Get customer](/api-reference/customers/get-customers-id) to check `onboarding_status` for Rojifi’s review and `checkerStatus` for verification. Some money operations also check the customer's active or frozen state when you submit the request.
+Call [Submit customer](/api-reference/customers/post-customers-id-submit) when the profile and documents are ready.
 
-Your webhook receives `customer.verified`, `customer.rejected` and `customer.action_required`. See [Webhook events](/guides/webhooks/event-types/customer-events) for the difference between review and verification in an event snapshot. Read the latest customer record if events arrive out of order.
+<CodeGroup>
+
+```bash curl
+curl --fail-with-body "https://sandbox.rojifi.com/v1/customers/${CUSTOMER_ID}/submit" \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST
+```
+
+```javascript Node.js
+const response = await fetch(`https://sandbox.rojifi.com/v1/customers/${process.env.CUSTOMER_ID}/submit`, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
+  },
+});
+const body = await response.json();
+if (!response.ok) throw new Error(JSON.stringify(body));
+console.log(body.data);
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    f"https://sandbox.rojifi.com/v1/customers/{os.environ['CUSTOMER_ID']}/submit",
+    headers={
+        "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
+    },
+    timeout=30,
+)
+response.raise_for_status()
+print(response.json()["data"])
+```
+
+</CodeGroup>
+
+Response example (other response metadata omitted):
+
+```json
+{
+  "status": "success",
+  "message": "Customer submitted for Rojifi compliance review successfully",
+  "data": {
+    "id": "roji_cust_692484e3632f7ac928701da4",
+    "onboarding_status": "under_review"
+  }
+}
+```
+
+| Result | Action |
+| --- | --- |
+| HTTP 422 `customer_onboarding_incomplete` | Correct the missing fields and documents in `error.fields`. |
+| HTTP 422 `individual_onboarding_not_supported` | Only business customers can enter this onboarding flow. |
+| Rejected profile | Update it before you submit it again. |
+
+## Monitor the result
+
+Use [Get customer](/api-reference/customers/get-customers-id) to read the latest state.
+
+<CodeGroup>
+
+```bash curl
+curl --fail-with-body "https://sandbox.rojifi.com/v1/customers/${CUSTOMER_ID}" \
+  -H "Authorization: Bearer $ROJIFI_API_KEY"
+```
+
+```javascript Node.js
+const response = await fetch(`https://sandbox.rojifi.com/v1/customers/${process.env.CUSTOMER_ID}`, {
+  headers: {
+    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
+  },
+});
+const body = await response.json();
+if (!response.ok) throw new Error(JSON.stringify(body));
+console.log(body.data);
+```
+
+```python Python
+import os
+import requests
+
+response = requests.get(
+    f"https://sandbox.rojifi.com/v1/customers/{os.environ['CUSTOMER_ID']}",
+    headers={
+        "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
+    },
+    timeout=30,
+)
+response.raise_for_status()
+print(response.json()["data"])
+```
+
+</CodeGroup>
+
+Response example (other response metadata omitted):
+
+```json
+{
+  "status": "success",
+  "message": "Customer retrieved successfully",
+  "data": {
+    "id": "roji_cust_692484e3632f7ac928701da4",
+    "onboarding_status": "under_review",
+    "checker_status": "NOT_LINKED"
+  }
+}
+```
+
+| `onboarding_status` | Meaning | Final for this review? |
+| --- | --- | --- |
+| `pending` | Profile or documents are incomplete. Check `onboarding_missing`. | No |
+| `submitted` | Profile and documents are complete, but there is no active review decision. | No |
+| `under_review` | Rojifi is reviewing the customer. | No |
+| `approved` | Rojifi approved the customer. | Yes |
+| `rejected` | Rojifi rejected the customer. Correct it before a new submission. | Yes |
+
+<Note>
+  `onboarding_status` is Rojifi's review state. `checker_status` is a separate verification state. Approval alone does not prove that a wallet or payout is ready. Money operations also check the customer's active or frozen state.
+</Note>
+
+Your webhook can receive `customer.verified`, `customer.rejected` and `customer.action_required`. These are event names, not values for `onboarding_status`. Read the latest customer if events arrive out of order.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Customer events" icon="arrow-right" href="/guides/webhooks/event-types/customer-events">Read event snapshots and review changes.</Card>
+  <Card title="Wallets" icon="arrow-right" href="/guides/wallets-and-deposits/wallets-and-currencies">Check wallet readiness.</Card>
+</CardGroup>
