@@ -1,9 +1,9 @@
 ---
 title: "Set up webhooks"
-description: "Set the webhook URL and select event types."
+description: "Set the webhook URL and receive events."
 ---
 
-Each environment has one webhook. Send a public receiver URL and an array of [event types](/guides/webhooks/set-up-webhooks#event-types) to `POST /webhook`. Use HTTPS. [Create or replace the webhook endpoint](/api-reference/webhooks/post-webhook)
+Each environment has one webhook. Send a public receiver URL to `POST /webhook`. Use HTTPS. [Create or replace the webhook endpoint](/api-reference/webhooks/post-webhook)
 
 Sandbox also accepts HTTP. The service refuses local and private addresses.
 
@@ -11,22 +11,23 @@ Sandbox also accepts HTTP. The service refuses local and private addresses.
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhook' \
   -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
   -H 'Content-Type: application/json' \
-  --data '{"url":"https://hooks.example.com/rojifi","events":["customer.verified","deposit.successful"]}'
+  --data '{"url":"https://hooks.example.com/rojifi"}'
 ```
 
-A new webhook returns HTTP 201 with `data.signing_secret`. Store the secret securely. To change the URL or event types, send the full settings again. HTTP 200 returns `data.replaced: true` and keeps the webhook ID, signing secret and delivery history. The response omits the signing secret. Subsequent delivery attempts use the new URL.
+A new webhook returns HTTP 201 with `data.signing_secret`. Store the secret securely. To change the URL, send the new URL to the same endpoint. HTTP 200 returns `data.replaced: true` and keeps the webhook ID, signing secret and delivery history. The response omits the signing secret. Subsequent delivery attempts use the new URL.
 
-Use `GET /webhook` to check the settings, `DELETE /webhook` to stop deliveries, and `POST /webhook/test` to queue a test. [Get the webhook](/api-reference/webhooks/get-webhook) · [Delete the webhook](/api-reference/webhooks/delete-webhook) · [Send a test](/api-reference/webhooks/post-webhook-test)
+Use `GET /webhook` to check the settings and `DELETE /webhook` to stop deliveries. [Get the webhook](/api-reference/webhooks/get-webhook) · [Delete the webhook](/api-reference/webhooks/delete-webhook)
 
-## Event types
+## Event reference
+
+Every active webhook receives all 12 business event types for its environment. The dashboard sends `ping.test` when you select **Send test**.
 
 Use `GET /events` to see the events and their webhook delivery status. It supports `type`, `created_from`, `created_to`, `limit` and `cursor`. [List events](/api-reference/events/get-events)
 
-An event includes `id`, `object: "event"`, `type`, `environment`, `created_at` in UTC and a resource snapshot in `data`. Deduplicate by the top-level `id` ([Handle duplicate events](/guides/webhooks/handle-duplicate-events)). Use `data.id` for the resource lookup. The examples show the data sent for each resource family.
+An event includes `id`, `object: "event"`, `type`, `environment` (`sandbox` or `production`), `created_at` in UTC, and `data`. Use the top-level `id` to detect duplicates. For business events, use `data.id` to look up the resource. [Handle duplicate events](/guides/webhooks/handle-duplicate-events)
 
 - [Customer events](/guides/webhooks/event-types/customer-events)
 - [Deposit events](/guides/webhooks/event-types/deposit-events)
-- [Beneficiary events](/guides/webhooks/event-types/beneficiary-events)
 - [Payout events](/guides/webhooks/event-types/payout-events)
 - [Test event](/guides/webhooks/event-types/test-event)
 

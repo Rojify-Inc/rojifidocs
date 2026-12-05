@@ -1,52 +1,74 @@
 ---
 title: "Customer events"
-description: "Read customer snapshots and review status changes."
+description: "Track customer review and verification results."
 ---
 
-Customer events report profile updates and changes in review or verification status.
+Use `data.id` with [Get customer](/api-reference/customers/get-customers-id). `reference` is your external customer reference. `review_status` is the Rojifi review state. `verification_status` is the downstream verification state.
 
-Use `data.id` with [Get customer](/api-reference/customers/get-customers-id). `reference` is the customer external reference. `review_status` is the Rojifi review state. `verification_status` is the downstream verification state.
+## `customer.verified`
+
+Verification succeeded. Update your customer record to show that verification is complete.
 
 ```json
 {
-  "id": "evt_example",
+  "id": "evt_91d33577509bb2b343fc5a3105175dc7",
   "object": "event",
-  "type": "customer.under_review",
+  "type": "customer.verified",
   "environment": "sandbox",
-  "created_at": "2026-11-30T12:00:00.000Z",
+  "created_at": "2026-12-05T12:00:00.000Z",
   "data": {
-    "id": "cus_example",
+    "id": "cus_68a17cf26f0a4adb9048e4715b062cd1",
     "object": "customer",
     "status": "active",
     "reference": "customer-001",
-    "review_status": "under_review",
+    "review_status": "approved",
+    "verification_status": "active"
+  }
+}
+```
+
+## `customer.rejected`
+
+Rojifi review or verification rejected the customer. Check `review_status` and `verification_status` to see which check rejected the customer.
+
+```json
+{
+  "id": "evt_07f7d317754bcc0f2fd368386ec118c6",
+  "object": "event",
+  "type": "customer.rejected",
+  "environment": "sandbox",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "cus_68a17cf26f0a4adb9048e4715b062cd1",
+    "object": "customer",
+    "status": "active",
+    "reference": "customer-001",
+    "review_status": "rejected",
     "verification_status": "not_linked"
   }
 }
 ```
 
-## `customer.created`
-
-Rojifi created the customer record.
-
-## `customer.updated`
-
-Customer information or state changed and the change has no more specific event type.
-
-## `customer.under_review`
-
-The Rojifi review state changed to `under_review`.
-
-## `customer.verified`
-
-The downstream verification state changed to `active`.
-
-## `customer.rejected`
-
-Rojifi review or downstream verification returned a rejection. Check both status fields.
-
 ## `customer.action_required`
 
-Downstream verification requires an action. Check the customer record for its current state.
+Verification requires action. Read the customer record to see what the customer must do.
 
-See the [event envelope](/guides/webhooks/set-up-webhooks#event-types) for shared fields.
+```json
+{
+  "id": "evt_ca47e1ac611c639e0c564703f1285b7a",
+  "object": "event",
+  "type": "customer.action_required",
+  "environment": "sandbox",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "cus_68a17cf26f0a4adb9048e4715b062cd1",
+    "object": "customer",
+    "status": "active",
+    "reference": "customer-001",
+    "review_status": "approved",
+    "verification_status": "action_required"
+  }
+}
+```
+
+See the [event envelope](/guides/webhooks/set-up-webhooks#event-reference) for shared fields.

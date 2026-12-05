@@ -73,12 +73,11 @@
               "guides/webhooks/retries-and-replay",
               "guides/webhooks/handle-duplicate-events",
               {
-                "group": "Event types",
+                "group": "Event reference",
                 "expanded": true,
                 "pages": [
                   "guides/webhooks/event-types/customer-events",
                   "guides/webhooks/event-types/deposit-events",
-                  "guides/webhooks/event-types/beneficiary-events",
                   "guides/webhooks/event-types/payout-events",
                   "guides/webhooks/event-types/test-event"
                 ]

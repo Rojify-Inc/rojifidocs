@@ -3,14 +3,23 @@ title: "Test event"
 description: "Send a test webhook to an active endpoint."
 ---
 
-Use `ping.test` to test an active webhook endpoint.
+Open your webhook in the dashboard and select **Send test**.
 
 ## `ping.test`
 
-[Send test webhook](/api-reference/webhooks/post-webhook-test) queues this event for the active webhook in this environment.
+The dashboard queues this event for the active webhook in the selected environment. Check that your receiver verifies the signature and returns a 2xx response.
 
 ```json
-{"message":"Rojifi webhook test"}
+{
+  "id": "evt_67e584df727e5fdfb88124894f0c8810",
+  "object": "event",
+  "type": "ping.test",
+  "environment": "sandbox",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "message": "Rojifi webhook test"
+  }
+}
 ```
 
-See the [event envelope](/guides/webhooks/set-up-webhooks#event-types) for shared fields.
+See the [event envelope](/guides/webhooks/set-up-webhooks#event-reference) for shared fields.
