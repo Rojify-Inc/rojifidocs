@@ -109,7 +109,7 @@ Example response data (other fields and response metadata omitted):
       "currency": "NGN"
     },
     "sender_name": "Example Sender",
-    "status": "COMPLETED",
+    "status": "completed",
     "simulated": true
   }
 }
@@ -150,9 +150,9 @@ Use [List deposits](/api-reference/deposits/get-deposits) with these optional fi
 
 | Status | Meaning | Final? |
 | --- | --- | --- |
-| `PENDING` | The deposit is pending. | No |
-| `COMPLETED` | The deposit was credited; `deposit.successful` reports completion. | Yes |
-| `FAILED` | The deposit failed; `deposit.failed` reports failure. | Yes |
+| `pending` | The deposit is pending. | No |
+| `completed` | The deposit was credited; `deposit.successful` reports completion. | Yes |
+| `failed` | The deposit failed; `deposit.failed` reports failure. | Yes |
 
 ## Next steps
 

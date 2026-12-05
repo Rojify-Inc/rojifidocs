@@ -3,6 +3,26 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
+<Update label="2026-12-05 — Consistent statuses and idempotency">
+All response fields ending in `status` now use lowercase snake_case. Responses and webhook payloads omit the former resource discriminator field. Filter events with `?event=payout.completed`. Delivery summaries use `status_code`.
+
+Create and money POST requests now use one idempotency rule, including uploads and customer submission. Keys contain 1–200 printable ASCII characters and remain bound permanently to the tenant, environment, route and request. Replays return the original body and HTTP status with `Idempotent-Replayed: true`.
+
+Breaking changes:
+
+- Payout replays return HTTP 201 instead of HTTP 200.
+- `idempotency_conflict` is removed; changed bodies use HTTP 409 `idempotency_key_reused`.
+- Missing or invalid keys use HTTP 400 `idempotency_key_required` or `idempotency_key_invalid`.
+- Concurrent requests can return HTTP 409 `request_in_progress` with `Retry-After: 1`.
+- An uncertain request held for more than five minutes returns HTTP 409 `request_outcome_unknown`. Never retry it with a new key. Check the resource, using your reference for payouts.
+
+Validation and business HTTP 4xx rejections store no result. Correct them and retry with the same key. See [Idempotency](/guides/core-concepts/idempotency).
+</Update>
+
+<Update label="China payout availability">
+New China payouts are available only to tenants in the sandbox pilot. Outside the pilot, the API returns HTTP 403 `china_payout_not_available` before it reserves funds. Beneficiaries report `china_payout_ready` and `china_payout_issue`. See [Payouts](/guides/move-money/payouts#check-beneficiary-readiness).
+</Update>
+
 <Update label="2026-12-05 — Public API shape and webhook safety">
 Public request and response fields now use `snake_case`, including `request_id`, `customer_id` and `purpose_code`. New payouts require your unique `reference` as well as `Idempotency-Key`. Keep both values when you retry a request.
 

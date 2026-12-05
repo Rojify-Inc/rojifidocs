@@ -15,7 +15,7 @@ Use webhooks to receive changes to your customers, deposits and payouts.
 <Steps>
   <Step title="Register your receiver">
 
-Each environment has one webhook. Send your URL to [Create or replace webhook](/api-reference/webhooks/post-webhook).
+Each environment has one webhook. Save an `Idempotency-Key` for each create or replacement request. Reuse it only for retries of that request. Send your URL to [Create or replace webhook](/api-reference/webhooks/post-webhook).
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -26,6 +26,7 @@ Each environment has one webhook. Send your URL to [Create or replace webhook](/
 ```bash curl
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhook' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  -H 'Idempotency-Key: webhook-action-001' \
   -H 'Content-Type: application/json' \
   --data @- <<'JSON'
 {
@@ -38,6 +39,7 @@ JSON
 const response = await fetch("https://sandbox.rojifi.com/v1/webhook", {
   method: "POST",
   headers: {
+    "Idempotency-Key": "webhook-action-001",
     Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
     "Content-Type": "application/json",
   },
@@ -56,7 +58,7 @@ import requests
 
 response = requests.post(
     "https://sandbox.rojifi.com/v1/webhook",
-    headers={"Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}"},
+    headers={"Idempotency-Key": "webhook-action-001", "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}"},
     json={"url": "https://hooks.example.com/rojifi"},
     timeout=30,
 )
@@ -72,6 +74,7 @@ curl_setopt_array($curl, [
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_TIMEOUT => 30,
     CURLOPT_HTTPHEADER => [
+        'Idempotency-Key: webhook-action-001',
         'Authorization: Bearer ' . getenv('ROJIFI_API_KEY'),
         'Content-Type: application/json',
     ],
@@ -142,7 +145,7 @@ Every active webhook receives all 12 business event types for its environment. `
 | Payout results and documents | 7 | [Payout events](/guides/webhooks/event-types/payout-events) |
 | Receiver test | Separate | [Test event](/guides/webhooks/event-types/test-event) |
 
-The delivery body has this envelope. It has no `object` field.
+The delivery body has these five envelope fields.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |

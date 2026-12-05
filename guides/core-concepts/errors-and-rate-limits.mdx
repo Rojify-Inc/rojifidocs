@@ -41,7 +41,7 @@ The HTTP status and the body always agree. Server errors (HTTP 5xx) use the code
 | `authentication_error` | 401 | Check the API key and its environment. |
 | `permission_error` | 403 | Check the key scopes, the IP allowlist and the account status. |
 | `validation_error` | 400, 413, 415, 422 | Correct the request. `error.fields` shows the fields when available. |
-| `idempotency_error` | 400, 409 | Send an `Idempotency-Key`, or use a new key for a different body. See [Idempotency](/guides/core-concepts/idempotency). |
+| `idempotency_error` | 400, 409 | Check your saved key and request. Never change the key to bypass an uncertain payment. See [Idempotency](/guides/core-concepts/idempotency). |
 | `not_found` | 404 | Check the ID, the method and the path. |
 | `conflict` | 409, 410 | The resource state does not allow the request, for example an expired quote. |
 | `rate_limit_error` | 429 | Wait for `Retry-After` seconds, then retry. |
@@ -59,8 +59,10 @@ The HTTP status and the body always agree. Server errors (HTTP 5xx) use the code
 | `ip_restricted` | The key cannot be used from this IP address. |
 | `tenant_suspended` | Your account cannot create or change resources now. |
 | `idempotency_key_required` | The request needs an `Idempotency-Key` header. |
-| `idempotency_key_reused` | The key was already used with a different body. |
-| `request_in_progress` | A request with the same key is still in progress. |
+| `idempotency_key_invalid` | After trimming, the key must contain 1–200 printable ASCII characters. |
+| `idempotency_key_reused` | The key is already bound to another body or file. |
+| `request_in_progress` | Wait for `Retry-After: 1`, then retry the same request. |
+| `request_outcome_unknown` | The outcome is uncertain after five minutes. Check the resource or contact support. Never retry with a new key. |
 | `invalid_request` | The request is not valid. `message` explains why. |
 | `missing_field` | A required field is missing. `error.fields` lists it. |
 | `field_not_allowed` | The body contains a field that this endpoint does not accept. |
@@ -163,7 +165,7 @@ Authenticated traffic counts toward per-key and per-tenant budgets. The service 
 | `Retry-After` | Seconds to wait after HTTP 429 `rate_limited`. |
 
 <Warning>
-  When a money request times out or returns a server error, retry with the same idempotency key and body. A new key can create a second operation.
+  When a money request times out or returns a server error, check the resource first. If you retry, keep the same idempotency key and body. Stop on `request_outcome_unknown` and contact support if needed. A new key can create a second operation.
 </Warning>
 
 

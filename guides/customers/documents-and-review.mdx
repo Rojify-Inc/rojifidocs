@@ -27,7 +27,7 @@ Complete a customer's profile and documents, then submit the business for review
 | --- | --- |
 | Customer is under review | HTTP 409 `customer_under_review`. |
 | Customer is approved | Edits return HTTP 400. |
-| Customer was rejected | A successful edit resets the internal review state to `STARTED`. Read `onboarding_status` again. |
+| Customer was rejected | A successful edit resets the internal review state to `started`. Read `onboarding_status` again. |
 | Omitted profile or address field | Keeps its saved value. |
 | Empty string | Clears a profile field that accepts it. |
 | JSON `null` or string `"undefined"` | Ignored in profile and address fields. |
@@ -43,6 +43,7 @@ This business example changes the city. Other address fields keep their saved va
 ```bash curl
 curl --fail-with-body --request PATCH "https://sandbox.rojifi.com/v1/customers/${CUSTOMER_ID}" \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  -H 'Idempotency-Key: webhook-action-001' \
   -H 'Content-Type: application/json' \
   --data @- <<JSON
 {
@@ -118,7 +119,7 @@ The response excerpt shows the edited field; the full response includes the othe
   Send one file per request. The maximum size is 20 MiB. Let your HTTP client set the multipart content type and boundary.
 </Note>
 
-Use [Upload document](/api-reference/customers/post-customers-id-documents) with these multipart fields:
+Save a separate `Idempotency-Key` for each upload. Keep the same key, file bytes, name, type and fields for retries. Use [Upload document](/api-reference/customers/post-customers-id-documents) with these multipart fields:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -132,6 +133,7 @@ Use [Upload document](/api-reference/customers/post-customers-id-documents) with
 ```bash curl
 curl --fail-with-body "https://sandbox.rojifi.com/v1/customers/${CUSTOMER_ID}/documents" \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  -H 'Idempotency-Key: customer-document-001' \
   -F 'document_type=CERT_INCORPORATION' \
   -F 'file=@./sample-company-registration.pdf;type=application/pdf'
 ```
@@ -145,6 +147,7 @@ form.set("file", new Blob([await readFile("./sample-company-registration.pdf")],
 const response = await fetch(`https://sandbox.rojifi.com/v1/customers/${process.env.CUSTOMER_ID}/documents`, {
   method: "POST",
   headers: {
+    "Idempotency-Key": "customer-document-001",
     Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
   },
   body: form,
@@ -162,6 +165,7 @@ with open("./sample-company-registration.pdf", "rb") as document:
     response = requests.post(
         f"https://sandbox.rojifi.com/v1/customers/{os.environ['CUSTOMER_ID']}/documents",
         headers={
+            "Idempotency-Key": "customer-document-001",
             "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
         },
         data={"document_type": "CERT_INCORPORATION"},
@@ -191,7 +195,7 @@ Response example (other response metadata omitted):
         "uploaded_at": "2026-12-05T10:00:00.000Z"
       }
     ],
-    "checker_status": "NOT_LINKED"
+    "checker_status": "not_linked"
   }
 }
 ```
@@ -216,13 +220,14 @@ Upload one `DIRECTOR_ID` photo ID for each director. You can omit `director_id` 
 
 ## Submit for review
 
-Call [Submit customer](/api-reference/customers/post-customers-id-submit) when the profile and documents are ready.
+Save a separate `Idempotency-Key` for submission and keep it for retries. Call [Submit customer](/api-reference/customers/post-customers-id-submit) when the profile and documents are ready.
 
 <CodeGroup>
 
 ```bash curl
 curl --fail-with-body "https://sandbox.rojifi.com/v1/customers/${CUSTOMER_ID}/submit" \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  -H 'Idempotency-Key: customer-submit-001' \
   --request POST
 ```
 
@@ -230,6 +235,7 @@ curl --fail-with-body "https://sandbox.rojifi.com/v1/customers/${CUSTOMER_ID}/su
 const response = await fetch(`https://sandbox.rojifi.com/v1/customers/${process.env.CUSTOMER_ID}/submit`, {
   method: "POST",
   headers: {
+    "Idempotency-Key": "customer-submit-001",
     Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
   },
 });
@@ -245,6 +251,7 @@ import requests
 response = requests.post(
     f"https://sandbox.rojifi.com/v1/customers/{os.environ['CUSTOMER_ID']}/submit",
     headers={
+        "Idempotency-Key": "customer-submit-001",
         "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
     },
     timeout=30,
@@ -322,7 +329,7 @@ Response example (other response metadata omitted):
   "data": {
     "id": "roji_cust_692484e3632f7ac928701da4",
     "onboarding_status": "under_review",
-    "checker_status": "NOT_LINKED"
+    "checker_status": "not_linked"
   }
 }
 ```
