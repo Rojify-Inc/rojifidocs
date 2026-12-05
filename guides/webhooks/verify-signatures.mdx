@@ -130,7 +130,7 @@ Never verify a body that you parsed and then converted back to JSON. Spaces, fie
 Keep both secrets active until `overlap_until`. Then remove the previous secret. The service signs with the previous secret only while its saved expiry is in the future.
 
 <Note>
-Outpost can add `x-outpost-event-id`, `x-outpost-topic` and `x-outpost-timestamp`. Use `Rojifi-Signature` for verification and the body `id` for deduplication. Do not depend on the user agent or extra headers.
+Outpost can add `x-outpost-event-id`, `x-outpost-topic` and `x-outpost-timestamp`. Use `Rojifi-Signature` for verification and the body `id` for deduplication. Outpost sends `Outpost/<version>` as the `User-Agent`. Do not use the user agent as an access control rule or depend on the extra headers.
 </Note>
 
 ## Next steps
