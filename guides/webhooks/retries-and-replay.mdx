@@ -9,9 +9,13 @@ Use the resource read endpoint when you need the current state. The event body a
 
 Rojifi retries temporary delivery failures with increasing delays. The retry window lasts up to 72 hours. Delete the webhook to stop pending deliveries.
 
+When Outpost manages delivery, it retries failed requests and responses outside the 2xx range. The minimum delays are 10 seconds, 30 seconds, 1 minute, 5 minutes, 15 minutes and 30 minutes, then one hour between attempts. The full schedule totals 72 hours of minimum delays.
+
 Find the event with `GET /events` or read it with `GET /events/{id}`. The `webhook` field gives the status of the latest delivery. It can also include the HTTP status, the number of attempts and the time of the last attempt. [List events](/api-reference/events/get-events) · [Get an event](/api-reference/events/get-event)
 
 Send the event ID in the body of `POST /webhook/resend`. HTTP 200 confirms that Rojifi queued the resend. The webhook needs a delivery record for the event. An event that is still in progress can return HTTP 409 with code `delivery_not_resendable`. If the code is `webhook_update_in_progress`, retry after the update completes. [Resend an event](/api-reference/webhooks/post-webhook-resend)
+
+Outpost requires at least one previous delivery attempt before it can resend an event. A resend keeps the same event ID and delivery attempt count.
 
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhook/resend' \
