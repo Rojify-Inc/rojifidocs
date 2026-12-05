@@ -1,20 +1,175 @@
 ---
 title: "Quotes"
+mode: wide
 description: "Create a quote and check its status and expiry."
 ---
 
-Use [Create quote](/api-reference/quotes/post-quotes) with `source_currency`, `target_currency`, `purpose` and an `amount` object in minor units.
+Create a quote to see the amounts and fee before you make a swap or payout.
 
-With `amount_type: "SOURCE"`, specify an amount in the source currency. With `"TARGET"`, specify it in the target currency. The default is `SOURCE`. Save the quote `id` and use it before `expires_at`. [Get quote](/api-reference/quotes/get-quotes-id) returns its current status.
+## Before you start
 
-For example, request an NGN-to-USD quote for a tenant wallet with NGN 1,250.00 as the source principal:
+- Use a sandbox API key with `money:write`. Use `read` to retrieve quotes.
+- Check the enabled corridor in the [currency catalogue](/api-reference/currencies/get-currencies).
+- For a customer quote, save the customer ID. For a payout, prepare the beneficiary or destination details.
 
-```bash
+## Create and use a quote
+
+<Steps>
+  <Step title="Choose the amount and corridor">
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `source_currency` | string | Yes | Currency that funds the operation. |
+| `target_currency` | string | Yes | Currency you buy or use for payout pricing. |
+| `purpose` | string | Yes | Use `swap` or `payout`. |
+| `amount` | amount object | Yes | Positive integer `value` in minor units, plus `currency`. |
+| `amount_type` | string | No | `SOURCE` (default) or `TARGET`. The amount currency must match this side. |
+| `customer_id` | string | For customer quotes | Omit for your own wallet. |
+| `beneficiary_id` or `destination` | string or bank details | For payouts | Use the same beneficiary or destination when you create the payout. |
+
+    | Purpose | Source | Target |
+    | --- | --- | --- |
+    | `swap` | NGN | USD |
+    | `swap` | USD | NGN |
+    | `payout` | USD | CNY |
+
+  </Step>
+  <Step title="Request the quote">
+
+Use [Create quote](/api-reference/quotes/post-quotes) with its own `Idempotency-Key`. This example requests NGN 1,250.00 from your wallet.
+
+<CodeGroup>
+
+```bash curl
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/quotes' \
-  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
   -H 'Idempotency-Key: swap-quote-001' \
   -H 'Content-Type: application/json' \
-  --data '{"source_currency":"NGN","target_currency":"USD","purpose":"swap","amount":{"value":125000,"currency":"NGN"}}'
+  --data @- <<JSON
+{
+  "source_currency": "NGN",
+  "target_currency": "USD",
+  "purpose": "swap",
+  "amount_type": "SOURCE",
+  "amount": {
+    "value": 125000,
+    "currency": "NGN"
+  }
+}
+JSON
 ```
 
-Use the quote to [create a swap](/guides/move-money/swaps) or [place a payout order](/guides/move-money/payouts).
+```javascript Node.js
+const response = await fetch("https://sandbox.rojifi.com/v1/quotes", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
+    "Idempotency-Key": "swap-quote-001",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    "source_currency": "NGN",
+    "target_currency": "USD",
+    "purpose": "swap",
+    "amount_type": "SOURCE",
+    "amount": {
+        "value": 125000,
+        "currency": "NGN"
+    }
+}),
+});
+const body = await response.json();
+if (!response.ok) throw new Error(JSON.stringify(body));
+console.log(body.data);
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://sandbox.rojifi.com/v1/quotes",
+    headers={
+        "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
+        "Idempotency-Key": "swap-quote-001",
+    },
+    json={
+    "source_currency": "NGN",
+    "target_currency": "USD",
+    "purpose": "swap",
+    "amount_type": "SOURCE",
+    "amount": {
+        "value": 125000,
+        "currency": "NGN"
+    }
+},
+    timeout=30,
+)
+response.raise_for_status()
+print(response.json()["data"])
+```
+
+</CodeGroup>
+
+Example response data (other fields and response metadata omitted):
+
+```json Response
+{
+  "status": "success",
+  "data": {
+    "id": "qte_692484e3632f7ac928701da4",
+    "purpose": "swap",
+    "status": "active",
+    "source_amount": {
+      "value": 125000,
+      "currency": "NGN"
+    }
+  }
+}
+```
+
+Read the returned pricing fields. The rate and fee depend on your account's configured price.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | Yes | Save this quote ID. |
+| `source_amount` | amount object | Yes | Source principal, before the fee. |
+| `target_amount` | amount object | Yes | Amount bought; CNY price for a payout quote. |
+| `fee` | amount object | Yes | Separate fee in the source currency. |
+| `exchange_rate` | string | Yes | Target currency units per source currency unit. |
+| `expires_at` | UTC timestamp | Yes | Use the quote before this time. |
+| `price_amount` | amount object | Payout quotes | CNY price; the same as `target_amount`. |
+| `delivery_amount` | amount object | Payout quotes | USD delivery principal. |
+
+  </Step>
+  <Step title="Use the quote before it expires">
+
+Save `data.id` as `QUOTE_ID`. Pass it as `quote_id` to [Create swap](/api-reference/swaps/post-swaps) or [Create payout](/api-reference/payouts/post-payouts), with a new key for that request.
+
+Use [Get quote](/api-reference/quotes/get-quotes-id) to check its current state.
+
+  </Step>
+</Steps>
+
+## Quote statuses
+
+| Status | Meaning | Final? |
+| --- | --- | --- |
+| `active` | You can use the quote before `expires_at`. | No |
+| `expired` | The expiry time has passed. Request a new quote. | Yes |
+| `consumed` | An operation has used the quote. Retrieve that operation. | Yes |
+
+<Note>
+  An enabled corridor does not guarantee that an operation will succeed. Rojifi also checks your funds and eligibility. Use the returned expiry time; do not assume a fixed quote lifetime.
+</Note>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Swaps" icon="arrow-right" href="/guides/move-money/swaps">
+    Exchange funds with your quote.
+  </Card>
+  <Card title="Payouts" icon="arrow-right" href="/guides/move-money/payouts">
+    Send a payout with your quote.
+  </Card>
+</CardGroup>
