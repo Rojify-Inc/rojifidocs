@@ -1,48 +1,141 @@
 ---
 title: "Verify signatures"
-description: "Check webhook signatures with the endpoint signing secret."
+mode: wide
+description: "Verify raw webhook bytes before you parse JSON."
 ---
 
-Read `Rojifi-Signature`, which has the form `t=<unix-seconds>,v1=<hex>`. Compute HMAC-SHA256 with the endpoint secret over the exact bytes of the timestamp, a dot, and the raw request body.
+Verify each delivery with its raw body and your endpoint signing secret.
 
-During rotation the header can include two `v1` entries. Accept a match against any active secret for that endpoint.
+## Before you start
 
-This Node.js function takes the unparsed body as a `Buffer`, the signature header as a string, and the active endpoint secrets as an array of strings. It uses a five-minute tolerance as an example receiver policy.
+- Save `signing_secret` from webhook creation or rotation. Use the full value, including `whsec_`.
+- Read the body before any JSON parser changes it.
+- Keep your server clock correct. The samples reject timestamps more than five minutes from the current time.
 
-```javascript
-import { createHmac, timingSafeEqual } from 'node:crypto';
+<Steps>
+  <Step title="Read the signature header">
+
+Read `Rojifi-Signature`. Its format is `t=<unix-seconds>,v1=<hex>`. In Node.js, use the lower-case header name `rojifi-signature`.
+
+| Part | Meaning |
+| --- | --- |
+| `t` | Delivery attempt timestamp in seconds. Expect exactly one. |
+| `v1` | HMAC-SHA256 signature as 64 hex characters. Rotation can add another `v1`. |
+
+  </Step>
+  <Step title="Calculate and compare">
+
+Sign the timestamp, a dot and the exact raw body bytes. Use HMAC-SHA256 and the endpoint secret. Compare signatures with a constant-time function. Accept a match with any active secret.
+
+The five-minute tolerance below is your receiver policy, not an API-enforced delivery deadline. Retry attempts have fresh timestamps.
+
+<CodeGroup>
+
+```javascript Node.js — rojifi-signature.mjs
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 export function verifyRojifiWebhook(rawBody, header, secrets) {
-  if (!Buffer.isBuffer(rawBody) || typeof header !== 'string') return false;
-
-  const fields = header.split(',').map((field) => field.trim());
-  const timestamps = fields.filter((field) => field.startsWith('t='));
+  if (!Buffer.isBuffer(rawBody) || typeof header !== "string") return false;
+  const fields = header.split(",").map((field) => field.trim());
+  const timestamps = fields.filter((field) => field.startsWith("t="));
   if (timestamps.length !== 1) return false;
-
   const timestamp = timestamps[0].slice(2);
   if (!/^\d+$/.test(timestamp)) return false;
-
   const seconds = Number(timestamp);
-  const now = Math.floor(Date.now() / 1000);
-  if (!Number.isSafeInteger(seconds) || Math.abs(now - seconds) > 300) {
-    return false;
-  }
-
+  if (!Number.isSafeInteger(seconds) ||
+      Math.abs(Math.floor(Date.now() / 1000) - seconds) > 300) return false;
   const signatures = fields
     .filter((field) => /^v1=[a-f0-9]{64}$/i.test(field))
-    .map((field) => Buffer.from(field.slice(3), 'hex'));
-
+    .map((field) => Buffer.from(field.slice(3), "hex"));
   return secrets.some((secret) => {
-    const expected = createHmac('sha256', secret)
-      .update(`${timestamp}.`)
-      .update(rawBody)
-      .digest();
-
+    const expected = createHmac("sha256", secret)
+      .update(`${timestamp}.`).update(rawBody).digest();
     return signatures.some((signature) => timingSafeEqual(signature, expected));
   });
 }
 ```
 
-Verify before you parse JSON. Store the event `id` with your processing record and apply the handler only once for each ID. Return 2xx after you accept the event. [Rotate secret](/api-reference/webhooks/post-webhooks-id-rotate-secret) accepts `overlap_seconds` from 60 to 86,400 and defaults to 3,600. Keep accepting the old secret during the overlap.
+```python Python — rojifi_signature.py
+import hashlib
+import hmac
+import re
+import time
 
-See [Retries and replay](/guides/webhooks/retries-and-replay) for repeat deliveries.
+
+def verify_rojifi_webhook(raw_body, header, secrets):
+    if not isinstance(raw_body, bytes) or not isinstance(header, str):
+        return False
+    fields = [field.strip() for field in header.split(",")]
+    timestamps = [field[2:] for field in fields if field.startswith("t=")]
+    if len(timestamps) != 1 or not re.fullmatch(r"[0-9]+", timestamps[0]):
+        return False
+    timestamp = timestamps[0]
+    if len(timestamp) > 16 or abs(int(time.time()) - int(timestamp)) > 300:
+        return False
+    signatures = [bytes.fromhex(field[3:]) for field in fields
+                  if re.fullmatch(r"v1=[a-fA-F0-9]{64}", field)]
+    message = timestamp.encode("ascii") + b"." + raw_body
+    return any(hmac.compare_digest(signature, hmac.new(
+        secret.encode("utf-8"), message, hashlib.sha256).digest())
+        for secret in secrets for signature in signatures)
+```
+
+```php PHP — rojifi-signature.php
+<?php
+function verifyRojifiWebhook(string $rawBody, string $header, array $secrets): bool
+{
+    $fields = array_map('trim', explode(',', $header));
+    $timestamps = array_values(array_filter($fields,
+        fn($field) => str_starts_with($field, 't=')));
+    if (count($timestamps) !== 1) return false;
+    $timestamp = substr($timestamps[0], 2);
+    if (!preg_match('/^[0-9]{1,16}$/D', $timestamp) ||
+        abs(time() - (int)$timestamp) > 300) return false;
+    foreach ($secrets as $secret) {
+        $expected = hash_hmac('sha256', $timestamp . '.' . $rawBody, $secret);
+        foreach ($fields as $field) {
+            if (preg_match('/^v1=[a-f0-9]{64}$/iD', $field) &&
+                hash_equals($expected, strtolower(substr($field, 3)))) return true;
+        }
+    }
+    return false;
+}
+```
+
+</CodeGroup>
+
+  </Step>
+  <Step title="Parse and save the event">
+
+Reject a failed signature before you parse JSON. After verification, validate the envelope and save the event to a durable queue. See [Process webhooks safely](/guides/webhooks/process-webhooks-safely) for complete receiver samples.
+
+  </Step>
+</Steps>
+
+<Warning>
+Never verify a body that you parsed and then converted back to JSON. Spaces, field order and character encoding can change the signed bytes. A signature does not prevent duplicate delivery; you must also save the event ID.
+</Warning>
+
+## Rotate the secret
+
+[Rotate webhook secret](/api-reference/webhooks/post-webhook-rotate-secret) accepts `overlap_seconds`.
+
+| Setting | Value |
+| --- | --- |
+| Minimum overlap | 60 seconds |
+| Default overlap | 3,600 seconds |
+| Maximum overlap | 86,400 seconds |
+| Previous secret expiry | Returned as `overlap_until` |
+
+Keep both secrets active until `overlap_until`. Then remove the previous secret. The service signs with the previous secret only while its saved expiry is in the future.
+
+<Note>
+Outpost can add `x-outpost-event-id`, `x-outpost-topic` and `x-outpost-timestamp`. Use `Rojifi-Signature` for verification and the body `id` for deduplication. Outpost sends `Outpost/<version>` as the `User-Agent`. Do not use the user agent as an access control rule or depend on the extra headers.
+</Note>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Process webhooks safely" href="/guides/webhooks/process-webhooks-safely">Save events and prevent duplicate changes.</Card>
+  <Card title="Retries and replay" href="/guides/webhooks/retries-and-replay">Find events and resend deliveries.</Card>
+</CardGroup>

@@ -71,13 +71,13 @@
               "guides/webhooks/set-up-webhooks",
               "guides/webhooks/verify-signatures",
               "guides/webhooks/retries-and-replay",
+              "guides/webhooks/process-webhooks-safely",
               {
-                "group": "Event types",
+                "group": "Event reference",
                 "expanded": true,
                 "pages": [
                   "guides/webhooks/event-types/customer-events",
                   "guides/webhooks/event-types/deposit-events",
-                  "guides/webhooks/event-types/beneficiary-events",
                   "guides/webhooks/event-types/payout-events",
                   "guides/webhooks/event-types/test-event"
                 ]
@@ -184,26 +184,19 @@
           {
             "group": "Events",
             "pages": [
-              "GET /events"
+              "GET /events",
+              "GET /events/{id}"
             ]
           },
           {
-            "group": "Webhook endpoints",
+            "group": "Webhook",
             "pages": [
-              "GET /webhooks",
-              "POST /webhooks",
-              "GET /webhooks/{id}",
-              "PATCH /webhooks/{id}",
-              "DELETE /webhooks/{id}",
-              "POST /webhooks/{id}/rotate-secret",
-              "POST /webhooks/{id}/test"
-            ]
-          },
-          {
-            "group": "Webhook deliveries",
-            "pages": [
-              "GET /webhooks/deliveries",
-              "POST /webhooks/deliveries/{id}/resend"
+              "GET /webhook",
+              "POST /webhook",
+              "DELETE /webhook",
+              "POST /webhook/rotate-secret",
+              "POST /webhook/test",
+              "POST /webhook/resend"
             ]
           }
         ],
@@ -419,6 +412,46 @@
     {
       "source": "/api-reference/payouts/post-payouts-id-execute",
       "destination": "/api-reference/payouts/get-payouts-id"
+    },
+    {
+      "source": "/api-reference/webhooks/get-webhooks",
+      "destination": "/api-reference/webhooks/get-webhook"
+    },
+    {
+      "source": "/api-reference/webhooks/get-webhooks-id",
+      "destination": "/api-reference/webhooks/get-webhook"
+    },
+    {
+      "source": "/api-reference/webhooks/post-webhooks",
+      "destination": "/api-reference/webhooks/post-webhook"
+    },
+    {
+      "source": "/api-reference/webhooks/patch-webhooks-id",
+      "destination": "/api-reference/webhooks/post-webhook"
+    },
+    {
+      "source": "/api-reference/webhooks/delete-webhooks-id",
+      "destination": "/api-reference/webhooks/delete-webhook"
+    },
+    {
+      "source": "/api-reference/webhooks/post-webhooks-id-rotate-secret",
+      "destination": "/api-reference/webhooks/post-webhook-rotate-secret"
+    },
+    {
+      "source": "/api-reference/webhooks/post-webhooks-id-test",
+      "destination": "/api-reference/webhooks/post-webhook-test"
+    },
+    {
+      "source": "/api-reference/webhooks/get-webhooks-deliveries",
+      "destination": "/api-reference/events/get-events"
+    },
+    {
+      "source": "/api-reference/webhooks/post-webhooks-deliveries-id-resend",
+      "destination": "/api-reference/webhooks/post-webhook-resend"
+    },
+    {
+      "source": "/guides/webhooks/handle-duplicate-events",
+      "destination": "/guides/webhooks/process-webhooks-safely"
     }
   ],
   "seo": {

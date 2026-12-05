@@ -1,31 +1,113 @@
 ---
 title: "Authentication"
+mode: wide
 description: "Use a sandbox API key and assign the scopes your integration needs."
 ---
 
-Create and manage API keys in the Rojifi dashboard. A sandbox key starts with `roji_test_`.
+Use a server-side API key to authenticate requests and limit their access.
 
-Store its secret on your server. Send `Authorization: Bearer <key>` or `X-API-Key: <key>`. The secret appears once when you create or rotate the key. The [health check](/api-reference/health/get-health) needs no key.
+## Set up a key
 
-Set `ROJIFI_API_KEY` in your server environment. This Node.js example calls [List currencies](/api-reference/currencies/get-currencies):
+<Steps>
+  <Step title="Create the key">
+    Create a sandbox key in the Rojifi dashboard. Its prefix is `roji_test_`. Select the scopes your server needs.
+  </Step>
+  <Step title="Store the secret">
+    Save the secret as `ROJIFI_API_KEY` on your server. It appears once when you create or rotate a key.
+  </Step>
+  <Step title="Send the key">
+    Send `Authorization: Bearer <key>` or `X-API-Key: <key>`. The [health check](/api-reference/health/get-health) needs no key.
+  </Step>
+</Steps>
 
-```javascript
-const response = await fetch('https://sandbox.rojifi.com/v1/currencies', {
+<Warning>
+  Keep the secret out of browser code, mobile apps, source control and logs.
+</Warning>
+
+## Check access
+
+Call [List currencies](/api-reference/currencies/get-currencies) with `read` access.
+
+<CodeGroup>
+
+```bash curl
+curl --fail-with-body "https://sandbox.rojifi.com/v1/currencies" \
+  -H "Authorization: Bearer $ROJIFI_API_KEY"
+```
+
+```javascript Node.js
+const response = await fetch(`https://sandbox.rojifi.com/v1/currencies`, {
   headers: {
     Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
   },
 });
-
 const body = await response.json();
-if (!response.ok) {
-  // Every error has the same body. Use error.code in your code.
-  throw new Error(`Rojifi ${response.status} ${body.error.code}: ${body.message} (${body.request_id})`);
-}
-
-const { data } = body;
-console.log(data);
+if (!response.ok) throw new Error(JSON.stringify(body));
+console.log(body.data);
 ```
 
+```python Python
+import os
+import requests
+
+response = requests.get(
+    f"https://sandbox.rojifi.com/v1/currencies",
+    headers={
+        "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
+    },
+    timeout=30,
+)
+response.raise_for_status()
+print(response.json()["data"])
+```
+
+</CodeGroup>
+
+Response example (other response metadata omitted):
+
+```json
+{
+  "status": "success",
+  "message": "Currencies retrieved",
+  "data": [
+    {
+      "currency": "NGN",
+      "scale": 2,
+      "wallet_supported": true,
+      "environment": "sandbox",
+      "enabled_corridors": []
+    },
+    {
+      "currency": "USD",
+      "scale": 2,
+      "wallet_supported": true,
+      "environment": "sandbox",
+      "enabled_corridors": []
+    },
+    {
+      "currency": "EUR",
+      "scale": 2,
+      "wallet_supported": true,
+      "environment": "sandbox",
+      "enabled_corridors": []
+    },
+    {
+      "currency": "GBP",
+      "scale": 2,
+      "wallet_supported": true,
+      "environment": "sandbox",
+      "enabled_corridors": []
+    },
+    {
+      "currency": "CNY",
+      "scale": 2,
+      "wallet_supported": false,
+      "environment": "sandbox",
+      "enabled_corridors": []
+    }
+  ]
+}
+```
 ## Scopes
 
 New keys default to `read`. The key sets the tenant and environment for the request.
@@ -37,15 +119,42 @@ New keys default to `read`. The key sets the tenant and environment for the requ
 | `deposits:write` | Create [deposit accounts](/api-reference/deposit-accounts/post-deposit-accounts) and [simulate deposits](/api-reference/deposits/post-sandbox-deposits-simulate). |
 | `money:write` | Create [quotes](/api-reference/quotes/post-quotes), [swaps](/api-reference/swaps/post-swaps), [transfers](/api-reference/transfers/post-transfers) and [payouts](/api-reference/payouts/post-payouts). |
 | `events:read` | Read the [event log](/api-reference/events/get-events). |
-| `webhooks:read` | Read [webhook endpoints](/api-reference/webhooks/get-webhooks) and [deliveries](/api-reference/webhooks/get-webhooks-deliveries). |
-| `webhooks:write` | Create or change [webhook endpoints](/api-reference/webhooks/post-webhooks), rotate their secrets, send tests and request delivery resends. |
+| `webhooks:read` | Read [the webhook](/api-reference/webhooks/get-webhook). |
+| `webhooks:write` | Create or change [the webhook](/api-reference/webhooks/post-webhook), rotate its secret, send tests and resend events. |
 
-HTTP 401 can indicate an invalid, expired, revoked or wrong-environment key. HTTP 403 with `insufficient_scope` means the key lacks the operation's scope. You can also restrict a key to source IP addresses or CIDR ranges.
+| Result | Action |
+| --- | --- |
+| HTTP 401 | Check whether the key is invalid, expired, revoked or for another environment. |
+| HTTP 403 `insufficient_scope` | Give the key the required scope. |
+| HTTP 403 `ip_restricted` | Check the key's allowed source IP addresses or CIDR ranges. |
 
-## Request headers and key rotation
 
-Send `Content-Type: application/json` for JSON bodies. For document upload, let your HTTP client set the multipart content type and boundary. Add `Idempotency-Key` where the reference requires it. You can send `X-Request-Id` on operations that document it.
+## Request headers
 
-Rotate the key in the dashboard and store the replacement secret when it appears. The replacement keeps the scopes, IP restrictions and expiry. You can configure an overlap of up to seven days, subject to the original key's expiry. Deploy and test the replacement during that interval, then revoke the old key if it is still active.
+| Header | When to send it |
+| --- | --- |
+| `Authorization` | Bearer key for authenticated requests. `X-API-Key` is an alternative. |
+| `Content-Type` | `application/json` for JSON bodies. Let your client set the multipart boundary for uploads. |
+| `Idempotency-Key` | Required on the operations in [Idempotency](/guides/core-concepts/idempotency). |
+| `X-Request-Id` | Optional on operations that document it. |
 
-Next, [test in the sandbox](/guides/get-started/sandbox-testing).
+## Rotate a key
+
+<Steps>
+  <Step title="Create the replacement">
+    Rotate the key in the dashboard and save the new secret. It keeps the scopes, IP restrictions and expiry.
+  </Step>
+  <Step title="Deploy and test">
+    Configure an overlap of up to seven days, subject to the original key's expiry. Deploy the new secret and check access during the overlap.
+  </Step>
+  <Step title="Revoke the old key">
+    Revoke the old key after the replacement works, if the old key is still active.
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Sandbox testing" icon="arrow-right" href="/guides/get-started/sandbox-testing">Test funds and events.</Card>
+  <Card title="Idempotency" icon="arrow-right" href="/guides/core-concepts/idempotency">Retry writes safely.</Card>
+</CardGroup>

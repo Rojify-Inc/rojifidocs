@@ -1,16 +1,41 @@
 ---
 title: "Test event"
+mode: wide
 description: "Send a test webhook to an active endpoint."
 ---
 
-Use `ping.test` to test an active webhook endpoint.
+Test your receiver before you enable business event processing.
+
+<Steps>
+  <Step title="Send a test">Open your webhook in the dashboard and select **Send test**.</Step>
+  <Step title="Check the receiver">Verify the signature, save the event and return 2xx. Do not apply a business change.</Step>
+</Steps>
 
 ## `ping.test`
 
-[Send test webhook](/api-reference/webhooks/post-webhooks-id-test) queues this event for the selected active endpoint.
+The dashboard queues this event for the active webhook in the selected environment. Check that your receiver verifies the signature and returns a 2xx response.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `data.message` | string | Test message; do not make a business change. |
 
 ```json
-{"message":"Rojifi webhook test"}
+{
+  "id": "evt_67e584df727e5fdfb88124894f0c8810",
+  "event": "ping.test",
+  "environment": "sandbox",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "message": "Rojifi webhook test"
+  }
+}
 ```
 
-See the [event envelope](/guides/webhooks/set-up-webhooks#event-types) for shared fields.
+See the [event envelope](/guides/webhooks/set-up-webhooks#event-reference) for the shared fields.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Process webhooks safely" href="/guides/webhooks/process-webhooks-safely">Save events and prevent duplicate changes.</Card>
+  <Card title="Retries and replay" href="/guides/webhooks/retries-and-replay">Find events and resend deliveries.</Card>
+</CardGroup>

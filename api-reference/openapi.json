@@ -2585,8 +2585,20 @@
                 "payout_processing",
                 "reconciliation_required",
                 "documents_required",
-                "in_review"
+                "in_review",
+                "rejected"
               ]
+            }
+          },
+          {
+            "name": "reference",
+            "in": "query",
+            "description": "Return the payout with your exact reference. Leading and trailing spaces are removed.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[A-Za-z0-9._:-]+$"
             }
           }
         ],
@@ -2665,14 +2677,14 @@
                       "description": "A short message about the result of the request, if included."
                     },
                     "data": {
-                      "$ref": "#/components/schemas/Transaction",
+                      "$ref": "#/components/schemas/CanonicalPayout",
                       "description": "The payout details."
                     },
                     "code": {
                       "const": 200,
                       "description": "The success code in the body, always 200."
                     },
-                    "requestId": {
+                    "request_id": {
                       "type": "string",
                       "description": "The response ID for support."
                     },
@@ -2710,7 +2722,7 @@
                           "type": "string",
                           "description": "The name of the license."
                         },
-                        "licenseUrl": {
+                        "license_url": {
                           "type": "string",
                           "description": "The URL of the license."
                         }
@@ -2719,7 +2731,7 @@
                         "year",
                         "holder",
                         "license",
-                        "licenseUrl"
+                        "license_url"
                       ],
                       "description": "The copyright and license information."
                     }
@@ -2748,14 +2760,14 @@
                       "description": "A short message about the result of the request, if included."
                     },
                     "data": {
-                      "$ref": "#/components/schemas/Transaction",
+                      "$ref": "#/components/schemas/CanonicalPayout",
                       "description": "The payout details."
                     },
                     "code": {
                       "const": 200,
                       "description": "The success code in the body, always 200."
                     },
-                    "requestId": {
+                    "request_id": {
                       "type": "string",
                       "description": "The response ID for support."
                     },
@@ -2793,7 +2805,7 @@
                           "type": "string",
                           "description": "The name of the license."
                         },
-                        "licenseUrl": {
+                        "license_url": {
                           "type": "string",
                           "description": "The URL of the license."
                         }
@@ -2802,7 +2814,7 @@
                         "year",
                         "holder",
                         "license",
-                        "licenseUrl"
+                        "license_url"
                       ],
                       "description": "The copyright and license information."
                     }
@@ -2830,7 +2842,7 @@
           },
           "409": {
             "$ref": "#/components/responses/Error",
-            "description": "Conflict. The money_scope_blocked error code means Rojifi must review a ledger used by this request."
+            "description": "Conflict. reference_already_used means your reference is bound to another request. MONEY_SCOPE_BLOCKED means a ledger requires review."
           },
           "410": {
             "$ref": "#/components/responses/Error"
@@ -2851,7 +2863,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Create a China payout with a payout quote and a purpose code. Only tenants in the sandbox pilot can create new payouts. To retrieve a saved payout, repeat the original request with the same idempotency key, even if it had no purpose code.",
+        "description": "Create a China payout with your reference, a payout quote and a purpose code. Repeating the same reference and body returns the first payout with HTTP 200; a different body returns HTTP 409 reference_already_used.",
         "x-response-format": "legacy",
         "requestBody": {
           "required": true,
@@ -2860,21 +2872,22 @@
               "schema": {
                 "type": "object",
                 "required": [
-                  "customerId",
-                  "quoteId",
+                  "customer_id",
+                  "quote_id",
                   "source",
-                  "purposeCode"
+                  "purpose_code",
+                  "reference"
                 ],
                 "properties": {
-                  "customerId": {
+                  "customer_id": {
                     "type": "string",
                     "description": "The `cus_` or `roji_cust_` ID of the customer funding the payout."
                   },
-                  "quoteId": {
+                  "quote_id": {
                     "type": "string",
                     "description": "The `qte_` ID of the quote."
                   },
-                  "beneficiaryId": {
+                  "beneficiary_id": {
                     "type": "string",
                     "description": "The ID of a saved CNY beneficiary in China that belongs to the funding customer."
                   },
@@ -2908,27 +2921,27 @@
                         "type": "string",
                         "description": "The currency code for the quoted payout price."
                       },
-                      "beneficiaryType": {
+                      "beneficiary_type": {
                         "type": "string",
                         "description": "The person or business type of the beneficiary, if supplied."
                       },
-                      "beneficiaryName": {
+                      "beneficiary_name": {
                         "type": "string",
                         "description": "The name of the beneficiary, if supplied."
                       },
-                      "bankName": {
+                      "bank_name": {
                         "type": "string",
                         "description": "The name of the beneficiary bank, if available."
                       },
-                      "accountNumber": {
+                      "account_number": {
                         "type": "string",
                         "description": "The beneficiary bank account number, if available."
                       },
-                      "cnapsCode": {
+                      "cnaps_code": {
                         "type": "string",
                         "description": "The Chinese bank clearing code, if supplied."
                       },
-                      "paymentPurpose": {
+                      "payment_purpose": {
                         "type": "string",
                         "description": "The reason supplied for the payout, if one is given."
                       }
@@ -2936,32 +2949,39 @@
                     "required": [],
                     "description": "The bank details for the payout, which must match the quote."
                   },
-                  "purposeCode": {
+                  "purpose_code": {
                     "$ref": "#/components/schemas/ChinaPayoutPurpose"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "pattern": "^[A-Za-z0-9._:-]+$",
+                    "description": "Your unique payout reference. Leading and trailing spaces are removed."
                   }
                 },
-                "description": "The API rejects source.fee, destination.amount and autoExecute.",
+                "description": "Send snake_case fields. source.fee, destination.amount and auto_execute are not allowed.",
                 "anyOf": [
                   {
                     "properties": {
-                      "beneficiaryId": {}
+                      "beneficiary_id": {}
                     },
                     "required": [
-                      "beneficiaryId"
+                      "beneficiary_id"
                     ]
                   },
                   {
                     "properties": {
                       "destination": {
                         "properties": {
-                          "beneficiaryName": {},
-                          "bankName": {},
-                          "accountNumber": {}
+                          "beneficiary_name": {},
+                          "bank_name": {},
+                          "account_number": {}
                         },
                         "required": [
-                          "beneficiaryName",
-                          "bankName",
-                          "accountNumber"
+                          "beneficiary_name",
+                          "bank_name",
+                          "account_number"
                         ]
                       }
                     },
@@ -2969,7 +2989,8 @@
                       "destination"
                     ]
                   }
-                ]
+                ],
+                "additionalProperties": false
               }
             }
           }
@@ -3073,7 +3094,7 @@
                 "type": "object",
                 "required": [
                   "file",
-                  "documentType"
+                  "document_type"
                 ],
                 "properties": {
                   "file": {
@@ -3081,7 +3102,7 @@
                     "format": "binary",
                     "description": "A PDF, JPEG or PNG file up to 10,000,000 bytes."
                   },
-                  "documentType": {
+                  "document_type": {
                     "type": "string",
                     "enum": [
                       "INVOICE",
@@ -3141,7 +3162,7 @@
                       "const": 200,
                       "description": "The success code in the body, always 200."
                     },
-                    "requestId": {
+                    "request_id": {
                       "type": "string",
                       "description": "The response ID for support."
                     },
@@ -3179,7 +3200,7 @@
                           "type": "string",
                           "description": "The name of the license."
                         },
-                        "licenseUrl": {
+                        "license_url": {
                           "type": "string",
                           "description": "The URL of the license."
                         }
@@ -3188,7 +3209,7 @@
                         "year",
                         "holder",
                         "license",
-                        "licenseUrl"
+                        "license_url"
                       ],
                       "description": "The copyright and license information."
                     }
@@ -3304,7 +3325,7 @@
         "tags": [
           "transactions"
         ],
-        "summary": "List transactions",
+        "summary": "List payouts",
         "security": [
           {
             "ApiKey": []
@@ -3364,7 +3385,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Get the history of all your payouts in one list, newest first, including payouts made before the current API version. Use `next_cursor` from the response to get the next page.",
+        "description": "This alias returns payout details. Use /payouts for new integrations.",
         "x-response-format": "legacy"
       }
     },
@@ -3374,7 +3395,7 @@
         "tags": [
           "transactions"
         ],
-        "summary": "Get a transaction",
+        "summary": "Get a payout",
         "security": [
           {
             "ApiKey": []
@@ -3423,7 +3444,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Get one transaction from your payout history.",
+        "description": "This alias returns payout details. Use /payouts for new integrations.",
         "x-response-format": "legacy"
       }
     },
@@ -4212,16 +4233,16 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Get the events that happened on your account, newest first. Use it to catch up on events that your webhook endpoint did not receive. Results are newest first. Use `meta.pagination.next_cursor` to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
+        "description": "List events in this environment with their latest webhook delivery status. Use `meta.pagination.next_cursor` to get the next page."
       }
     },
-    "/webhooks": {
+    "/webhook": {
       "get": {
-        "operationId": "get_webhooks",
+        "operationId": "get_webhook",
         "tags": [
           "webhooks"
         ],
-        "summary": "List webhook endpoints",
+        "summary": "Get the webhook endpoint",
         "security": [
           {
             "ApiKey": []
@@ -4233,49 +4254,10 @@
         "x-required-scopes": [
           "webhooks:read"
         ],
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
-            },
-            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`."
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "maxLength": 512
-            },
-            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`."
-          },
-          {
-            "name": "created_from",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "Z$"
-            }
-          },
-          {
-            "name": "created_to",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "Z$"
-            }
-          }
-        ],
+        "parameters": [],
         "responses": {
           "200": {
-            "$ref": "#/components/responses/Response27"
+            "$ref": "#/components/responses/Response28"
           },
           "400": {
             "$ref": "#/components/responses/Error"
@@ -4299,14 +4281,14 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Get the URLs that you set up to receive webhook events. Results are newest first. Use `meta.pagination.next_cursor` to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
+        "description": "Get the webhook for this environment. If there is no webhook, this request returns HTTP 404 with code `webhook_not_configured`."
       },
       "post": {
-        "operationId": "post_webhooks",
+        "operationId": "post_webhook",
         "tags": [
           "webhooks"
         ],
-        "summary": "Create a webhook endpoint",
+        "summary": "Create or replace the webhook endpoint",
         "security": [
           {
             "ApiKey": []
@@ -4320,6 +4302,9 @@
         ],
         "parameters": [],
         "responses": {
+          "200": {
+            "$ref": "#/components/responses/WebhookReplaced"
+          },
           "201": {
             "$ref": "#/components/responses/WebhookCreated"
           },
@@ -4333,6 +4318,9 @@
             "$ref": "#/components/responses/Error"
           },
           "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
             "$ref": "#/components/responses/Error"
           },
           "413": {
@@ -4367,415 +4355,27 @@
                   "events": {
                     "type": "array",
                     "items": {
-                      "enum": [
-                        "customer.created",
-                        "customer.updated",
-                        "customer.under_review",
-                        "customer.verified",
-                        "customer.rejected",
-                        "customer.action_required",
-                        "deposit.received",
-                        "deposit.successful",
-                        "deposit.failed",
-                        "beneficiary.created",
-                        "beneficiary.updated",
-                        "beneficiary.deleted",
-                        "payout.created",
-                        "payout.documents_required",
-                        "payout.in_review",
-                        "payout.rejected",
-                        "payout.collection_failed",
-                        "payout.accepted",
-                        "payout.reconciliation_required",
-                        "payout.refunded",
-                        "payout.returned",
-                        "payout.queued",
-                        "payout.collecting",
-                        "payout.awaiting_execution",
-                        "payout.executing",
-                        "payout.unknown",
-                        "payout.reserved",
-                        "payout.submitted",
-                        "payout.processing",
-                        "payout.completed",
-                        "payout.failed",
-                        "payout.reversed",
-                        "payout.cancelled",
-                        "ping.test"
-                      ]
+                      "type": "string"
                     },
-                    "description": "The event types that this endpoint receives.",
-                    "minItems": 1,
-                    "maxItems": 31
+                    "description": "Rojifi ignores this field. Each active webhook receives all 12 event types.",
+                    "deprecated": true
                   }
                 },
                 "required": [
-                  "url",
-                  "events"
+                  "url"
                 ]
               }
             }
           }
         },
-        "description": "Add a URL where Rojifi sends events, and choose the event types that you want. The response includes the secret that you use to verify each event."
-      }
-    },
-    "/webhooks/deliveries": {
-      "get": {
-        "operationId": "get_webhooks_deliveries",
-        "tags": [
-          "webhooks"
-        ],
-        "summary": "List webhook deliveries",
-        "security": [
-          {
-            "ApiKey": []
-          },
-          {
-            "ApiKeyHeader": []
-          }
-        ],
-        "x-required-scopes": [
-          "webhooks:read"
-        ],
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
-            },
-            "description": "The number of results to return, from 1 to 100. The default is 20. Other values return HTTP 400 with code `invalid_limit`."
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "maxLength": 512
-            },
-            "description": "The `next_cursor` value from the previous page. Leave it out to get the first page. A cursor that is not valid returns HTTP 400 with code `invalid_cursor`."
-          },
-          {
-            "name": "endpoint_id",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "created_from",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "Z$"
-            }
-          },
-          {
-            "name": "created_to",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "Z$"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/Response29"
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error"
-          },
-          "500": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "description": "Get the status and attempt count for each webhook delivery, with the last HTTP status code when available. Results are newest first. Use `meta.pagination.next_cursor` to get the next page. A `page` parameter returns HTTP 400 with code `page_not_supported`."
-      }
-    },
-    "/webhooks/deliveries/{id}/resend": {
-      "post": {
-        "operationId": "post_webhooks_deliveries_id_resend",
-        "tags": [
-          "webhooks"
-        ],
-        "summary": "Resend a webhook delivery",
-        "security": [
-          {
-            "ApiKey": []
-          },
-          {
-            "ApiKeyHeader": []
-          }
-        ],
-        "x-required-scopes": [
-          "webhooks:write"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/DeliveryId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/WebhookResent"
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "413": {
-            "$ref": "#/components/responses/Error"
-          },
-          "415": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error"
-          },
-          "500": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "description": "Queue a webhook delivery again with the original event ID. When the delivery service manages retries, the endpoint must still subscribe to the event and at least one attempt must exist. Retry if HTTP 409 returns webhook_update_in_progress."
-      }
-    },
-    "/webhooks/{id}": {
-      "get": {
-        "operationId": "get_webhooks_id",
-        "tags": [
-          "webhooks"
-        ],
-        "summary": "Get a webhook endpoint",
-        "security": [
-          {
-            "ApiKey": []
-          },
-          {
-            "ApiKeyHeader": []
-          }
-        ],
-        "x-required-scopes": [
-          "webhooks:read"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/WebhookId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/Response28"
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error"
-          },
-          "500": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "description": "Get the settings of one webhook endpoint."
-      },
-      "patch": {
-        "operationId": "patch_webhooks_id",
-        "tags": [
-          "webhooks"
-        ],
-        "summary": "Update a webhook endpoint",
-        "security": [
-          {
-            "ApiKey": []
-          },
-          {
-            "ApiKeyHeader": []
-          }
-        ],
-        "x-required-scopes": [
-          "webhooks:write"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/WebhookId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/Response28"
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "413": {
-            "$ref": "#/components/responses/Error"
-          },
-          "415": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error"
-          },
-          "500": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "url": {
-                    "type": "string",
-                    "format": "uri",
-                    "description": "Use a public HTTPS URL, or a public HTTP URL in the sandbox.",
-                    "maxLength": 2048
-                  },
-                  "events": {
-                    "type": "array",
-                    "items": {
-                      "enum": [
-                        "customer.created",
-                        "customer.updated",
-                        "customer.under_review",
-                        "customer.verified",
-                        "customer.rejected",
-                        "customer.action_required",
-                        "deposit.received",
-                        "deposit.successful",
-                        "deposit.failed",
-                        "beneficiary.created",
-                        "beneficiary.updated",
-                        "beneficiary.deleted",
-                        "payout.created",
-                        "payout.documents_required",
-                        "payout.in_review",
-                        "payout.rejected",
-                        "payout.collection_failed",
-                        "payout.accepted",
-                        "payout.reconciliation_required",
-                        "payout.refunded",
-                        "payout.returned",
-                        "payout.queued",
-                        "payout.collecting",
-                        "payout.awaiting_execution",
-                        "payout.executing",
-                        "payout.unknown",
-                        "payout.reserved",
-                        "payout.submitted",
-                        "payout.processing",
-                        "payout.completed",
-                        "payout.failed",
-                        "payout.reversed",
-                        "payout.cancelled",
-                        "ping.test"
-                      ]
-                    },
-                    "description": "The event types that this endpoint receives, if you supply a new one.",
-                    "minItems": 1,
-                    "maxItems": 31
-                  },
-                  "status": {
-                    "enum": [
-                      "active",
-                      "disabled"
-                    ],
-                    "description": "The new endpoint status, if you change it.\n\n- `active`: The endpoint receives events.\n- `disabled`: The endpoint is disabled."
-                  }
-                },
-                "required": []
-              }
-            }
-          }
-        },
-        "description": "Change the URL or event types of an endpoint, or turn it on or off. If a delivery or change is in progress, retry after HTTP 409."
+        "description": "Save the URL for the webhook in this environment. Each active webhook receives all 12 event types. HTTP 201 includes the signing secret for a new webhook. HTTP 200 replaces the settings, keeps the same ID, secret and delivery history, and omits the signing secret. This request sets the webhook to active."
       },
       "delete": {
-        "operationId": "delete_webhooks_id",
+        "operationId": "delete_webhook",
         "tags": [
           "webhooks"
         ],
-        "summary": "Delete a webhook endpoint",
+        "summary": "Delete the webhook endpoint",
         "security": [
           {
             "ApiKey": []
@@ -4787,16 +4387,7 @@
         "x-required-scopes": [
           "webhooks:write"
         ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/WebhookId"
-            }
-          }
-        ],
+        "parameters": [],
         "responses": {
           "200": {
             "$ref": "#/components/responses/Response31"
@@ -4826,12 +4417,12 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Remove a webhook endpoint and stop new deliveries. The response can indicate that the delivery service still needs to apply the deletion."
+        "description": "Delete the webhook for this environment to stop deliveries. If there is no webhook, this request returns HTTP 404 with code `webhook_not_configured`."
       }
     },
-    "/webhooks/{id}/rotate-secret": {
+    "/webhook/rotate-secret": {
       "post": {
-        "operationId": "post_webhooks_id_rotate-secret",
+        "operationId": "post_webhook_rotate_secret",
         "tags": [
           "webhooks"
         ],
@@ -4847,16 +4438,7 @@
         "x-required-scopes": [
           "webhooks:write"
         ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/WebhookId"
-            }
-          }
-        ],
+        "parameters": [],
         "responses": {
           "200": {
             "$ref": "#/components/responses/WebhookRotated"
@@ -4912,12 +4494,12 @@
             }
           }
         },
-        "description": "Get a new signing secret for an endpoint, for example if the old secret was exposed. Update your server to use the new secret."
+        "description": "Get a new signing secret for the webhook in this environment. Update your receiver to use the new secret."
       }
     },
-    "/webhooks/{id}/test": {
+    "/webhook/test": {
       "post": {
-        "operationId": "post_webhooks_id_test",
+        "operationId": "post_webhook_test",
         "tags": [
           "webhooks"
         ],
@@ -4933,16 +4515,7 @@
         "x-required-scopes": [
           "webhooks:write"
         ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/WebhookId"
-            }
-          }
-        ],
+        "parameters": [],
         "responses": {
           "201": {
             "$ref": "#/components/responses/Response30",
@@ -4976,7 +4549,141 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Queue a test event for an active endpoint. Use it to check that your server can receive events and verify the signature."
+        "description": "Queue a test event for the webhook in this environment."
+      }
+    },
+    "/webhook/resend": {
+      "post": {
+        "operationId": "post_webhook_resend",
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Resend an event",
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "ApiKeyHeader": []
+          }
+        ],
+        "x-required-scopes": [
+          "webhooks:write"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/WebhookResent"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "Resend an event to the current webhook in this environment. Use the event ID from List events. If the event or webhook does not exist, or there is no delivery for this webhook, the request returns HTTP 404. Rojifi only resends supported webhook event types.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "event_id"
+                ],
+                "properties": {
+                  "event_id": {
+                    "$ref": "#/components/schemas/EventId",
+                    "description": "The ID of the event to resend."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/{id}": {
+      "get": {
+        "operationId": "get_event",
+        "tags": [
+          "events"
+        ],
+        "summary": "Get an event",
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "ApiKeyHeader": []
+          }
+        ],
+        "x-required-scopes": [
+          "events:read"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EventId"
+            },
+            "description": "The ID of the event."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/EventDetail"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "Get an event in this environment with its latest webhook delivery status."
       }
     }
   },
@@ -5425,40 +5132,6 @@
             "$ref": "#/components/schemas/EventId",
             "description": "The `evt_` ID of the event."
           },
-          "object": {
-            "const": "event",
-            "description": "The object type, always `event`."
-          },
-          "type": {
-            "enum": [
-              "customer.created",
-              "customer.updated",
-              "customer.under_review",
-              "customer.verified",
-              "customer.rejected",
-              "customer.action_required",
-              "deposit.successful",
-              "beneficiary.created",
-              "beneficiary.updated",
-              "beneficiary.deleted",
-              "payout.created",
-              "payout.documents_required",
-              "payout.in_review",
-              "payout.rejected",
-              "payout.collection_failed",
-              "payout.accepted",
-              "payout.reconciliation_required",
-              "payout.refunded",
-              "payout.returned",
-              "payout.awaiting_execution",
-              "payout.completed",
-              "payout.failed",
-              "payout.reversed",
-              "payout.cancelled",
-              "ping.test"
-            ],
-            "description": "The change or action that causes the event.\n\n- `customer.created`: Rojifi creates the customer.\n- `customer.updated`: Customer details or status change.\n- `customer.under_review`: Rojifi reviews the customer.\n- `customer.verified`: Customer verification succeeds.\n- `customer.rejected`: Rojifi rejects the customer review or verification.\n- `customer.action_required`: Customer verification needs more information or action.\n- `deposit.successful`: The deposit completes.\n- `beneficiary.created`: Rojifi creates the beneficiary.\n- `beneficiary.updated`: Beneficiary details or status change.\n- `beneficiary.deleted`: Rojifi deletes the beneficiary.\n- `payout.created`: Rojifi creates the payout.\n- `payout.documents_required`: The payout needs a confirmed document or a reason.\n- `payout.in_review`: The payout has a reason and a confirmed document.\n- `payout.rejected`: Rojifi rejected the payout during review and returned the held funds.\n- `payout.collection_failed`: Rojifi cannot collect the funds for the payout.\n- `payout.accepted`: The payout is accepted for processing.\n- `payout.reconciliation_required`: Rojifi needs to confirm the payout or its funding.\n- `payout.refunded`: Rojifi issues a refund for the payout.\n- `payout.returned`: Funds from the payout return to Rojifi.\n- `payout.awaiting_execution`: The payout has funds and waits to be sent.\n- `payout.completed`: The payout completes.\n- `payout.failed`: The payout fails.\n- `payout.reversed`: The payout is reversed.\n- `payout.cancelled`: The payout is cancelled.\n- `ping.test`: Rojifi sends a webhook test."
-          },
           "environment": {
             "enum": [
               "sandbox",
@@ -5473,7 +5146,8 @@
             "description": "The time Rojifi created the event, as an ISO 8601 date and time in UTC."
           },
           "data": {
-            "oneOf": [
+            "description": "The details of the resource or test that causes the event.",
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/CustomerEvent"
               },
@@ -5482,9 +5156,6 @@
               },
               {
                 "$ref": "#/components/schemas/PayoutEvent"
-              },
-              {
-                "$ref": "#/components/schemas/BeneficiaryEvent"
               },
               {
                 "type": "object",
@@ -5498,17 +5169,111 @@
                   "message"
                 ]
               }
+            ]
+          },
+          "event": {
+            "enum": [
+              "customer.verified",
+              "customer.rejected",
+              "customer.action_required",
+              "deposit.successful",
+              "deposit.failed",
+              "payout.documents_required",
+              "payout.completed",
+              "payout.failed",
+              "payout.rejected",
+              "payout.cancelled",
+              "payout.refunded",
+              "payout.reversed",
+              "ping.test"
             ],
-            "description": "The details of the resource or test that causes the event."
+            "description": "The change or action that causes the event.\n\n- `customer.verified` — Customer verification succeeds.\n- `customer.rejected` — Rojifi rejects the customer review or verification.\n- `customer.action_required` — Customer verification needs more information.\n- `deposit.successful` — The deposit completes.\n- `deposit.failed` — The deposit fails.\n- `payout.documents_required` — The payout needs a confirmed document or a reason.\n- `payout.completed` — The payout completes.\n- `payout.failed` — The payout fails. When collection fails, `data.status` is `collection_failed`.\n- `payout.rejected` — Rojifi rejects the payout during review and returns the held funds.\n- `payout.cancelled` — The payout is cancelled.\n- `payout.refunded` — Rojifi issues a refund for the payout.\n- `payout.reversed` — The payout is reversed or returned. The value in `data.status` is `reversed` or `returned`.\n- `ping.test` — Rojifi sends a webhook test on request."
           }
         },
         "required": [
           "id",
-          "object",
-          "type",
+          "event",
           "environment",
           "created_at",
           "data"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "event": {
+                  "pattern": "^payout\\."
+                }
+              },
+              "required": [
+                "event"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/PayoutEvent"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "event": {
+                  "pattern": "^customer\\."
+                }
+              },
+              "required": [
+                "event"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/CustomerEvent"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "event": {
+                  "pattern": "^deposit\\."
+                }
+              },
+              "required": [
+                "event"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/DepositEvent"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "event": {
+                  "pattern": "^beneficiary\\."
+                }
+              },
+              "required": [
+                "event"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/BeneficiaryEvent"
+                }
+              }
+            }
+          }
         ]
       },
       "CustomerEvent": {
@@ -5517,10 +5282,6 @@
           "id": {
             "type": "string",
             "description": "The `cus_` or `roji_cust_` ID of the customer."
-          },
-          "object": {
-            "const": "customer",
-            "description": "The object type, always `customer`."
           },
           "status": {
             "type": "string",
@@ -5541,7 +5302,6 @@
         },
         "required": [
           "id",
-          "object",
           "status"
         ]
       },
@@ -5551,10 +5311,6 @@
           "id": {
             "type": "string",
             "description": "The deposit ID, which can start with `dep_`, `DEP-` or `SIM-DEP-`, or use a supplied reference."
-          },
-          "object": {
-            "const": "deposit",
-            "description": "The object type, always `deposit`."
           },
           "status": {
             "type": "string",
@@ -5575,7 +5331,6 @@
         },
         "required": [
           "id",
-          "object",
           "status"
         ]
       },
@@ -5586,17 +5341,16 @@
             "type": "string",
             "description": "The payout's transaction ID or stored payout reference."
           },
-          "object": {
-            "const": "payout",
-            "description": "The object type, always `payout`."
-          },
           "status": {
             "type": "string",
             "description": "The payout status at the time of the event."
           },
           "reference": {
-            "type": "string",
-            "description": "The original payout reference, absent when the payout uses a transaction ID."
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your reference for this payout. Null for historical payouts with no saved merchant reference."
           },
           "amount": {
             "$ref": "#/components/schemas/Amount",
@@ -5608,11 +5362,7 @@
           },
           "destination_amount": {
             "$ref": "#/components/schemas/Amount",
-            "description": "The destination amount in minor units, which equals price_amount when the event includes that field."
-          },
-          "price_amount": {
-            "$ref": "#/components/schemas/PayoutPriceAmount",
-            "description": "The CNY payout price in minor units, if recorded separately."
+            "description": "The payout destination amount in minor units."
           },
           "exchange_rate": {
             "type": "string",
@@ -5623,15 +5373,18 @@
             "$ref": "#/components/schemas/PayoutDeliveryAmount",
             "description": "The USD amount for the beneficiary in minor units, absent if the payout has no saved USD delivery amount."
           },
-          "purposeCode": {
-            "$ref": "#/components/schemas/ChinaPayoutPurpose",
-            "description": "The saved reason, sent with document review events."
+          "purpose_code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChinaPayoutPurpose"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The saved reason for the payout, or null if no reason was recorded."
           },
-          "reason": {
-            "type": "string",
-            "description": "The reason code on a saved event that used the earlier event format."
-          },
-          "reasonCode": {
+          "reason_code": {
             "enum": [
               "DOCUMENTS_INVALID",
               "RECEIVER_INVALID",
@@ -5647,9 +5400,10 @@
         },
         "required": [
           "id",
-          "object",
-          "status"
-        ]
+          "status",
+          "reference"
+        ],
+        "additionalProperties": false
       },
       "BeneficiaryEvent": {
         "type": "object",
@@ -5657,10 +5411,6 @@
           "id": {
             "type": "string",
             "description": "The `ben_` ID of the beneficiary."
-          },
-          "object": {
-            "const": "beneficiary",
-            "description": "The object type, always `beneficiary`."
           },
           "status": {
             "type": "string",
@@ -5691,7 +5441,6 @@
         },
         "required": [
           "id",
-          "object",
           "status"
         ]
       },
@@ -5715,43 +5464,21 @@
             "type": "array",
             "items": {
               "enum": [
-                "customer.created",
-                "customer.updated",
-                "customer.under_review",
                 "customer.verified",
                 "customer.rejected",
                 "customer.action_required",
-                "deposit.received",
                 "deposit.successful",
                 "deposit.failed",
-                "beneficiary.created",
-                "beneficiary.updated",
-                "beneficiary.deleted",
-                "payout.created",
                 "payout.documents_required",
-                "payout.in_review",
-                "payout.rejected",
-                "payout.collection_failed",
-                "payout.accepted",
-                "payout.reconciliation_required",
-                "payout.refunded",
-                "payout.returned",
-                "payout.queued",
-                "payout.collecting",
-                "payout.awaiting_execution",
-                "payout.executing",
-                "payout.unknown",
-                "payout.reserved",
-                "payout.submitted",
-                "payout.processing",
                 "payout.completed",
                 "payout.failed",
-                "payout.reversed",
+                "payout.rejected",
                 "payout.cancelled",
-                "ping.test"
+                "payout.refunded",
+                "payout.reversed"
               ]
             },
-            "description": "The event types that this endpoint receives."
+            "description": "The 12 event types that Rojifi sends to each active webhook."
           },
           "status": {
             "enum": [
@@ -6244,77 +5971,48 @@
       "Payout": {
         "type": "object",
         "properties": {
-          "payoutReference": {
-            "type": "string",
-            "description": "The stored payout reference."
-          },
-          "status": {
-            "type": "string",
-            "description": "The current status of the payout."
-          },
-          "source": {
-            "type": "object",
-            "properties": {
-              "currency": {
-                "type": "string",
-                "description": "The three-letter code of the funding currency, if recorded."
-              },
-              "amount": {
-                "type": "integer",
-                "minimum": 0,
-                "description": "The original amount in minor units for an older payout."
-              },
-              "fee": {
-                "type": "integer",
-                "minimum": 0,
-                "description": "The original fee in minor units for an older payout."
-              }
-            },
-            "required": [],
-            "description": "The payout funding details, if recorded."
-          },
-          "destination": {
-            "type": "object",
-            "properties": {
-              "currency": {
-                "type": "string",
-                "description": "The currency code of the destination amount."
-              },
-              "amount": {
-                "type": "integer",
-                "description": "The destination amount in minor units."
-              },
-              "beneficiaryName": {
-                "type": "string",
-                "description": "The saved name of the recipient."
-              },
-              "bankName": {
-                "type": "string",
-                "description": "The saved name of the bank."
-              }
-            },
-            "required": [],
-            "description": "The saved payout destination details."
-          },
           "id": {
             "type": "string",
-            "description": "The same value as payoutReference."
+            "description": "The Rojifi ID of this historical payout.",
+            "not": {
+              "pattern": "^txn_"
+            }
           },
           "object": {
             "const": "payout",
             "description": "The object type, always payout."
           },
-          "createdAt": {
+          "status": {
+            "type": "string",
+            "description": "The current status of the payout. In documents_required, the payout needs a confirmed document or reason. In in_review, the payout has a confirmed document and a reason and is ready for review."
+          },
+          "source_amount": {
+            "$ref": "#/components/schemas/Amount",
+            "description": "The payout amount in USD minor units before fees."
+          },
+          "fee": {
+            "$ref": "#/components/schemas/Amount",
+            "description": "The payout fee in USD minor units."
+          },
+          "target_amount": {
+            "$ref": "#/components/schemas/PayoutPriceAmount",
+            "description": "The CNY payout destination amount in minor units."
+          },
+          "created_at": {
             "type": "string",
             "format": "date-time",
-            "description": "The time Rojifi created the payout."
+            "description": "The time Rojifi created the payout, as an ISO 8601 date and time in UTC."
           },
-          "updatedAt": {
+          "exchange_rate": {
             "type": "string",
-            "format": "date-time",
-            "description": "The time Rojifi last updated the payout."
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "description": "Customer payout price rate in CNY per USD, before fees."
           },
-          "purposeCode": {
+          "delivery_amount": {
+            "$ref": "#/components/schemas/PayoutDeliveryAmount",
+            "description": "The USD amount for the beneficiary in minor units, absent if the payout has no saved USD delivery amount."
+          },
+          "purpose_code": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ChinaPayoutPurpose"
@@ -6331,14 +6029,34 @@
               "$ref": "#/components/schemas/PayoutDocument"
             },
             "description": "The documents and upload results for the payout."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your reference for this payout. Null for historical payouts with no saved merchant reference."
+          },
+          "customer_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The public ID of the funding customer, when requested."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The time Rojifi last changed the payout."
           }
         },
         "required": [
-          "payoutReference",
-          "status",
           "id",
-          "object"
+          "object",
+          "status",
+          "reference"
         ],
+        "additionalProperties": false,
         "title": "Payout"
       },
       "ResourceId": {
@@ -6879,84 +6597,6 @@
         ],
         "title": "CustomerDocument"
       },
-      "Transaction": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/TransactionId",
-            "description": "The `txn_` ID of the transaction."
-          },
-          "object": {
-            "const": "transaction",
-            "description": "The object type, always `transaction`."
-          },
-          "status": {
-            "type": "string",
-            "description": "The current status of the payout. In documents_required, the payout needs a confirmed document or reason. In in_review, the payout has a confirmed document and a reason and is ready for review."
-          },
-          "source_amount": {
-            "$ref": "#/components/schemas/Amount",
-            "description": "The payout amount in USD minor units before fees."
-          },
-          "fee": {
-            "$ref": "#/components/schemas/Amount",
-            "description": "The payout fee in USD minor units."
-          },
-          "target_amount": {
-            "$ref": "#/components/schemas/PayoutPriceAmount",
-            "description": "The CNY payout price in minor units, the same value as `price_amount`."
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "The time Rojifi created the payout, as an ISO 8601 date and time in UTC."
-          },
-          "price_amount": {
-            "$ref": "#/components/schemas/PayoutPriceAmount",
-            "description": "The CNY payout price in minor units."
-          },
-          "exchange_rate": {
-            "type": "string",
-            "pattern": "^\\d+(\\.\\d+)?$",
-            "description": "Customer payout price rate in CNY per USD, before fees."
-          },
-          "delivery_amount": {
-            "$ref": "#/components/schemas/PayoutDeliveryAmount",
-            "description": "The USD amount for the beneficiary in minor units, absent if the payout has no saved USD delivery amount."
-          },
-          "purposeCode": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ChinaPayoutPurpose"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The reason for the China payout. Null when there is no saved reason."
-          },
-          "documents": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PayoutDocument"
-            },
-            "description": "The documents and upload results for the payout."
-          }
-        },
-        "required": [
-          "id",
-          "object",
-          "status",
-          "source_amount",
-          "fee",
-          "target_amount",
-          "created_at",
-          "price_amount",
-          "exchange_rate"
-        ],
-        "title": "Transaction"
-      },
       "PayoutPriceAmount": {
         "description": "Customer-facing payout price in CNY minor units.",
         "allOf": [
@@ -6998,24 +6638,6 @@
             "$ref": "#/components/schemas/EventId",
             "description": "The `evt_` ID of the event."
           },
-          "object": {
-            "const": "event",
-            "description": "The object type, always `event`."
-          },
-          "type": {
-            "enum": [
-              "deposit.received",
-              "deposit.failed",
-              "payout.queued",
-              "payout.collecting",
-              "payout.executing",
-              "payout.unknown",
-              "payout.reserved",
-              "payout.submitted",
-              "payout.processing"
-            ],
-            "description": "The type of a stored event that Rojifi no longer creates."
-          },
           "environment": {
             "enum": [
               "sandbox",
@@ -7030,7 +6652,8 @@
             "description": "The time Rojifi created the event, as an ISO 8601 date and time in UTC."
           },
           "data": {
-            "oneOf": [
+            "description": "The details of the resource or test that causes the event.",
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/CustomerEvent"
               },
@@ -7055,19 +6678,121 @@
                   "message"
                 ]
               }
+            ]
+          },
+          "event": {
+            "enum": [
+              "customer.created",
+              "customer.updated",
+              "customer.under_review",
+              "deposit.received",
+              "beneficiary.created",
+              "beneficiary.updated",
+              "beneficiary.deleted",
+              "payout.created",
+              "payout.in_review",
+              "payout.collection_failed",
+              "payout.accepted",
+              "payout.reconciliation_required",
+              "payout.returned",
+              "payout.queued",
+              "payout.collecting",
+              "payout.awaiting_execution",
+              "payout.executing",
+              "payout.unknown",
+              "payout.reserved",
+              "payout.submitted",
+              "payout.processing"
             ],
-            "description": "The details of the resource or test that causes the event."
+            "description": "The type of a stored event that Rojifi no longer creates."
           }
         },
         "required": [
           "id",
-          "object",
-          "type",
+          "event",
           "environment",
           "created_at",
           "data"
         ],
-        "description": "An event that Rojifi can still return or resend from stored records."
+        "description": "A historical event that Rojifi can return from stored records.",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "event": {
+                  "pattern": "^payout\\."
+                }
+              },
+              "required": [
+                "event"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/PayoutEvent"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "event": {
+                  "pattern": "^customer\\."
+                }
+              },
+              "required": [
+                "event"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/CustomerEvent"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "event": {
+                  "pattern": "^deposit\\."
+                }
+              },
+              "required": [
+                "event"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/DepositEvent"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "event": {
+                  "pattern": "^beneficiary\\."
+                }
+              },
+              "required": [
+                "event"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/BeneficiaryEvent"
+                }
+              }
+            }
+          }
+        ]
       },
       "CountedPagination": {
         "type": "object",
@@ -7507,9 +7232,9 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "documentType",
+          "document_type",
           "status",
-          "uploadedAt"
+          "uploaded_at"
         ],
         "properties": {
           "id": {
@@ -7517,7 +7242,7 @@
             "pattern": "^doc_[A-Za-z0-9_-]{1,120}$",
             "description": "The public ID of the upload record."
           },
-          "documentType": {
+          "document_type": {
             "type": "string",
             "enum": [
               "INVOICE",
@@ -7533,12 +7258,160 @@
             ],
             "description": "CONFIRMED means Rojifi received confirmation for the file. UNKNOWN means you can upload it again."
           },
-          "uploadedAt": {
+          "uploaded_at": {
             "type": "string",
             "format": "date-time",
             "description": "The UTC time of the upload."
           }
         }
+      },
+      "EventWebhookStatus": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "delivered",
+              "failed",
+              "pending",
+              "not_sent"
+            ],
+            "description": "The delivery status. A pending delivery is queued, in progress or waiting for retry. A status of `not_sent` means the event has no delivery record."
+          },
+          "http_status": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599,
+            "description": "The HTTP status from the latest delivery attempt, if the receiver returned one."
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The number of attempts recorded for this delivery."
+          },
+          "last_attempt_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "description": "The time of the latest recorded delivery attempt in UTC."
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "description": "The latest webhook delivery for this event."
+      },
+      "EventWithWebhook": {
+        "allOf": [
+          {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Event"
+              },
+              {
+                "$ref": "#/components/schemas/StoredEvent"
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "webhook": {
+                "$ref": "#/components/schemas/EventWebhookStatus"
+              }
+            },
+            "required": [
+              "webhook"
+            ]
+          }
+        ],
+        "description": "An event with its latest webhook delivery status."
+      },
+      "CanonicalPayout": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/TransactionId",
+            "description": "The Rojifi ID of the payout."
+          },
+          "object": {
+            "const": "payout",
+            "description": "The object type, always payout."
+          },
+          "status": {
+            "type": "string",
+            "description": "The current status of the payout. In documents_required, the payout needs a confirmed document or reason. In in_review, the payout has a confirmed document and a reason and is ready for review."
+          },
+          "source_amount": {
+            "$ref": "#/components/schemas/Amount",
+            "description": "The payout amount in USD minor units before fees."
+          },
+          "fee": {
+            "$ref": "#/components/schemas/Amount",
+            "description": "The payout fee in USD minor units."
+          },
+          "target_amount": {
+            "$ref": "#/components/schemas/PayoutPriceAmount",
+            "description": "The CNY payout destination amount in minor units."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The time Rojifi created the payout, as an ISO 8601 date and time in UTC."
+          },
+          "exchange_rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "description": "Customer payout price rate in CNY per USD, before fees."
+          },
+          "delivery_amount": {
+            "$ref": "#/components/schemas/PayoutDeliveryAmount",
+            "description": "The USD amount for the beneficiary in minor units, absent if the payout has no saved USD delivery amount."
+          },
+          "purpose_code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChinaPayoutPurpose"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reason for the China payout. Null when there is no saved reason."
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayoutDocument"
+            },
+            "description": "The documents and upload results for the payout."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your reference for this payout. Null for historical payouts with no saved merchant reference."
+          },
+          "customer_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The public ID of the funding customer, when requested."
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "status",
+          "source_amount",
+          "fee",
+          "target_amount",
+          "created_at",
+          "exchange_rate",
+          "reference"
+        ]
       }
     },
     "responses": {
@@ -9169,7 +9042,7 @@
                     "payouts": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Transaction"
+                        "$ref": "#/components/schemas/CanonicalPayout"
                       },
                       "description": "The payouts on this page."
                     },
@@ -9188,7 +9061,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -9226,7 +9099,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -9235,7 +9108,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -9293,7 +9166,7 @@
                       "$ref": "#/components/schemas/Payout"
                     },
                     {
-                      "$ref": "#/components/schemas/Transaction"
+                      "$ref": "#/components/schemas/CanonicalPayout"
                     }
                   ],
                   "description": "The payout details."
@@ -9302,7 +9175,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -9340,7 +9213,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -9349,7 +9222,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -9438,7 +9311,7 @@
                 "data": {
                   "type": "object",
                   "properties": {
-                    "transactions": {
+                    "payouts": {
                       "type": "array",
                       "items": {
                         "anyOf": [
@@ -9446,7 +9319,7 @@
                             "$ref": "#/components/schemas/Payout"
                           },
                           {
-                            "$ref": "#/components/schemas/Transaction"
+                            "$ref": "#/components/schemas/CanonicalPayout"
                           }
                         ]
                       },
@@ -9458,7 +9331,7 @@
                     }
                   },
                   "required": [
-                    "transactions",
+                    "payouts",
                     "pagination"
                   ],
                   "description": "The results on this page and the page details."
@@ -9467,7 +9340,7 @@
                   "const": 200,
                   "description": "The success code in the body, always 200."
                 },
-                "requestId": {
+                "request_id": {
                   "type": "string",
                   "description": "The response ID for support."
                 },
@@ -9505,7 +9378,7 @@
                       "type": "string",
                       "description": "The name of the license."
                     },
-                    "licenseUrl": {
+                    "license_url": {
                       "type": "string",
                       "description": "The URL of the license."
                     }
@@ -9514,7 +9387,7 @@
                     "year",
                     "holder",
                     "license",
-                    "licenseUrl"
+                    "license_url"
                   ],
                   "description": "The copyright and license information."
                 }
@@ -10202,14 +10075,7 @@
                 "data": {
                   "type": "array",
                   "items": {
-                    "oneOf": [
-                      {
-                        "$ref": "#/components/schemas/Event"
-                      },
-                      {
-                        "$ref": "#/components/schemas/StoredEvent"
-                      }
-                    ]
+                    "$ref": "#/components/schemas/EventWithWebhook"
                   },
                   "description": "The events on this page."
                 },
@@ -10285,7 +10151,8 @@
                   "items": {
                     "$ref": "#/components/schemas/Webhook"
                   },
-                  "description": "The webhook endpoints on this page."
+                  "description": "The webhook endpoints on this page.",
+                  "maxItems": 1
                 },
                 "request_id": {
                   "type": "string",
@@ -11451,43 +11318,21 @@
                       "type": "array",
                       "items": {
                         "enum": [
-                          "customer.created",
-                          "customer.updated",
-                          "customer.under_review",
                           "customer.verified",
                           "customer.rejected",
                           "customer.action_required",
-                          "deposit.received",
                           "deposit.successful",
                           "deposit.failed",
-                          "beneficiary.created",
-                          "beneficiary.updated",
-                          "beneficiary.deleted",
-                          "payout.created",
                           "payout.documents_required",
-                          "payout.in_review",
-                          "payout.rejected",
-                          "payout.collection_failed",
-                          "payout.accepted",
-                          "payout.reconciliation_required",
-                          "payout.refunded",
-                          "payout.returned",
-                          "payout.queued",
-                          "payout.collecting",
-                          "payout.awaiting_execution",
-                          "payout.executing",
-                          "payout.unknown",
-                          "payout.reserved",
-                          "payout.submitted",
-                          "payout.processing",
                           "payout.completed",
                           "payout.failed",
-                          "payout.reversed",
+                          "payout.rejected",
                           "payout.cancelled",
-                          "ping.test"
+                          "payout.refunded",
+                          "payout.reversed"
                         ]
                       },
-                      "description": "The event types that this endpoint receives."
+                      "description": "The 12 event types that Rojifi sends to each active webhook."
                     },
                     "status": {
                       "enum": [
@@ -11603,43 +11448,21 @@
                       "type": "array",
                       "items": {
                         "enum": [
-                          "customer.created",
-                          "customer.updated",
-                          "customer.under_review",
                           "customer.verified",
                           "customer.rejected",
                           "customer.action_required",
-                          "deposit.received",
                           "deposit.successful",
                           "deposit.failed",
-                          "beneficiary.created",
-                          "beneficiary.updated",
-                          "beneficiary.deleted",
-                          "payout.created",
                           "payout.documents_required",
-                          "payout.in_review",
-                          "payout.rejected",
-                          "payout.collection_failed",
-                          "payout.accepted",
-                          "payout.reconciliation_required",
-                          "payout.refunded",
-                          "payout.returned",
-                          "payout.queued",
-                          "payout.collecting",
-                          "payout.awaiting_execution",
-                          "payout.executing",
-                          "payout.unknown",
-                          "payout.reserved",
-                          "payout.submitted",
-                          "payout.processing",
                           "payout.completed",
                           "payout.failed",
-                          "payout.reversed",
+                          "payout.rejected",
                           "payout.cancelled",
-                          "ping.test"
+                          "payout.refunded",
+                          "payout.reversed"
                         ]
                       },
-                      "description": "The event types that this endpoint receives."
+                      "description": "The 12 event types that Rojifi sends to each active webhook."
                     },
                     "status": {
                       "enum": [
@@ -12529,6 +12352,192 @@
             }
           }
         }
+      },
+      "WebhookReplaced": {
+        "description": "Webhook settings replaced.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "A short message about the result of the request."
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/components/schemas/WebhookId",
+                      "description": "The `whk_` ID of the webhook endpoint."
+                    },
+                    "object": {
+                      "const": "webhook_endpoint",
+                      "description": "The object type, always `webhook_endpoint`."
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "The HTTPS URL that receives webhook events."
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "customer.verified",
+                          "customer.rejected",
+                          "customer.action_required",
+                          "deposit.successful",
+                          "deposit.failed",
+                          "payout.documents_required",
+                          "payout.completed",
+                          "payout.failed",
+                          "payout.rejected",
+                          "payout.cancelled",
+                          "payout.refunded",
+                          "payout.reversed"
+                        ]
+                      },
+                      "description": "The 12 event types that Rojifi sends to each active webhook."
+                    },
+                    "status": {
+                      "enum": [
+                        "active",
+                        "disabled"
+                      ],
+                      "description": "The status of the webhook endpoint.\n\n- `active`: The endpoint receives events.\n- `disabled`: The endpoint is disabled."
+                    },
+                    "environment": {
+                      "enum": [
+                        "sandbox",
+                        "production"
+                      ],
+                      "description": "The environment for this resource.\n\n- `sandbox`: The test environment.\n- `production`: The live environment."
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$",
+                      "description": "The time Rojifi created the webhook endpoint, as an ISO 8601 date and time in UTC."
+                    },
+                    "delivery_sync_pending": {
+                      "type": "boolean",
+                      "description": "True while Rojifi applies the endpoint change to the delivery service."
+                    },
+                    "replaced": {
+                      "const": true,
+                      "description": "True when this request replaced the settings for an existing webhook."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "object",
+                    "url",
+                    "events",
+                    "status",
+                    "environment",
+                    "created_at",
+                    "replaced"
+                  ],
+                  "description": "The active webhook with its new settings."
+                },
+                "request_id": {
+                  "type": "string",
+                  "description": "The `req_` ID that identifies this request."
+                }
+              },
+              "required": [
+                "status",
+                "message",
+                "data",
+                "request_id"
+              ]
+            }
+          }
+        }
+      },
+      "EventDetail": {
+        "description": "Success.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "const": "success",
+                  "description": "The result of the request, always `success`."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "A short message about the result of the request."
+                },
+                "data": {
+                  "$ref": "#/components/schemas/EventWithWebhook"
+                },
+                "request_id": {
+                  "type": "string",
+                  "description": "The `req_` ID that identifies this request."
+                }
+              },
+              "required": [
+                "status",
+                "message",
+                "data",
+                "request_id"
+              ]
+            }
+          }
+        }
       }
     },
     "headers": {
@@ -12681,7 +12690,6 @@
       "missing_currency",
       "individual_onboarding_not_supported",
       "customer_onboarding_incomplete",
-      "invalid_webhook_events",
       "invalid_webhook_status",
       "invalid_webhook_url",
       "unsafe_webhook_address",

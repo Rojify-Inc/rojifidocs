@@ -3,6 +3,20 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
+<Update label="2026-12-05 — Public API shape and webhook safety">
+Public request and response fields now use `snake_case`, including `request_id`, `customer_id` and `purpose_code`. New payouts require your unique `reference` as well as `Idempotency-Key`. Keep both values when you retry a request.
+
+Webhooks deliver 12 business event types: three customer events, two deposit events and seven payout events. `ping.test` is separate. The envelope contains `id`, `event`, `environment`, `created_at` and `data`. API responses and webhook payloads have no `object` field. Deposit payloads use a stable `id`, `customer` and optional `bank_reference`.
+
+See [Payouts](/guides/move-money/payouts), the [event reference](/guides/webhooks/set-up-webhooks#event-reference) and [Process webhooks safely](/guides/webhooks/process-webhooks-safely) before you update your integration.
+</Update>
+
+<Update label="One webhook per environment">
+Use `POST /webhook` to create or replace the webhook for an environment. Replacement keeps the webhook ID, signing secret and delivery history. Use `GET /events` to find delivery status and `POST /webhook/resend` with an event ID to resend.
+
+The old `/webhooks` routes are deprecated and still accept requests. See [Set up webhooks](/guides/webhooks/set-up-webhooks) and [Retries and replay](/guides/webhooks/retries-and-replay).
+</Update>
+
 <Update label="China payout sandbox pilot">
 New China payouts in the sandbox pilot require `purposeCode`: `PAYMENT_FOR_PHYSICAL_GOODS` or `OTHER`. Eligible payouts accept invoice and contract uploads while `documents_required` or `in_review`. See [Payouts](/guides/move-money/payouts) for the flow and upload limits.
 

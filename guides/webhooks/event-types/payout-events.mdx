@@ -1,70 +1,409 @@
 ---
 title: "Payout events"
-description: "Read payout snapshots and track status changes."
+mode: wide
+description: "Track payout results and requests for documents."
 ---
 
-Use payout events to track the status of a payout.
+Use the `txn_` ID in `data.id` with [Get payout](/api-reference/payouts/get-payouts-id). Amount values are in minor units. `amount` and `fee` are in USD. `destination_amount` shows the CNY price. `exchange_rate` is CNY per USD. `delivery_amount`, when present, is in USD.
 
-Use `data.id` with [Get payout](/api-reference/payouts/get-payouts-id). A current order uses a `txn_` ID. In a current China payout, `amount` and `fee` are USD, `price_amount` and `destination_amount` show the CNY price, and `exchange_rate` is CNY per USD. `delivery_amount`, if present, is USD. Older records can include `reference` and omit the newer price and delivery fields. Amount objects use minor units.
+## `payout.documents_required`
+
+Rojifi needs documents to continue the payout. [Upload a payout document](/api-reference/payouts/post-payouts-id-documents).
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `data.id` | string | Resource ID. Use it to retrieve the current record. |
+| `data.status` | string | `documents_required` |
+| `data.amount` | object | Principal in minor units. |
+| `data.fee` | object | Fee in minor units. |
+| `data.destination_amount` | object | CNY price in minor units. |
+| `data.exchange_rate` | string | CNY per USD, before fees. |
+| `data.delivery_amount` | object | USD delivery in minor units; present when saved. |
+| `data.purpose_code` | string or null | Saved payout purpose; null when none was recorded. |
+| `data.reference` | string or null | Your saved reference. Historical payouts can return null. |
 
 ```json
 {
-  "id": "txn_example",
-  "object": "payout",
-  "status": "queued",
-  "amount": {"value": 10000, "currency": "USD"},
-  "fee": {"value": 175, "currency": "USD"},
-  "destination_amount": {"value": 72350, "currency": "CNY"},
-  "price_amount": {"value": 72350, "currency": "CNY"},
-  "exchange_rate": "7.235",
-  "delivery_amount": {"value": 10000, "currency": "USD"}
+  "id": "evt_58947623727e9b61cb289c3dfbe0c339",
+  "event": "payout.documents_required",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "status": "documents_required",
+    "amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "fee": {
+      "value": 175,
+      "currency": "USD"
+    },
+    "destination_amount": {
+      "value": 72350,
+      "currency": "CNY"
+    },
+    "exchange_rate": "7.235",
+    "delivery_amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "purpose_code": "PAYMENT_FOR_PHYSICAL_GOODS",
+    "reference": "order-001"
+  }
 }
 ```
 
-## `payout.created`
-
-Rojifi admitted the payout order and reserved funds.
-
-## `payout.collection_failed`
-
-Collection for the order failed.
-
-## `payout.accepted`
-
-The payout provider accepted the withdrawal. Track the order for later completion.
-
-## `payout.reconciliation_required`
-
-The payout requires reconciliation before Rojifi can resolve its state.
-
-## `payout.refunded`
-
-Rojifi released the reservation as a refund.
-
-## `payout.returned`
-
-Rojifi posted a linked credit for a settled payout. The original payout can still show `completed`.
-
-## `payout.awaiting_execution`
-
-Rojifi collected the funds and the payout is ready to send.
-
 ## `payout.completed`
 
-The payout completed.
+The payout completed. Mark the payout as complete in your records.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `data.id` | string | Resource ID. Use it to retrieve the current record. |
+| `data.status` | string | `completed` |
+| `data.amount` | object | Principal in minor units. |
+| `data.fee` | object | Fee in minor units. |
+| `data.destination_amount` | object | CNY price in minor units. |
+| `data.exchange_rate` | string | CNY per USD, before fees. |
+| `data.delivery_amount` | object | USD delivery in minor units; present when saved. |
+| `data.reference` | string or null | Your saved reference. Historical payouts can return null. |
+| `data.purpose_code` | string or null | Saved payout purpose; null when none was recorded. |
+
+```json
+{
+  "id": "evt_de2201225d38dd7911ad1c392845336f",
+  "event": "payout.completed",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "status": "completed",
+    "amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "fee": {
+      "value": 175,
+      "currency": "USD"
+    },
+    "destination_amount": {
+      "value": 72350,
+      "currency": "CNY"
+    },
+    "exchange_rate": "7.235",
+    "delivery_amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "reference": "order-001",
+    "purpose_code": "PAYMENT_FOR_PHYSICAL_GOODS"
+  }
+}
+```
 
 ## `payout.failed`
 
-The payout failed.
+Collection or execution failed. Check `data.status` for `collection_failed` or `failed`. Read the payout and wallet balance before you retry.
 
-## `payout.reversed`
+Execution failure
 
-Funds from an earlier payout were reversed.
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `data.id` | string | Resource ID. Use it to retrieve the current record. |
+| `data.status` | string | `failed` |
+| `data.amount` | object | Principal in minor units. |
+| `data.fee` | object | Fee in minor units. |
+| `data.destination_amount` | object | CNY price in minor units. |
+| `data.exchange_rate` | string | CNY per USD, before fees. |
+| `data.delivery_amount` | object | USD delivery in minor units; present when saved. |
+| `data.reference` | string or null | Your saved reference. Historical payouts can return null. |
+| `data.purpose_code` | string or null | Saved payout purpose; null when none was recorded. |
+
+```json
+{
+  "id": "evt_4f346bc7e04aa937271ff6a2fac27108",
+  "event": "payout.failed",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "status": "failed",
+    "amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "fee": {
+      "value": 175,
+      "currency": "USD"
+    },
+    "destination_amount": {
+      "value": 72350,
+      "currency": "CNY"
+    },
+    "exchange_rate": "7.235",
+    "delivery_amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "reference": "order-001",
+    "purpose_code": "PAYMENT_FOR_PHYSICAL_GOODS"
+  }
+}
+```
+
+Collection failure
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `data.id` | string | Resource ID. Use it to retrieve the current record. |
+| `data.status` | string | `collection_failed` |
+| `data.amount` | object | Principal in minor units. |
+| `data.fee` | object | Fee in minor units. |
+| `data.destination_amount` | object | CNY price in minor units. |
+| `data.exchange_rate` | string | CNY per USD, before fees. |
+| `data.delivery_amount` | object | USD delivery in minor units; present when saved. |
+| `data.reference` | string or null | Your saved reference. Historical payouts can return null. |
+| `data.purpose_code` | string or null | Saved payout purpose; null when none was recorded. |
+
+```json
+{
+  "id": "evt_539bbef53971fa17b7595436e8e5c4e3",
+  "event": "payout.failed",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "status": "collection_failed",
+    "amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "fee": {
+      "value": 175,
+      "currency": "USD"
+    },
+    "destination_amount": {
+      "value": 72350,
+      "currency": "CNY"
+    },
+    "exchange_rate": "7.235",
+    "delivery_amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "reference": "order-001",
+    "purpose_code": "PAYMENT_FOR_PHYSICAL_GOODS"
+  }
+}
+```
+
+## `payout.rejected`
+
+Rojifi rejected the payout and released the reserved funds. Check `reason_code` before you submit a new payout.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `data.id` | string | Resource ID. Use it to retrieve the current record. |
+| `data.status` | string | `rejected` |
+| `data.amount` | object | Principal in minor units. |
+| `data.fee` | object | Fee in minor units. |
+| `data.destination_amount` | object | CNY price in minor units. |
+| `data.exchange_rate` | string | CNY per USD, before fees. |
+| `data.delivery_amount` | object | USD delivery in minor units; present when saved. |
+| `data.reason_code` | string | Reason for rejection. |
+| `data.funds_returned` | object | Funds released to your wallet, in minor units. |
+| `data.reference` | string or null | Your saved reference. Historical payouts can return null. |
+| `data.purpose_code` | string or null | Saved payout purpose; null when none was recorded. |
+
+```json
+{
+  "id": "evt_2f5f1c07941b6cbf36a3e644b15bc2da",
+  "event": "payout.rejected",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "status": "rejected",
+    "amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "fee": {
+      "value": 175,
+      "currency": "USD"
+    },
+    "destination_amount": {
+      "value": 72350,
+      "currency": "CNY"
+    },
+    "exchange_rate": "7.235",
+    "delivery_amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "reason_code": "DOCUMENTS_INVALID",
+    "funds_returned": {
+      "value": 10175,
+      "currency": "USD"
+    },
+    "reference": "order-001",
+    "purpose_code": "PAYMENT_FOR_PHYSICAL_GOODS"
+  }
+}
+```
 
 ## `payout.cancelled`
 
-Rojifi cancelled the payout.
+Rojifi cancelled the payout. Update your records to show the cancellation.
 
-The event log and delivery resends can include these stored types from earlier payouts: `payout.queued`, `payout.collecting`, `payout.executing`, `payout.unknown`, `payout.reserved`, `payout.submitted` and `payout.processing`.
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `data.id` | string | Resource ID. Use it to retrieve the current record. |
+| `data.status` | string | `cancelled` |
+| `data.amount` | object | Principal in minor units. |
+| `data.fee` | object | Fee in minor units. |
+| `data.destination_amount` | object | CNY price in minor units. |
+| `data.exchange_rate` | string | CNY per USD, before fees. |
+| `data.delivery_amount` | object | USD delivery in minor units; present when saved. |
+| `data.reference` | string or null | Your saved reference. Historical payouts can return null. |
+| `data.purpose_code` | string or null | Saved payout purpose; null when none was recorded. |
 
-See the [event envelope](/guides/webhooks/set-up-webhooks#event-types) for shared fields.
+```json
+{
+  "id": "evt_854bf24e07f5a3266c856c7296bf5aa9",
+  "event": "payout.cancelled",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "status": "cancelled",
+    "amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "fee": {
+      "value": 175,
+      "currency": "USD"
+    },
+    "destination_amount": {
+      "value": 72350,
+      "currency": "CNY"
+    },
+    "exchange_rate": "7.235",
+    "delivery_amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "reference": "order-001",
+    "purpose_code": "PAYMENT_FOR_PHYSICAL_GOODS"
+  }
+}
+```
+
+## `payout.refunded`
+
+Rojifi released the reservation as a refund. Check the wallet balance and record the refund.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `data.id` | string | Resource ID. Use it to retrieve the current record. |
+| `data.status` | string | `failed` |
+| `data.amount` | object | Principal in minor units. |
+| `data.fee` | object | Fee in minor units. |
+| `data.destination_amount` | object | CNY price in minor units. |
+| `data.exchange_rate` | string | CNY per USD, before fees. |
+| `data.delivery_amount` | object | USD delivery in minor units; present when saved. |
+| `data.reference` | string or null | Your saved reference. Historical payouts can return null. |
+| `data.purpose_code` | string or null | Saved payout purpose; null when none was recorded. |
+
+```json
+{
+  "id": "evt_4dfc7c9fbb2e5be036096e2a2098da47",
+  "event": "payout.refunded",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "status": "failed",
+    "amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "fee": {
+      "value": 175,
+      "currency": "USD"
+    },
+    "destination_amount": {
+      "value": 72350,
+      "currency": "CNY"
+    },
+    "exchange_rate": "7.235",
+    "delivery_amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "reference": "order-001",
+    "purpose_code": "PAYMENT_FOR_PHYSICAL_GOODS"
+  }
+}
+```
+
+## `payout.reversed`
+
+Rojifi recorded a settled return. The event has `status: returned`. Read the payout and check the wallet for the credit. The original payout status can stay unchanged.
+
+Return
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `data.id` | string | Resource ID. Use it to retrieve the current record. |
+| `data.status` | string | `returned` |
+| `data.amount` | object | Principal in minor units. |
+| `data.fee` | object | Fee in minor units. |
+| `data.destination_amount` | object | CNY price in minor units. |
+| `data.exchange_rate` | string | CNY per USD, before fees. |
+| `data.delivery_amount` | object | USD delivery in minor units; present when saved. |
+| `data.reference` | string or null | Your saved reference. Historical payouts can return null. |
+| `data.purpose_code` | string or null | Saved payout purpose; null when none was recorded. |
+
+```json
+{
+  "id": "evt_f5645157ef8386afa8079f0aac70e357",
+  "event": "payout.reversed",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "status": "returned",
+    "amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "fee": {
+      "value": 175,
+      "currency": "USD"
+    },
+    "destination_amount": {
+      "value": 72350,
+      "currency": "CNY"
+    },
+    "exchange_rate": "7.235",
+    "delivery_amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "reference": "order-001",
+    "purpose_code": "PAYMENT_FOR_PHYSICAL_GOODS"
+  }
+}
+```
+
+See the [event envelope](/guides/webhooks/set-up-webhooks#event-reference) for the shared fields.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Process webhooks safely" href="/guides/webhooks/process-webhooks-safely">Save events and prevent duplicate changes.</Card>
+  <Card title="Retries and replay" href="/guides/webhooks/retries-and-replay">Find events and resend deliveries.</Card>
+</CardGroup>
