@@ -603,7 +603,7 @@
             "$ref": "#/components/responses/Error"
           },
           "422": {
-            "$ref": "#/components/responses/IndividualCustomersNotSupported"
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -622,6 +622,15 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "BUSINESS",
+                      "INDIVIDUAL"
+                    ],
+                    "default": "BUSINESS",
+                    "description": "The customer type. Defaults to BUSINESS."
+                  },
                   "email": {
                     "type": "string",
                     "format": "email",
@@ -637,11 +646,8 @@
                         "$ref": "#/components/schemas/BusinessCustomerProfileInput"
                       }
                     ],
-                    "required": [
-                      "company_name",
-                      "registration_number"
-                    ],
-                    "description": "The company name, registration number and optional business profile details."
+                    "required": [],
+                    "description": "The business profile (company_name and registration_number required) or individual profile (first_name and last_name required)."
                   },
                   "metadata": {
                     "type": "object",
@@ -664,7 +670,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Create a business customer. The business must pass review before it can move money. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
+        "description": "Create a business or individual customer. The customer must pass review before it can move money. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or customer rejections can be corrected with the same key."
       }
     },
     "/customers/{id}": {
@@ -1072,6 +1078,70 @@
                         "type": "string",
                         "description": "The individual customer’s date of birth. This endpoint stores the value as text."
                       },
+                      "gender": {
+                        "type": "string",
+                        "description": "The individual customer’s gender (Male or Female)."
+                      },
+                      "nationality": {
+                        "type": "string",
+                        "description": "The individual customer’s ISO 3166-1 alpha-2 nationality code."
+                      },
+                      "identification_type": {
+                        "type": "string",
+                        "description": "The individual customer’s government ID type (e.g. PASSPORT, NATIONAL_ID, DRIVERS_LICENSE, RESIDENCE_PERMIT)."
+                      },
+                      "identification_number": {
+                        "type": "string",
+                        "description": "The individual customer’s government ID number."
+                      },
+                      "issued_country": {
+                        "type": "string",
+                        "description": "The ISO 3166-1 alpha-2 country that issued the identity document."
+                      },
+                      "id_issue_date": {
+                        "type": "string",
+                        "description": "The identity document issue date."
+                      },
+                      "id_expiry_date": {
+                        "type": "string",
+                        "description": "The identity document expiry date."
+                      },
+                      "nin": {
+                        "type": "string",
+                        "description": "The individual customer’s National Identification Number, if supplied."
+                      },
+                      "ssn": {
+                        "type": "string",
+                        "description": "The individual customer’s Social Security number, if supplied."
+                      },
+                      "employment_status": {
+                        "type": "string",
+                        "description": "The individual customer’s employment status, if supplied."
+                      },
+                      "occupation": {
+                        "type": "string",
+                        "description": "The individual customer’s occupation, if supplied."
+                      },
+                      "annual_income": {
+                        "type": "string",
+                        "description": "The individual customer’s annual income bracket, if supplied."
+                      },
+                      "primary_source_of_funds": {
+                        "type": "string",
+                        "description": "The individual customer’s primary source of funds, if supplied."
+                      },
+                      "primary_source_of_funds_description": {
+                        "type": "string",
+                        "description": "Description of the primary source of funds, if supplied."
+                      },
+                      "tax_residence_country": {
+                        "type": "string",
+                        "description": "The individual customer’s ISO 3166-1 alpha-2 tax residence country."
+                      },
+                      "tax_id_number": {
+                        "type": "string",
+                        "description": "The individual customer’s tax ID number, if supplied."
+                      },
                       "residential_address": {
                         "$ref": "#/components/schemas/Address",
                         "description": "The individual customer’s home address. Send only the address fields you want to change."
@@ -1089,7 +1159,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Update business profile and contact details. Omitted profile and address fields keep their saved values. Use an empty string to clear a profile field that accepts it. The API ignores null and the string \"undefined\" in profile and address fields. If you send directors, send the full list and include each saved director ID. Edits during review return HTTP 409 with customer_under_review."
+        "description": "Update customer profile and contact details. Omitted profile and address fields keep their saved values. Use an empty string to clear a profile field that accepts it. The API ignores null and the string \"undefined\" in profile and address fields. If you send directors, send the full list and include each saved director ID. Edits during review return HTTP 409 with customer_under_review."
       }
     },
     "/customers/{id}/documents": {
@@ -1213,7 +1283,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Upload a business document or a director document. Each request accepts one file of up to 20 MiB. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
+        "description": "Upload a customer compliance document (business, director, or individual KYC). Each request accepts one file of up to 20 MiB. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or customer rejections can be corrected with the same key."
       }
     },
     "/customers/{id}/submit": {
@@ -1296,7 +1366,7 @@
           }
         },
         "x-response-format": "legacy",
-        "description": "Send a complete business customer to Rojifi for review. A repeat request during review returns the original submission time. An individual customer returns HTTP 422 with code `individual_onboarding_not_supported`. An incomplete business returns HTTP 422 with code `customer_onboarding_incomplete` and lists the missing fields and documents in `error.fields`. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or business rejections can be corrected with the same key."
+        "description": "Send a complete business or individual customer to Rojifi for review. A repeat request during review returns the original submission time. An incomplete customer returns HTTP 422 with code `customer_onboarding_incomplete` and lists the missing fields and documents in `error.fields`. The same key and body return the original result and HTTP status with Idempotent-Replayed: true. A running external request returns request_in_progress with Retry-After: 1. Validation or customer rejections can be corrected with the same key."
       }
     },
     "/customers/{id}/wallets": {
@@ -6173,9 +6243,41 @@
             "type": "string",
             "description": "The country that issues the identity document, if supplied."
           },
+          "nin": {
+            "type": "string",
+            "description": "The person's National Identification Number, if supplied."
+          },
           "ssn": {
             "type": "string",
             "description": "The person's Social Security number, if supplied."
+          },
+          "employment_status": {
+            "type": "string",
+            "description": "The person's employment status, if supplied."
+          },
+          "occupation": {
+            "type": "string",
+            "description": "The person's occupation, if supplied."
+          },
+          "annual_income": {
+            "type": "string",
+            "description": "The person's annual income range, if supplied."
+          },
+          "primary_source_of_funds": {
+            "type": "string",
+            "description": "The person's primary source of funds, if supplied."
+          },
+          "primary_source_of_funds_description": {
+            "type": "string",
+            "description": "Description of the person's primary source of funds, if supplied."
+          },
+          "tax_residence_country": {
+            "type": "string",
+            "description": "The person's tax residence country, if supplied."
+          },
+          "tax_id_number": {
+            "type": "string",
+            "description": "The person's tax identification number, if supplied."
           },
           "company_name": {
             "type": "string",
@@ -7292,10 +7394,94 @@
           "director_or_beneficial_owner_is_pep_or_us_person": {
             "type": "boolean",
             "description": "Whether a director or beneficial owner is a politically exposed person or a US person, if recorded."
+          },
+          "first_name": {
+            "type": "string",
+            "description": "The individual customer’s first name."
+          },
+          "last_name": {
+            "type": "string",
+            "description": "The individual customer’s last name."
+          },
+          "middle_name": {
+            "type": "string",
+            "description": "The individual customer’s middle name."
+          },
+          "date_of_birth": {
+            "type": "string",
+            "description": "The individual customer’s date of birth."
+          },
+          "gender": {
+            "type": "string",
+            "description": "The individual customer’s gender (Male or Female)."
+          },
+          "nationality": {
+            "type": "string",
+            "description": "The individual customer’s ISO 3166-1 alpha-2 nationality code."
+          },
+          "identification_type": {
+            "type": "string",
+            "description": "The individual customer’s government ID type."
+          },
+          "identification_number": {
+            "type": "string",
+            "description": "The individual customer’s government ID number."
+          },
+          "issued_country": {
+            "type": "string",
+            "description": "The country that issued the identity document."
+          },
+          "id_issue_date": {
+            "type": "string",
+            "description": "The identity document issue date."
+          },
+          "id_expiry_date": {
+            "type": "string",
+            "description": "The identity document expiry date."
+          },
+          "nin": {
+            "type": "string",
+            "description": "The individual customer’s National Identification Number."
+          },
+          "ssn": {
+            "type": "string",
+            "description": "The individual customer’s Social Security number."
+          },
+          "employment_status": {
+            "type": "string",
+            "description": "The individual customer’s employment status."
+          },
+          "occupation": {
+            "type": "string",
+            "description": "The individual customer’s occupation."
+          },
+          "annual_income": {
+            "type": "string",
+            "description": "The individual customer’s annual income range."
+          },
+          "primary_source_of_funds": {
+            "type": "string",
+            "description": "The individual customer’s primary source of funds."
+          },
+          "primary_source_of_funds_description": {
+            "type": "string",
+            "description": "Description of the primary source of funds."
+          },
+          "tax_residence_country": {
+            "type": "string",
+            "description": "The individual customer’s tax residence country."
+          },
+          "tax_id_number": {
+            "type": "string",
+            "description": "The individual customer’s tax identification number."
+          },
+          "residential_address": {
+            "$ref": "#/components/schemas/Address",
+            "description": "The individual customer’s home address."
           }
         },
         "required": [],
-        "description": "The business profile and its directors. Company name and registration number are required when you create a customer.",
+        "description": "The customer profile details. Business customers require companyName and registrationNumber; individual customers require firstName and lastName.",
         "additionalProperties": false
       },
       "ChinaPayoutPurpose": {
@@ -11937,18 +12123,6 @@
                         "code": "director_not_found"
                       }
                     ]
-                  },
-                  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
-                }
-              },
-              "businessRequired": {
-                "summary": "Individual customer refused",
-                "value": {
-                  "status": "error",
-                  "message": "Customers must be businesses.",
-                  "error": {
-                    "type": "validation_error",
-                    "code": "individual_customers_not_supported"
                   },
                   "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
                 }
