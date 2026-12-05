@@ -21,6 +21,8 @@ for (const name of readdirSync(guides, { recursive: true }).filter((file) => fil
     const explicitMethod = code.match(/(?:--request|-X)\s+['"]?([A-Z]+)|\bmethod:\s*['"]([A-Z]+)['"]/);
     const method = (explicitMethod?.[1] ?? explicitMethod?.[2] ??
       code.match(/\brequests\.(get|post|put|patch|delete|head|options)\s*\(/i)?.[1] ??
+      code.match(/CURLOPT_CUSTOMREQUEST\s*=>\s*['"]([A-Z]+)['"]/)?.[1] ??
+      (/CURLOPT_POST\s*=>\s*true|CURLOPT_POSTFIELDS\s*=>/.test(code) ? 'POST' : undefined) ??
       (/\s(?:--data(?:-\w+)?|-d|--form|-F)\s/.test(code) ? 'POST' : 'GET')).toLowerCase();
 
     // Replace interpolations before URL extraction: Python expressions can contain quotes.
