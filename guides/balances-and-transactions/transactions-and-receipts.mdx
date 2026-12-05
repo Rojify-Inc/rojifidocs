@@ -1,22 +1,165 @@
 ---
 title: "Transactions and receipts"
-description: "Look up transactions and download available payout receipts."
+mode: wide
+description: "Look up payouts and download available PDF receipts."
 ---
 
-Use the transaction ID to look up a payout and download its receipt when available.
+Use a payout ID to read its result and download its receipt when available.
 
-## Look up transactions
+## Before you start
 
-Use [List transactions](/api-reference/transactions/get-transactions) with `limit` and `cursor`, as described in [Pagination](/guides/core-concepts/pagination). Use [Get transaction](/api-reference/transactions/get-transactions-id) with the `txn_` ID for a current payout. Current payout transactions include the source amount, fee, CNY price and status. Where present, `delivery_amount` gives the USD delivery amount. Historic payout references can return a legacy projection.
+- Use a sandbox API key with `read`.
+- Save the returned payout ID as `PAYOUT_ID`.
 
-Use the resource lists for [deposits](/api-reference/deposits/get-deposits), [transfers](/api-reference/transfers/get-transfers) and [swaps](/api-reference/swaps/get-swaps).
+## Look up a payout
+
+[Get transaction](/api-reference/transactions/get-transactions-id) is a retained payout lookup route. New integrations can use [Get payout](/api-reference/payouts/get-payouts-id).
+
+<CodeGroup>
+
+```bash curl
+curl --fail-with-body "https://sandbox.rojifi.com/v1/transactions/${PAYOUT_ID}" \
+  -H "Authorization: Bearer $ROJIFI_API_KEY"
+```
+
+```javascript Node.js
+const response = await fetch(`https://sandbox.rojifi.com/v1/transactions/${process.env.PAYOUT_ID}`, {
+  headers: {
+    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
+  },
+});
+const body = await response.json();
+if (!response.ok) throw new Error(JSON.stringify(body));
+console.log(body.data);
+```
+
+```python Python
+import os
+import requests
+
+response = requests.get(
+    f"https://sandbox.rojifi.com/v1/transactions/{os.environ['PAYOUT_ID']}",
+    headers={
+        "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
+    },
+    timeout=30,
+)
+response.raise_for_status()
+print(response.json()["data"])
+```
+
+</CodeGroup>
+
+Example response data (other fields and response metadata omitted):
+
+```json Response
+{
+  "status": "success",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "reference": "order-001",
+    "status": "completed",
+    "source_amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "target_amount": {
+      "value": 72350,
+      "currency": "CNY"
+    },
+    "delivery_amount": {
+      "value": 10000,
+      "currency": "USD"
+    }
+  }
+}
+```
+
+The sample uses the same illustrative payout as [Payouts](/guides/move-money/payouts). Your actual amounts come from your quote.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | Yes | Rojifi payout ID. |
+| `reference` | string or null | Yes | Your payment reference; older records can return null. |
+| `status` | string | Yes | Current payout status. See the payout status table. |
+| `source_amount` | amount object | When available | Source principal in minor units. |
+| `fee` | amount object | When available | Separate fee in minor units. |
+| `target_amount` | amount object | When available | CNY price in minor units. |
+| `delivery_amount` | amount object | When available | USD delivery principal. |
+
+## Find other records
+
+| List | Use |
+| --- | --- |
+| [Payouts](/api-reference/payouts/get-payouts) | Payout history; filter by merchant `reference`. |
+| [Transactions](/api-reference/transactions/get-transactions) | Retained payout list alias; results are under `data.payouts`. |
+| [Deposits](/api-reference/deposits/get-deposits) | Inbound deposits. |
+| [Transfers](/api-reference/transfers/get-transfers) | Transfers between wallets. |
+| [Swaps](/api-reference/swaps/get-swaps) | Currency exchanges. |
+
+Use `limit` and `cursor` as described in [Pagination](/guides/core-concepts/pagination).
 
 ## Download a receipt
 
-[Get transaction receipt](/api-reference/transactions/get-transactions-id-receipt) and [Get payout receipt](/api-reference/payouts/get-payouts-id-receipt) return a PDF when the current payout is complete and an official provider receipt is available. Some historic references also support receipt downloads.
+<Steps>
+  <Step title="Check receipt availability">
 
-```bash
+[Get transaction receipt](/api-reference/transactions/get-transactions-id-receipt) and [Get payout receipt](/api-reference/payouts/get-payouts-id-receipt) return a PDF when the payout is complete and an official provider receipt is available. Some historic payout references also support downloads.
+
+  </Step>
+  <Step title="Save the PDF">
+
+<CodeGroup>
+
+```bash curl
 curl --fail-with-body "https://sandbox.rojifi.com/v1/transactions/${PAYOUT_ID}/receipt" \
-  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
   -o receipt.pdf
 ```
+
+```javascript Node.js
+import { writeFile } from "node:fs/promises";
+
+const response = await fetch(
+  `https://sandbox.rojifi.com/v1/transactions/${process.env.PAYOUT_ID}/receipt`,
+  { headers: { Authorization: `Bearer ${process.env.ROJIFI_API_KEY}` } },
+);
+if (!response.ok) throw new Error(await response.text());
+await writeFile("receipt.pdf", Buffer.from(await response.arrayBuffer()));
+```
+
+```python Python
+import os
+from pathlib import Path
+import requests
+
+response = requests.get(
+    f"https://sandbox.rojifi.com/v1/transactions/{os.environ['PAYOUT_ID']}/receipt",
+    headers={"Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}"},
+    timeout=30,
+)
+response.raise_for_status()
+Path("receipt.pdf").write_bytes(response.content)
+```
+
+</CodeGroup>
+
+The success response is binary PDF data, saved as `receipt.pdf`. It is not a JSON response.
+
+  </Step>
+</Steps>
+
+<Note>
+  A completed payout does not guarantee that a receipt is available. Check the HTTP response before you treat the file as a PDF.
+</Note>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Payouts" icon="arrow-right" href="/guides/move-money/payouts">
+    Read payout statuses and tracking rules.
+  </Card>
+  <Card title="Pagination" icon="arrow-right" href="/guides/core-concepts/pagination">
+    Read the next page of history.
+  </Card>
+</CardGroup>

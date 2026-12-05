@@ -1,28 +1,137 @@
 ---
 title: "Sandbox testing"
+mode: wide
 description: "Test an inbound deposit and webhook delivery with sandbox resources."
 ---
 
-Use a `roji_test_` key and synthetic customer data. Get the scopes you need from [Authentication](/guides/get-started/authentication).
+Test a deposit and its webhook before you process real payments.
+
+## Before you start
+
+- Use a `roji_test_` key with `deposits:write` and `read`.
+- Prepare synthetic customer data and documents.
+- Create an eligible sandbox NGN deposit account. Save its returned ID as `DEPOSIT_ACCOUNT_ID`.
+- Create a [webhook endpoint](/api-reference/webhooks/post-webhook) if you want to test event delivery.
+
+<Note>
+  Deposit simulation is sandbox-only and must be enabled for your environment. It adds test funds to an enrolled wallet that is eligible for deposits.
+</Note>
 
 ## Simulate a deposit
 
-[Simulate a deposit](/api-reference/deposits/post-sandbox-deposits-simulate) adds test money to a sandbox wallet. Send a positive `amount` in major units.
+<Steps>
+  <Step title="Select the account">
+    Send the deposit account ID. The account selects the wallet owner and currency.
+  </Step>
+  <Step title="Credit test funds">
+    Call [Simulate a deposit](/api-reference/deposits/post-sandbox-deposits-simulate). Keep the key and request body for a safe retry.
+  </Step>
+  <Step title="Save the deposit ID">
+    Save `data.id` for [Get deposit](/api-reference/deposits/get-deposits-id). A completed simulation can emit `deposit.successful`.
+  </Step>
+</Steps>
 
-To simulate an inbound credit to a sandbox NGN virtual account, create the account first and set `DEPOSIT_ACCOUNT_ID` to its public ID. The account determines the wallet's owner and currency.
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `amount` | number | Yes | Positive amount in major units. |
+| `deposit_account_id` | string | For this example | Public deposit account ID. |
+| `currency` | string | Without an account | Defaults to `NGN`. |
+| `owner_type` | string | Without an account | `TENANT` (default) or `CUSTOMER`. |
+| `customer_id` | string | For a customer wallet without an account | Customer ID. |
 
-```bash
-curl --fail-with-body 'https://sandbox.rojifi.com/v1/sandbox/deposits/simulate' \
-  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+
+<CodeGroup>
+
+```bash curl
+curl --fail-with-body "https://sandbox.rojifi.com/v1/sandbox/deposits/simulate" \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
   -H 'Idempotency-Key: sandbox-deposit-001' \
   -H 'Content-Type: application/json' \
-  --data "{\"amount\":1250.50,\"depositAccountId\":\"${DEPOSIT_ACCOUNT_ID}\"}"
+  --data @- <<JSON
+{
+  "amount": 1250.5,
+  "deposit_account_id": "$DEPOSIT_ACCOUNT_ID"
+}
+JSON
 ```
 
-Without `depositAccountId`, set `currency` and select an eligible tenant or customer wallet. The defaults are NGN and `TENANT`. For a customer wallet, send `ownerType: "CUSTOMER"` and `customerId`. The wallet must already be enrolled and eligible for deposits.
+```javascript Node.js
+const response = await fetch(`https://sandbox.rojifi.com/v1/sandbox/deposits/simulate`, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
+    "Idempotency-Key": "sandbox-deposit-001",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    "amount": 1250.5,
+    "deposit_account_id": process.env.DEPOSIT_ACCOUNT_ID
+  }),
+});
+const body = await response.json();
+if (!response.ok) throw new Error(JSON.stringify(body));
+console.log(body.data);
+```
 
-Save the returned `depositReference` and use it with [Get deposit](/api-reference/deposits/get-deposits-id). The simulation response includes the credited balance. Repeating the same request with the same idempotency key returns the original deposit and balance. A completed simulation can emit `deposit.successful`.
+```python Python
+import os
+import requests
 
-## Test a webhook
+response = requests.post(
+    f"https://sandbox.rojifi.com/v1/sandbox/deposits/simulate",
+    headers={
+        "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
+        "Idempotency-Key": "sandbox-deposit-001",
+    },
+    json={"amount": 1250.5, "deposit_account_id": os.environ["DEPOSIT_ACCOUNT_ID"]},
+    timeout=30,
+)
+response.raise_for_status()
+print(response.json()["data"])
+```
 
-Create a [webhook endpoint](/api-reference/webhooks/post-webhook). In the dashboard, select **Send test** to queue a signed `ping.test`. Check the delivery status with [List events](/api-reference/events/get-events). To test a business event, simulate a deposit and check for `deposit.successful`.
+</CodeGroup>
+
+Response example (other response metadata omitted):
+
+```json
+{
+  "status": "success",
+  "message": "Deposit transaction simulated successfully",
+  "data": {
+    "id": "dep_58947623727e9b61cb289c3dfbe0c339",
+    "currency": "NGN",
+    "amount": {
+      "value": 125050,
+      "currency": "NGN"
+    },
+    "owner_type": "TENANT",
+    "deposit_account_id": "dva_58947623727e9b61cb289c3dfbe0c339",
+    "status": "COMPLETED",
+    "simulated": true
+  }
+}
+```
+
+This response excerpt omits bank details, dates and the credited `balance`. A retry with the same key and body returns the original deposit and saved balance. The API returns the deposit status as `COMPLETED`; the related public event is `deposit.successful`.
+
+## Test delivery
+
+<Steps>
+  <Step title="Send a test event">
+    In the dashboard, select **Send test** to queue a signed `ping.test`.
+  </Step>
+  <Step title="Check the result">
+    Check delivery with [List events](/api-reference/events/get-events). Confirm that your handler verifies the signature.
+  </Step>
+  <Step title="Test a business event">
+    Simulate a deposit and check for `deposit.successful`. Resend the event and confirm that your application applies the change once.
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Verify signatures" icon="arrow-right" href="/guides/webhooks/verify-signatures">Check signed webhook requests.</Card>
+  <Card title="Idempotency" icon="arrow-right" href="/guides/core-concepts/idempotency">Keep retries safe.</Card>
+</CardGroup>

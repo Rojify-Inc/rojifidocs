@@ -1,27 +1,150 @@
 ---
 title: "Retries and replay"
-description: "Handle delivery retries and resend webhook events."
+mode: wide
+description: "Inspect failures and resend webhook events."
 ---
 
-Delivery is at least once. Events can arrive out of order, including during retries. See [Handle duplicate events](/guides/webhooks/handle-duplicate-events).
+Find failed deliveries and resend events without applying a change twice.
 
-Use the resource read endpoint when you need the current state. The event body and `evt_` ID stay the same on retry. The signature timestamp is fresh for each attempt.
+<Warning>
+Delivery is at least once. Events can arrive out of order. A resend keeps the same event ID and body, with a fresh signature timestamp. [Process webhooks safely](/guides/webhooks/process-webhooks-safely) before you enable resends.
+</Warning>
 
-Rojifi retries temporary delivery failures with increasing delays. The retry window lasts up to 72 hours. Delete the webhook to stop pending deliveries.
+## Automatic retries
 
-When Outpost manages delivery, it retries failed requests and responses outside the 2xx range. The minimum delays are 10 seconds, 30 seconds, 1 minute, 5 minutes, 15 minutes and 30 minutes, then one hour between attempts. The full schedule totals 72 hours of minimum delays.
+Only 2xx responses confirm delivery. Redirects and other status codes are failures. The legacy delivery worker has an eight-second total attempt timeout. Save the event and return 2xx quickly; queue slow work.
 
-Find the event with `GET /events` or read it with `GET /events/{id}`. The `webhook` field gives the status of the latest delivery. It can also include the HTTP status, the number of attempts and the time of the last attempt. [List events](/api-reference/events/get-events) · [Get an event](/api-reference/events/get-event)
+| Delivery path | Retry policy |
+| --- | --- |
+| Outpost | Minimum delays: 10 seconds, 30 seconds, 1 minute, 5 minutes, 15 minutes and 30 minutes; then 71 hourly delays and a final 500 seconds. The configured delays total 72 hours. Actual delivery can take longer. |
+| Legacy worker | Random delays with a one-second floor, capped at one hour, within a 72-hour cycle. Stops after three qualifying 4xx responses; 408 and 429 do not count toward that limit. |
 
-Send the event ID in the body of `POST /webhook/resend`. HTTP 200 confirms that Rojifi queued the resend. The webhook needs a delivery record for the event. An event that is still in progress can return HTTP 409 with code `delivery_not_resendable`. If the code is `webhook_update_in_progress`, retry after the update completes. [Resend an event](/api-reference/webhooks/post-webhook-resend)
+Delete the webhook to stop pending deliveries.
 
-Outpost requires at least one previous delivery attempt before it can resend an event. A resend keeps the same event ID and delivery attempt count.
+## Find and resend an event
 
-```bash
+<Steps>
+  <Step title="Find the event">
+
+Use [List events](/api-reference/events/get-events) or [Get event](/api-reference/events/get-event). Save its `id`. The `webhook` field describes the latest delivery.
+
+| Delivery field | Meaning |
+| --- | --- |
+| `status` | `pending`, `delivered` or `failed`. |
+| `attempts` | Number of attempts recorded. |
+| `http_status` | Latest HTTP status, when available. |
+| `last_attempt_at` | Time of the latest attempt, when available. |
+
+  </Step>
+  <Step title="Correct your receiver">
+
+Check its URL, signature verification, logs and database. Log the event ID. Do not log signing secrets or full customer payloads.
+
+  </Step>
+  <Step title="Queue the resend">
+
+Send the event ID to [Resend event](/api-reference/webhooks/post-webhook-resend).
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `event_id` | string | Yes | The event's `evt_` ID. A delivery record must exist for this endpoint. |
+
+<CodeGroup>
+
+```bash curl
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhook/resend' \
-  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
   -H 'Content-Type: application/json' \
-  --data '{"event_id":"evt_0123456789abcdef0123456789abcdef"}'
+  --data @- <<'JSON'
+{
+  "event_id": "evt_0123456789abcdef0123456789abcdef"
+}
+JSON
 ```
 
-See the [event reference](/guides/webhooks/set-up-webhooks#event-reference) for sample payloads.
+```javascript Node.js
+const response = await fetch("https://sandbox.rojifi.com/v1/webhook/resend", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    "event_id": "evt_0123456789abcdef0123456789abcdef"
+}),
+});
+const body = await response.json();
+if (!response.ok) throw new Error(JSON.stringify(body));
+console.log(body.data);
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://sandbox.rojifi.com/v1/webhook/resend",
+    headers={"Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}"},
+    json={"event_id": "evt_0123456789abcdef0123456789abcdef"},
+    timeout=30,
+)
+response.raise_for_status()
+print(response.json()["data"])
+```
+
+```php PHP
+<?php
+$curl = curl_init('https://sandbox.rojifi.com/v1/webhook/resend');
+curl_setopt_array($curl, [
+    CURLOPT_POST => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_TIMEOUT => 30,
+    CURLOPT_HTTPHEADER => [
+        'Authorization: Bearer ' . getenv('ROJIFI_API_KEY'),
+        'Content-Type: application/json',
+    ],
+    CURLOPT_POSTFIELDS => json_encode(['event_id' => 'evt_0123456789abcdef0123456789abcdef'], JSON_THROW_ON_ERROR),
+]);
+$result = curl_exec($curl);
+$status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+if ($result === false || $status >= 400) throw new RuntimeException('Request failed');
+$body = json_decode($result, true, 512, JSON_THROW_ON_ERROR);
+curl_close($curl);
+print_r($body['data']);
+```
+
+</CodeGroup>
+
+HTTP 200 confirms that the resend is queued. This sample shows `data`; response metadata is omitted.
+
+```json Response data
+{
+  "id": "dlv_0123456789abcdef0123456789abcdef",
+  "event_id": "evt_0123456789abcdef0123456789abcdef",
+  "status": "pending"
+}
+```
+
+  </Step>
+</Steps>
+
+## Resend limits
+
+| Condition | Result or action |
+| --- | --- |
+| No event or no delivery for the current endpoint | HTTP 404. Check the ID and environment. |
+| Delivery cannot be resent | HTTP 409, `delivery_not_resendable`. A legacy delivery must be failed or delivered. Outpost needs a previous attempt. |
+| Endpoint update holds a delivery lock | HTTP 409, `webhook_update_in_progress`. Retry after the update completes. |
+| Legacy resend accepted | Starts a new 72-hour cycle. |
+| Outpost resend accepted | Keeps the delivery attempt count. Provider history and retry eligibility must still be available. |
+
+<Note>
+The API sets no event-age cutoff for `POST /webhook/resend`. This does not promise unlimited storage or a new 72-hour window for an Outpost resend. Keep your own event records and reconcile with resource reads.
+</Note>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Process webhooks safely" href="/guides/webhooks/process-webhooks-safely">Save events and prevent duplicate changes.</Card>
+  <Card title="Set up webhooks" href="/guides/webhooks/set-up-webhooks">Check your receiver settings.</Card>
+</CardGroup>
