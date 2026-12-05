@@ -1,70 +1,236 @@
 ---
 title: "Payout events"
-description: "Read payout snapshots and track status changes."
+description: "Track payout results and requests for documents."
 ---
 
-Use payout events to track the status of a payout.
+Use the `txn_` ID in `data.id` with [Get payout](/api-reference/payouts/get-payouts-id). Amount values are in minor units. `amount` and `fee` are in USD. `destination_amount` and `price_amount` show the CNY price. `exchange_rate` is CNY per USD. `delivery_amount`, when present, is in USD.
 
-Use `data.id` with [Get payout](/api-reference/payouts/get-payouts-id). A current order uses a `txn_` ID. In a current China payout, `amount` and `fee` are USD, `price_amount` and `destination_amount` show the CNY price, and `exchange_rate` is CNY per USD. `delivery_amount`, if present, is USD. Older records can include `reference` and omit the newer price and delivery fields. Amount objects use minor units.
+## `payout.documents_required`
+
+Rojifi needs documents to continue the payout. [Upload a payout document](/api-reference/payouts/post-payouts-id-documents).
 
 ```json
 {
-  "id": "txn_example",
-  "object": "payout",
-  "status": "queued",
-  "amount": {"value": 10000, "currency": "USD"},
-  "fee": {"value": 175, "currency": "USD"},
-  "destination_amount": {"value": 72350, "currency": "CNY"},
-  "price_amount": {"value": 72350, "currency": "CNY"},
-  "exchange_rate": "7.235",
-  "delivery_amount": {"value": 10000, "currency": "USD"}
+  "id": "evt_58947623727e9b61cb289c3dfbe0c339",
+  "object": "event",
+  "type": "payout.documents_required",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "object": "payout",
+    "status": "documents_required",
+    "amount": {"value": 10000, "currency": "USD"},
+    "fee": {"value": 175, "currency": "USD"},
+    "destination_amount": {"value": 72350, "currency": "CNY"},
+    "price_amount": {"value": 72350, "currency": "CNY"},
+    "exchange_rate": "7.235",
+    "delivery_amount": {"value": 10000, "currency": "USD"},
+    "purposeCode": "PAYMENT_FOR_PHYSICAL_GOODS"
+  }
 }
 ```
 
-## `payout.created`
-
-Rojifi admitted the payout order and reserved funds.
-
-## `payout.collection_failed`
-
-Collection for the order failed.
-
-## `payout.accepted`
-
-The payout provider accepted the withdrawal. Track the order for later completion.
-
-## `payout.reconciliation_required`
-
-The payout requires reconciliation before Rojifi can resolve its state.
-
-## `payout.refunded`
-
-Rojifi released the reservation as a refund.
-
-## `payout.returned`
-
-Rojifi posted a linked credit for a settled payout. The original payout can still show `completed`.
-
-## `payout.awaiting_execution`
-
-Rojifi collected the funds and the payout is ready to send.
-
 ## `payout.completed`
 
-The payout completed.
+The payout completed. Mark the payout as complete in your records.
+
+```json
+{
+  "id": "evt_de2201225d38dd7911ad1c392845336f",
+  "object": "event",
+  "type": "payout.completed",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "object": "payout",
+    "status": "completed",
+    "amount": {"value": 10000, "currency": "USD"},
+    "fee": {"value": 175, "currency": "USD"},
+    "destination_amount": {"value": 72350, "currency": "CNY"},
+    "price_amount": {"value": 72350, "currency": "CNY"},
+    "exchange_rate": "7.235",
+    "delivery_amount": {"value": 10000, "currency": "USD"}
+  }
+}
+```
 
 ## `payout.failed`
 
-The payout failed.
+Collection or execution failed. Check `data.status` for `collection_failed` or `failed`. Read the payout and wallet balance before you retry.
 
-## `payout.reversed`
+Execution failure
 
-Funds from an earlier payout were reversed.
+```json
+{
+  "id": "evt_4f346bc7e04aa937271ff6a2fac27108",
+  "object": "event",
+  "type": "payout.failed",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "object": "payout",
+    "status": "failed",
+    "amount": {"value": 10000, "currency": "USD"},
+    "fee": {"value": 175, "currency": "USD"},
+    "destination_amount": {"value": 72350, "currency": "CNY"},
+    "price_amount": {"value": 72350, "currency": "CNY"},
+    "exchange_rate": "7.235",
+    "delivery_amount": {"value": 10000, "currency": "USD"}
+  }
+}
+```
+
+Collection failure
+
+```json
+{
+  "id": "evt_539bbef53971fa17b7595436e8e5c4e3",
+  "object": "event",
+  "type": "payout.failed",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "object": "payout",
+    "status": "collection_failed",
+    "amount": {"value": 10000, "currency": "USD"},
+    "fee": {"value": 175, "currency": "USD"},
+    "destination_amount": {"value": 72350, "currency": "CNY"},
+    "price_amount": {"value": 72350, "currency": "CNY"},
+    "exchange_rate": "7.235",
+    "delivery_amount": {"value": 10000, "currency": "USD"}
+  }
+}
+```
+
+## `payout.rejected`
+
+Rojifi rejected the payout and released the reserved funds. Check `reasonCode` before you submit a new payout.
+
+```json
+{
+  "id": "evt_2f5f1c07941b6cbf36a3e644b15bc2da",
+  "object": "event",
+  "type": "payout.rejected",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "object": "payout",
+    "status": "cancelled",
+    "amount": {"value": 10000, "currency": "USD"},
+    "fee": {"value": 175, "currency": "USD"},
+    "destination_amount": {"value": 72350, "currency": "CNY"},
+    "price_amount": {"value": 72350, "currency": "CNY"},
+    "exchange_rate": "7.235",
+    "delivery_amount": {"value": 10000, "currency": "USD"},
+    "reasonCode": "DOCUMENTS_INVALID",
+    "funds_returned": {"value": 10175, "currency": "USD"}
+  }
+}
+```
 
 ## `payout.cancelled`
 
-Rojifi cancelled the payout.
+Rojifi cancelled the payout. Update your records to show the cancellation.
 
-The event log and delivery resends can include these stored types from earlier payouts: `payout.queued`, `payout.collecting`, `payout.executing`, `payout.unknown`, `payout.reserved`, `payout.submitted` and `payout.processing`.
+```json
+{
+  "id": "evt_854bf24e07f5a3266c856c7296bf5aa9",
+  "object": "event",
+  "type": "payout.cancelled",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "object": "payout",
+    "status": "cancelled",
+    "amount": {"value": 10000, "currency": "USD"},
+    "fee": {"value": 175, "currency": "USD"},
+    "destination_amount": {"value": 72350, "currency": "CNY"},
+    "price_amount": {"value": 72350, "currency": "CNY"},
+    "exchange_rate": "7.235",
+    "delivery_amount": {"value": 10000, "currency": "USD"}
+  }
+}
+```
 
-See the [event envelope](/guides/webhooks/set-up-webhooks#event-types) for shared fields.
+## `payout.refunded`
+
+Rojifi released the reservation as a refund. Check the wallet balance and record the refund.
+
+```json
+{
+  "id": "evt_4dfc7c9fbb2e5be036096e2a2098da47",
+  "object": "event",
+  "type": "payout.refunded",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "object": "payout",
+    "status": "failed",
+    "amount": {"value": 10000, "currency": "USD"},
+    "fee": {"value": 175, "currency": "USD"},
+    "destination_amount": {"value": 72350, "currency": "CNY"},
+    "price_amount": {"value": 72350, "currency": "CNY"},
+    "exchange_rate": "7.235",
+    "delivery_amount": {"value": 10000, "currency": "USD"}
+  }
+}
+```
+
+## `payout.reversed`
+
+Rojifi recorded a return or reversal. Use `data.status` to identify the outcome and check the wallet for the credit.
+
+Return
+
+```json
+{
+  "id": "evt_f5645157ef8386afa8079f0aac70e357",
+  "object": "event",
+  "type": "payout.reversed",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "object": "payout",
+    "status": "returned",
+    "amount": {"value": 10000, "currency": "USD"},
+    "fee": {"value": 175, "currency": "USD"},
+    "destination_amount": {"value": 72350, "currency": "CNY"},
+    "price_amount": {"value": 72350, "currency": "CNY"},
+    "exchange_rate": "7.235",
+    "delivery_amount": {"value": 10000, "currency": "USD"}
+  }
+}
+```
+
+Reversal
+
+```json
+{
+  "id": "evt_c75d3a7a03ccc35ac24bf0d67bd4eb1d",
+  "object": "event",
+  "type": "payout.reversed",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "txn_692484e3632f7ac928701da4",
+    "object": "payout",
+    "status": "reversed",
+    "amount": {"value": 10000, "currency": "USD"},
+    "fee": {"value": 175, "currency": "USD"},
+    "destination_amount": {"value": 72350, "currency": "CNY"},
+    "price_amount": {"value": 72350, "currency": "CNY"},
+    "exchange_rate": "7.235",
+    "delivery_amount": {"value": 10000, "currency": "USD"}
+  }
+}
+```
+
+See the [event envelope](/guides/webhooks/set-up-webhooks#event-reference) for shared fields.

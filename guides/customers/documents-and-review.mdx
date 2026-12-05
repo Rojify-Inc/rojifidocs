@@ -55,4 +55,4 @@ An incomplete business returns HTTP 422 with `customer_onboarding_incomplete`. C
 
 Use [Get customer](/api-reference/customers/get-customers-id) to check `onboarding_status` for Rojifi’s review and `checkerStatus` for verification. Some money operations also check the customer's active or frozen state when you submit the request.
 
-Subscribe to `customer.created`, `customer.updated`, `customer.under_review`, `customer.verified`, `customer.rejected` and `customer.action_required` as needed. See [Webhook events](/guides/webhooks/event-types/customer-events) for the difference between review and verification in an event snapshot. Read the latest customer record if events arrive out of order.
+Your webhook receives `customer.verified`, `customer.rejected` and `customer.action_required`. See [Webhook events](/guides/webhooks/event-types/customer-events) for the difference between review and verification in an event snapshot. Read the latest customer record if events arrive out of order.

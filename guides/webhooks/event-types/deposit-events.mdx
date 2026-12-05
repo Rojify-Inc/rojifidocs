@@ -1,27 +1,52 @@
 ---
 title: "Deposit events"
-description: "Read deposit snapshots and track test credits."
+description: "Track deposit results."
 ---
 
-Use deposit events to track changes to a deposit.
-
-Use `data.id` with [Get deposit](/api-reference/deposits/get-deposits-id). The `amount` uses minor units. `simulated` identifies a test credit.
-
-```json
-{
-  "id": "SIM-DEP-example",
-  "object": "deposit",
-  "status": "completed",
-  "reference": "SIM-DEP-example",
-  "amount": {"value": 125050, "currency": "NGN"},
-  "simulated": true
-}
-```
+Use `data.id` with [Get deposit](/api-reference/deposits/get-deposits-id). `amount.value` is in minor units. `simulated` identifies a test credit.
 
 ## `deposit.successful`
 
-The deposit completed. A sandbox simulation can create this event directly.
+The deposit completed. Update your records to show the credit. A sandbox simulation can send this event.
 
-The event log and delivery resends can include stored `deposit.received` and `deposit.failed` events from earlier deposits.
+```json
+{
+  "id": "evt_9e66541aaae0f958aad19b46777f00f3",
+  "object": "event",
+  "type": "deposit.successful",
+  "environment": "sandbox",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "dep_eb2587ee03c4a2334005942ccd764058",
+    "object": "deposit",
+    "status": "completed",
+    "reference": "dep_eb2587ee03c4a2334005942ccd764058",
+    "amount": {"value": 125050, "currency": "NGN"},
+    "simulated": true
+  }
+}
+```
 
-See the [event envelope](/guides/webhooks/set-up-webhooks#event-types) for shared fields.
+## `deposit.failed`
+
+The deposit failed. Read the deposit record before you make any balance update.
+
+```json
+{
+  "id": "evt_ba7766009ea8f6f28bf40ad63264c690",
+  "object": "event",
+  "type": "deposit.failed",
+  "environment": "production",
+  "created_at": "2026-12-05T12:00:00.000Z",
+  "data": {
+    "id": "dep_3cefd4bc3548fabecdaaed1f6e7ec816",
+    "object": "deposit",
+    "status": "failed",
+    "reference": "dep_3cefd4bc3548fabecdaaed1f6e7ec816",
+    "amount": {"value": 125050, "currency": "NGN"},
+    "simulated": false
+  }
+}
+```
+
+See the [event envelope](/guides/webhooks/set-up-webhooks#event-reference) for shared fields.

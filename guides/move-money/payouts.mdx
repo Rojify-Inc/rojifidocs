@@ -38,6 +38,6 @@ The upload returns `CONFIRMED` when receipt of the file is confirmed, or `UNKNOW
 
 To retrieve an existing payout after a create request times out, repeat the original request with the same idempotency key. This also works for older requests that did not include a purpose code. Do not create a second payout to resolve an uncertain outcome.
 
-A reservation refund releases the original reservation and can emit `payout.refunded`. A settled return is a linked credit that leaves the original payout status intact and can emit `payout.returned`. The public API reports these events. Refund and return initiation are handled by Rojifi.
+A reservation refund releases the original reservation and can emit `payout.refunded`. A settled return is a linked credit that leaves the original payout status intact. The webhook sends `payout.reversed` with `data.status` set to `returned`. Refund and return initiation are handled by Rojifi.
 
 See [Transactions and receipts](/guides/balances-and-transactions/transactions-and-receipts) to look up a payout or download its receipt.

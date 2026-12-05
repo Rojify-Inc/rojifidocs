@@ -19,7 +19,7 @@ Each copy has the same event `id` (it starts with `evt_`) and the same body. Onl
 
 **Use the top-level event `id` as the key. Process each `id` one time.**
 
-Do not use `data.id` as the key. `data.id` is the ID of the payout, deposit or customer, and one resource gets many events. For example, `payout.processing` and `payout.completed` have the same `data.id` but different event IDs.
+Do not use `data.id` as the key. `data.id` is the ID of the payout, deposit or customer, and one resource gets many events. For example, `payout.documents_required` and `payout.completed` for the same payout have the same `data.id` and different event IDs.
 
 ## Steps
 
@@ -28,7 +28,7 @@ Do not use `data.id` as the key. `data.id` is the ID of the payout, deposit or c
     Check `Rojifi-Signature` before you read the body. See [Verify signatures](/guides/webhooks/verify-signatures).
   </Step>
   <Step title="Read the event ID">
-    Read `id` from the event body, for example `evt_2901cc156a014f01`.
+    Read `id` from the event body, for example `evt_2901cc156a014f0196275e2103b957ac`.
   </Step>
   <Step title="Check if you already have it">
     Look for the ID in a table of processed events. If it is there, return HTTP 200 and stop. Do not process it again.
@@ -89,7 +89,7 @@ app.post("/webhooks/rojifi", express.raw({ type: "application/json" }), async (r
 
 ## Events can also arrive out of order
 
-A retry can arrive after a newer event. For example, `payout.processing` can arrive after `payout.completed`.
+A retry can arrive after a newer event. For example, `payout.documents_required` can arrive after `payout.completed`.
 
 - Do not let an older event overwrite a newer status. Compare `created_at`, or only move a status forward.
 - When you need the current state, read the resource from the API, for example `GET /payouts/{id}`.

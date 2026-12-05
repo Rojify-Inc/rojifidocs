@@ -15,7 +15,7 @@ Find the event with `GET /events` or read it with `GET /events/{id}`. The `webho
 
 Send the event ID in the body of `POST /webhook/resend`. HTTP 200 confirms that Rojifi queued the resend. The webhook needs a delivery record for the event. An event that is still in progress can return HTTP 409 with code `delivery_not_resendable`. If the code is `webhook_update_in_progress`, retry after the update completes. [Resend an event](/api-reference/webhooks/post-webhook-resend)
 
-For Outpost delivery, at least one attempt must exist and the webhook must still subscribe to the event type. A resend keeps the same event ID and delivery attempt count.
+Outpost requires at least one previous delivery attempt before it can resend an event. A resend keeps the same event ID and delivery attempt count.
 
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhook/resend' \
@@ -24,4 +24,4 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhook/resend' \
   --data '{"event_id":"evt_0123456789abcdef0123456789abcdef"}'
 ```
 
-See [event types](/guides/webhooks/set-up-webhooks#event-types) for resource snapshots.
+See the [event reference](/guides/webhooks/set-up-webhooks#event-reference) for sample payloads.

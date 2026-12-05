@@ -25,4 +25,4 @@ Save the returned `depositReference` and use it with [Get deposit](/api-referenc
 
 ## Test a webhook
 
-Create a [webhook endpoint](/api-reference/webhooks/post-webhook), then call [Send test webhook](/api-reference/webhooks/post-webhook-test) to queue a signed `ping.test` for that endpoint. Check the event’s webhook status with [List events](/api-reference/events/get-events). To test a business event, subscribe to `deposit.successful` before you simulate a deposit.
+Create a [webhook endpoint](/api-reference/webhooks/post-webhook). In the dashboard, select **Send test** to queue a signed `ping.test`. Check the delivery status with [List events](/api-reference/events/get-events). To test a business event, simulate a deposit and check for `deposit.successful`.
