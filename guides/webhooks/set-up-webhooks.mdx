@@ -1,176 +1,84 @@
 ---
 title: "Set up webhooks"
-mode: wide
-description: "Register a receiver and understand the event envelope."
+description: "Configure one endpoint for each account and environment."
 ---
 
-Use webhooks to receive changes to your customers, deposits and payouts.
+One endpoint receives all supported business events for your tenant and environment. A new endpoint starts with future events.
 
-## Before you start
+## Create or update
 
-- Prepare a public HTTPS receiver that accepts POST requests.
-- Use a sandbox API key with `webhooks:write` to manage the endpoint. Use `webhooks:read` to read it.
-- Keep the raw request body for [signature verification](/guides/webhooks/verify-signatures).
-
-<Steps>
-  <Step title="Register your receiver">
-
-Each environment has one webhook. Save an `Idempotency-Key` for each create or replacement request. Reuse it only for retries of that request. Send your URL to [Create or replace webhook](/api-reference/webhooks/post-webhook).
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `url` | string | Yes | Public receiver URL. Use HTTPS. Local and private addresses are refused. |
-
-<CodeGroup>
-
-```bash curl
+```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhook' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
-  -H 'Idempotency-Key: webhook-action-001' \
+  --request POST \
+  -H 'Idempotency-Key: webhook-create-001' \
   -H 'Content-Type: application/json' \
-  --data @- <<'JSON'
-{
-  "url": "https://hooks.example.com/rojifi"
-}
-JSON
+  --data '{"url":"https://example.com/webhooks/rojifi"}'
 ```
 
-```javascript Node.js
-const response = await fetch("https://sandbox.rojifi.com/v1/webhook", {
-  method: "POST",
-  headers: {
-    "Idempotency-Key": "webhook-action-001",
-    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    "url": "https://hooks.example.com/rojifi"
-}),
-});
-const body = await response.json();
-if (!response.ok) throw new Error(JSON.stringify(body));
-console.log(body.data);
+HTTP 201 returns the endpoint and `signing_secret` in `{data, request_id}`. Save the secret securely; reads omit it.
+
+GET `/webhook` returns the endpoint or `data: null`. An existing endpoint makes POST return 409 `webhook_already_exists`.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhook' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request PATCH \
+  -H 'Content-Type: application/json' \
+  --data '{"status":"disabled"}'
 ```
 
-```python Python
-import os
-import requests
+PATCH accepts `url` and/or `status: active` or `disabled`. Every active endpoint receives the fixed event catalogue.
 
-response = requests.post(
-    "https://sandbox.rojifi.com/v1/webhook",
-    headers={"Idempotency-Key": "webhook-action-001", "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}"},
-    json={"url": "https://hooks.example.com/rojifi"},
-    timeout=30,
-)
-response.raise_for_status()
-print(response.json()["data"])
+## Verify and test
+
+[Verify signatures](/guides/webhooks/verify-signatures) against raw bytes before JSON parsing. [Store events durably](/guides/webhooks/process-webhooks-safely) before returning 2xx.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhook/test' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: webhook-test-001'
 ```
 
-```php PHP
-<?php
-$curl = curl_init('https://sandbox.rojifi.com/v1/webhook');
-curl_setopt_array($curl, [
-    CURLOPT_POST => true,
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_TIMEOUT => 30,
-    CURLOPT_HTTPHEADER => [
-        'Idempotency-Key: webhook-action-001',
-        'Authorization: Bearer ' . getenv('ROJIFI_API_KEY'),
-        'Content-Type: application/json',
-    ],
-    CURLOPT_POSTFIELDS => json_encode(['url' => 'https://hooks.example.com/rojifi'], JSON_THROW_ON_ERROR),
-]);
-$result = curl_exec($curl);
-$status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-if ($result === false || $status >= 400) throw new RuntimeException('Request failed');
-$body = json_decode($result, true, 512, JSON_THROW_ON_ERROR);
-curl_close($curl);
-print_r($body['data']);
-```
-
-</CodeGroup>
-
-A new endpoint returns HTTP 201. This sample shows `data`; response metadata is omitted.
-
-```json Response data
-{
-  "id": "whk_0123456789abcdef0123456789abcdef",
-  "url": "https://hooks.example.com/rojifi",
-  "events": [
-    "customer.verified", "customer.rejected", "customer.action_required",
-    "deposit.successful", "deposit.failed", "payout.documents_required",
-    "payout.in_review", "payout.awaiting_execution", "payout.awaiting_provider",
-    "payout.completed", "payout.failed", "payout.rejected",
-    "payout.cancelled", "payout.refunded", "payout.reversed"
-  ],
-  "status": "active",
-  "environment": "sandbox",
-  "created_at": "2026-12-05T12:00:00.000Z",
-  "signing_secret": "whsec_example_only"
-}
-```
-
-  </Step>
-  <Step title="Save the signing secret">
-
-Store `data.signing_secret` in your secret store. It is returned only when you create the endpoint or rotate the secret. Verify every delivery before you parse its JSON.
-
-  </Step>
-  <Step title="Test and manage delivery">
-
-Select **Send test** in the dashboard. Confirm that your receiver accepts `ping.test` and returns 2xx. Then test duplicate handling with [Retries and replay](/guides/webhooks/retries-and-replay).
-
-| Action | Endpoint | Result |
-| --- | --- | --- |
-| Read settings | `GET /webhook` | Current endpoint, without its secret. |
-| Replace URL | `POST /webhook` | HTTP 200 and `data.replaced: true`. Keeps the ID, secret and delivery history. |
-| Stop delivery | `DELETE /webhook` | Deletes the endpoint and stops pending deliveries. |
-
-[Get webhook](/api-reference/webhooks/get-webhook) · [Delete webhook](/api-reference/webhooks/delete-webhook)
-
-  </Step>
-</Steps>
-
-<Note>
-Sandbox also accepts HTTP for testing. Use HTTPS for your deployed receiver. Subsequent attempts use the replacement URL.
-</Note>
-
-## Event reference
-
-Every active webhook receives all 15 business event types for its environment. `ping.test` is a separate test event.
-
-| Events | Count | Reference |
-| --- | --- | --- |
-| Customer verification and action | 3 | [Customer events](/guides/webhooks/event-types/customer-events) |
-| Deposit success and failure | 2 | [Deposit events](/guides/webhooks/event-types/deposit-events) |
-| Payout steps, results and documents | 10 | [Payout events](/guides/webhooks/event-types/payout-events) |
-| Receiver test | Separate | [Test event](/guides/webhooks/event-types/test-event) |
-
-The delivery body has these five envelope fields.
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | string | Yes | Stable `evt_` event ID. Use it to skip duplicate deliveries. |
-| `event` | string | Yes | Public event name, for example `payout.completed`. |
-| `environment` | string | Yes | `sandbox` or `production`. |
-| `created_at` | string | Yes | Event creation time in UTC. It is not the delivery time. |
-| `data` | object | Yes | Resource snapshot, or a message for `ping.test`. |
+HTTP 202 returns an event ID and `status: queued`:
 
 ```json
 {
-  "id": "evt_0123456789abcdef0123456789abcdef",
-  "event": "ping.test",
-  "environment": "sandbox",
-  "created_at": "2026-12-05T12:00:00.000Z",
-  "data": { "message": "Rojifi webhook test" }
+  "data": {
+    "event_id": "evt_0123456789abcdef0123456789abcdef",
+    "status": "queued"
+  },
+  "request_id": "req_example"
 }
 ```
 
-Use `data.id` to read a business resource. Use the top-level `id` to identify one event. Read [List events](/api-reference/events/get-events) to inspect delivery status. Its event-name filter remains `type`; it also accepts `created_from`, `created_to`, `limit` and `cursor`.
+## Remove an endpoint
 
-## Next steps
+DELETE `/webhook` returns HTTP 204 with no body once removal is complete, including when already absent. Pending removal remains visible with `status: disabled` and `delivery_sync_pending: true`.
 
-<CardGroup cols={2}>
-  <Card title="Process webhooks safely" href="/guides/webhooks/process-webhooks-safely">Save events and prevent duplicate changes.</Card>
-  <Card title="Retries and replay" href="/guides/webhooks/retries-and-replay">Find events and resend deliveries.</Card>
-</CardGroup>
+If remote removal is pending, DELETE returns 503 `service_not_ready` with `Retry-After: 30`. Retry after that delay; do not treat the error as completed removal.
+
+## Event reference
+
+Signed bodies contain `id`, `event`, `environment`, `created_at` and `data`. They have no REST wrapper or request ID; `/events/{id}` returns the same immutable event inside `{data, request_id}`.
+
+- [customer.verified](/guides/webhooks/event-types/customer-verified)
+- [customer.rejected](/guides/webhooks/event-types/customer-rejected)
+- [customer.action_required](/guides/webhooks/event-types/customer-action-required)
+- [deposit.successful](/guides/webhooks/event-types/deposit-successful)
+- [deposit.failed](/guides/webhooks/event-types/deposit-failed)
+- [payout.documents_required](/guides/webhooks/event-types/payout-documents-required)
+- [payout.in_review](/guides/webhooks/event-types/payout-in-review)
+- [payout.awaiting_execution](/guides/webhooks/event-types/payout-awaiting-execution)
+- [payout.awaiting_provider](/guides/webhooks/event-types/payout-awaiting-provider)
+- [payout.completed](/guides/webhooks/event-types/payout-completed)
+- [payout.collection_failed](/guides/webhooks/event-types/payout-collection-failed)
+- [payout.failed](/guides/webhooks/event-types/payout-failed)
+- [payout.rejected](/guides/webhooks/event-types/payout-rejected)
+- [payout.cancelled](/guides/webhooks/event-types/payout-cancelled)
+- [payout.refunded](/guides/webhooks/event-types/payout-refunded)
+- [payout.returned](/guides/webhooks/event-types/payout-returned)
+- [ping.test](/guides/webhooks/event-types/ping-test)
+
+Delivery history is separate at `/webhook/deliveries`. See [Retries and replay](/guides/webhooks/retries-and-replay).

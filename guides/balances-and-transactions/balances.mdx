@@ -1,103 +1,40 @@
 ---
 title: "Balances"
-mode: wide
-description: "Read the available, reserved and posted amounts in a wallet."
+description: "Read wallet balances for your tenant or customer."
 ---
 
-Read your wallet balances to check available funds and pending reservations.
+Read the wallet's `available`, `reserved` and `posted` amount objects. Each uses the wallet currency and integer minor units.
 
-## Before you start
-
-- Use a sandbox API key with `read`.
-- Use [customer wallets](/api-reference/customers/get-customers-id-wallets) when you need a customer's balance.
-
-## Read your balances
-
-[Get balances](/api-reference/balances/get-balances) returns your wallet balances as an array in `data`.
-
-<CodeGroup>
-
-```bash curl
-curl --fail-with-body 'https://sandbox.rojifi.com/v1/balances' \
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/wallets/wal_example' \
   -H "Authorization: Bearer $ROJIFI_API_KEY"
 ```
 
-```javascript Node.js
-const response = await fetch("https://sandbox.rojifi.com/v1/balances", {
-  headers: {
-    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
-  },
-});
-const body = await response.json();
-if (!response.ok) throw new Error(JSON.stringify(body));
-console.log(body.data);
-```
+A wallet response looks like this:
 
-```python Python
-import os
-import requests
-
-response = requests.get(
-    "https://sandbox.rojifi.com/v1/balances",
-    headers={
-        "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
-    },
-    timeout=30,
-)
-response.raise_for_status()
-print(response.json()["data"])
-```
-
-</CodeGroup>
-
-Example response data (other fields and response metadata omitted):
-
-```json Response
+```json
 {
-  "status": "success",
-  "data": [
-    {
-      "id": "wal_0123456789abcdef0123456789abcdef",
-      "currency": "NGN",
-      "available": {
-        "value": 125000,
-        "currency": "NGN"
-      },
-      "reserved": {
-        "value": 0,
-        "currency": "NGN"
-      },
-      "posted": {
-        "value": 125000,
-        "currency": "NGN"
-      },
-      "status": "active"
+  "data": {
+    "id": "wal_example",
+    "customer_id": null,
+    "currency": "USD",
+    "available": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "reserved": {
+      "value": 0,
+      "currency": "USD"
+    },
+    "posted": {
+      "value": 10000,
+      "currency": "USD"
     }
-  ]
+  },
+  "request_id": "req_example"
 }
 ```
 
-The sample shows one wallet. Each wallet contains these amounts:
+GET `/wallets` lists tenant wallets; `/customers/{id}/wallets` lists customer wallets. See [Wallets and currencies](/guides/wallets-and-deposits/wallets-and-currencies).
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `available` | amount object | Yes | Funds you can spend. |
-| `reserved` | amount object | Yes | Funds set aside for pending activity. |
-| `posted` | amount object | Yes | The sum of available and reserved funds. |
-
-Use `currency` to select the wallet. Save its `id` if you need to retrieve the wallet again.
-
-<Note>
-  Every balance amount uses minor units. For NGN, `value: 125000` means NGN 1,250.00. Use `available` when you check whether an operation has enough funds.
-</Note>
-
-## Next steps
-
-<CardGroup cols={2}>
-  <Card title="Wallets and currencies" icon="arrow-right" href="/guides/wallets-and-deposits/wallets-and-currencies">
-    Find wallet IDs and supported currencies.
-  </Card>
-  <Card title="Transfers" icon="arrow-right" href="/guides/move-money/transfers">
-    Move available funds to a customer.
-  </Card>
-</CardGroup>
+Read balances after a deposit, transfer, swap or payout when you reconcile funds. A pending operation or timeout is not proof of a release or refund.

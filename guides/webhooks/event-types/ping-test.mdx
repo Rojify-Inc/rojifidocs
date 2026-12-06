@@ -1,0 +1,24 @@
+---
+title: "ping.test"
+description: "Handle the ping.test event."
+---
+
+This signed test checks your receiver. It must make no financial change.
+
+## Payload
+
+```json
+{
+  "id": "evt_0123456789abcdef0123456789abcdef",
+  "event": "ping.test",
+  "environment": "sandbox",
+  "created_at": "2026-12-06T12:00:00Z",
+  "data": {
+    "message": "Webhook test event"
+  }
+}
+```
+
+`data.message` contains the test message. POST `/webhook/test` requires an idempotency key and queues this event.
+
+Verify the [signature](/guides/webhooks/verify-signatures), deduplicate the top-level `id` and [process safely](/guides/webhooks/process-webhooks-safely). This immutable snapshot has no delivery fields or REST envelope.
