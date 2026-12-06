@@ -1,138 +1,39 @@
 ---
 title: "Idempotency"
-mode: wide
-description: "Keep retries linked to the original request and result."
+description: "Keep each retry bound to the saved request."
 ---
 
-Use a saved key and request body to retry without creating a second operation.
+Every POST requires `Idempotency-Key`, including uploads, submit, simulation, rotation, test and resend. Save the key and request before sending them.
 
-## Key rules
+Keys contain 1–200 printable ASCII characters after trimming and remain bound to the tenant, environment and route. Never reuse a key for a new operation.
 
-| Rule | Requirement |
+## Retry rules
+
+| Result | Action |
 | --- | --- |
-| Format | After trimming, 1–200 printable ASCII characters. A UUID is a suitable key. Do not include personal data or secrets. |
-| Required | Create and money POST requests, including customer submission, document uploads and webhook creation or replacement. |
-| Optional | Named actions: resend, rotate-secret, test, execute and dashboard validate-bvn. With no key, each call is a new action. Public payout execution remains unavailable. |
-| Scope | Your tenant, environment and route, including resource path parameters. |
-| Retention | Keys are kept permanently. Never reuse a key for a new operation. |
-| Body | Save the body before you send it. Keep field values and list order unchanged for retries. |
-| Uploads | The binding includes file bytes, file name and content type. Retrying requires the same file and fields. |
+| Success | Save the ID; replay returns the original body and status with `Idempotent-Replayed: true`. |
+| 400 `idempotency_key_required` / `idempotency_key_invalid` | Supply a valid key. |
+| 409 `idempotency_key_reused` | Restore the saved body and file. |
+| 409 `request_in_progress` | Wait for `Retry-After`, then retry the same request. |
+| Validation or business 4xx rejection | Correct the rejected request and keep the key. |
+| Uncertain failure | Check the resource before a retry; keep the original key. |
+| 409 `request_outcome_unknown` | Stop automatic retries and contact support. |
 
-PATCH, PUT and DELETE accept the header but do not create a request claim. Their resource update rules still apply. A key does not extend a quote's validity or bypass account checks.
-
-## Required routes
-
-All paths use the sandbox base `https://sandbox.rojifi.com/v1`.
-
-| Method and path | Operation |
-| --- | --- |
-| `POST /customers` | Create a customer. |
-| `POST /beneficiaries` | Create a beneficiary. |
-| `POST /deposit-accounts` | Create a deposit account. |
-| `POST /customers/{id}/deposit-accounts` | Create a customer deposit account. |
-| `POST /customers/{id}/documents` | Upload a customer document. |
-| `POST /customers/{id}/submit` | Submit a customer for review. |
-| `POST /payouts/{id}/documents` | Upload a payout document. |
-| `POST /deposits` | Add sandbox USD prefunds. |
-| `POST /sandbox/deposits/simulate` | Simulate a sandbox deposit. |
-| `POST /deposits/simulate` | Existing simulation alias. |
-| `POST /quotes` | Create a quote. |
-| `POST /swaps/quotes` | Create a swap quote. |
-| `POST /swaps` | Execute a swap. |
-| `POST /transfers` | Create a transfer. |
-| `POST /payouts` | Create a payout. |
-| `POST /webhook` | Create or replace the environment webhook. |
-| `POST /webhooks` | Create a webhook through the deprecated route. |
-
-## Results and errors
-
-| Condition | Result | Action |
-| --- | --- | --- |
-| Same key and body after success | Original saved body and original HTTP status, with `Idempotent-Replayed: true`. | Save the resource ID. A later resource change does not change this replay. |
-| Same key with a different body or file | HTTP 409 `idempotency_key_reused`. | Restore the saved request. |
-| Missing key | HTTP 400 `idempotency_key_required`. | Save a key before the first valid submission. |
-| Invalid key | HTTP 400 `idempotency_key_invalid`. | Use 1–200 printable ASCII characters. |
-| Concurrent request | Money and atomic create routes wait up to 30 seconds for the first result. External operations can respond immediately with HTTP 409 `request_in_progress`. | If still in progress, respect `Retry-After: 1` and retry the same request. |
-| Validation or business HTTP 4xx rejection | No result is stored for that attempt. | Correct the rejected request and retry with the same key. |
-| Uncertain HTTP 5xx or interrupted request | The claim stays held because an effect may have occurred. | Check the resource. Do not start a new operation. |
-| Held request older than five minutes | HTTP 409 `request_outcome_unknown`, without `Retry-After`. | Stop automatic retries. Check the resource or contact support. |
-
-Payout creation and its replay both return **HTTP 201**. Customer and beneficiary creation also replay HTTP 201. Quotes, swaps and transfers retain their original HTTP 200. Use the replay header to identify a replay.
+Keep file bytes, name, content type and multipart fields unchanged for upload retries. PATCH and DELETE follow their resource rules and do not create a POST request claim.
 
 ## Payout references
 
-A payout also requires your unique `reference`. Keep one reference per payment, unique within your tenant and environment. The same reference and body return the first payout, even with a different key. A different body for that reference returns HTTP 409 `reference_already_used`. A changed body for an existing key can return `idempotency_key_reused` first.
+Each payout needs a unique `reference` and a `quote_id`. A reference is permanent within your account and environment; a conflicting request returns `reference_already_used`.
 
-<Warning>
-Never retry an uncertain payment with a new key. Check [List payouts](/api-reference/payouts/get-payouts) with `?reference=order-001`, then [Get payout](/api-reference/payouts/get-payouts-id). A timeout or HTTP 5xx does not prove that the payment failed.
-</Warning>
+Do not create a second payment to resolve uncertainty. Find the first with `GET /payouts?reference=order-001` or its saved `txn_` ID.
 
-## Retry a saved request
-
-<Steps>
-  <Step title="Save before sending">
-    Follow [Payouts](/guides/move-money/payouts). Save the complete request, including `reference`, as `payout.json`. Save its key as `IDEMPOTENCY_KEY` with your payment record.
-  </Step>
-  <Step title="Check the result">
-    For a network timeout, check the resource first. If you retry, use the same key and body. For `request_in_progress`, wait at least the `Retry-After` delay. For a validation or business rejection, correct the request and keep the key.
-  </Step>
-  <Step title="Stop on an unknown outcome">
-    Do not automatically retry an uncertain HTTP 5xx. Check the resource and contact support if needed. Stop on `request_outcome_unknown`; never change the key to bypass the hold.
-  </Step>
-</Steps>
-
-These examples send one retry of the saved request. They do not start a retry loop.
-
-<CodeGroup>
-
-```bash curl
+```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
-  -H "Idempotency-Key: $IDEMPOTENCY_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: payout-order-001' \
   -H 'Content-Type: application/json' \
-  --data-binary @payout.json
+  --data '{"quote_id":"qte_example","reference":"order-001"}'
 ```
 
-```javascript Node.js
-import { readFile } from "node:fs/promises";
-
-const response = await fetch("https://sandbox.rojifi.com/v1/payouts", {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
-    "Idempotency-Key": process.env.IDEMPOTENCY_KEY,
-    "Content-Type": "application/json",
-  },
-  body: await readFile("payout.json", "utf8"),
-});
-console.log(response.status, await response.json());
-```
-
-```python Python
-import os
-import requests
-
-with open("payout.json", "rb") as saved:
-    response = requests.post(
-        "https://sandbox.rojifi.com/v1/payouts",
-        headers={
-            "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
-            "Idempotency-Key": os.environ["IDEMPOTENCY_KEY"],
-            "Content-Type": "application/json",
-        },
-        data=saved.read(),
-        timeout=30,
-    )
-print(response.status_code, response.json())
-```
-
-</CodeGroup>
-
-A successful replay returns HTTP 201 and `Idempotent-Replayed: true`, with the original payout response.
-
-## Next steps
-
-<CardGroup cols={2}>
-  <Card title="Payouts" href="/guides/move-money/payouts">Create and track a payout.</Card>
-  <Card title="Errors and rate limits" href="/guides/core-concepts/errors-and-rate-limits">Handle error codes and retry delays.</Card>
-</CardGroup>
+Payout creation and successful replay return HTTP 201. The saved response can be older than the current resource; use GET for its current state.

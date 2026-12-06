@@ -1,148 +1,38 @@
 ---
 title: "Create a customer"
-mode: wide
-description: "Create a business or individual customer in the sandbox."
+description: "Create a typed profile and save its customer ID."
 ---
 
-Register a customer and save its ID for onboarding and payments. Business creation is available by default. Individual creation requires Rojifi to enable it for your account.
+Use `customers:write` and an [Idempotency-Key](/guides/core-concepts/idempotency). Send `reference`, `type`, `email` and the matching `profile`.
 
-## Before you start
-
-- Use a sandbox API key with `customers:write`.
-- Choose your own customer `reference`.
-- Prepare a business email, company name and registration number.
-
-## Register the business
-
-<Steps>
-  <Step title="Send customer details">
-    Call [Create customer](/api-reference/customers/post-customers) with the fields below and a unique request key.
-  </Step>
-  <Step title="Save the returned ID">
-    Save `data.id` as `CUSTOMER_ID`. Keep `data.reference` to connect the customer to your own record.
-  </Step>
-  <Step title="Complete onboarding">
-    Add the remaining profile details and documents before you submit for review.
-  </Step>
-</Steps>
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `reference` | string | Yes | Your customer reference. |
-| `email` | string | Yes | Business email address. |
-| `profile.company_name` | string | Yes | Registered company name. |
-| `profile.registration_number` | string | Yes | Company registration number. |
-| `type` | string | No | `BUSINESS` (default) or `INDIVIDUAL` when enabled. |
-
-
-<CodeGroup>
-
-```bash curl
-curl --fail-with-body "https://sandbox.rojifi.com/v1/customers" \
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/customers' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
-  -H 'Idempotency-Key: create-customer-001' \
+  --request POST \
+  -H 'Idempotency-Key: customer-001' \
   -H 'Content-Type: application/json' \
-  --data @- <<JSON
-{
-  "reference": "customer-001",
-  "email": "alex@example.com",
-  "profile": {
-    "company_name": "Example Business",
-    "registration_number": "EXAMPLE-001"
-  }
-}
-JSON
+  --data '{"reference":"buyer-001","type":"business","email":"finance@example.com","profile":{"registration":{"company_name":"Example Trading Ltd","number":"RC123456"}}}'
 ```
 
-```javascript Node.js
-const response = await fetch(`https://sandbox.rojifi.com/v1/customers`, {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
-    "Idempotency-Key": "create-customer-001",
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    "reference": "customer-001",
-    "email": "alex@example.com",
-    "profile": {
-      "company_name": "Example Business",
-      "registration_number": "EXAMPLE-001"
-    }
-  }),
-});
-const body = await response.json();
-if (!response.ok) throw new Error(JSON.stringify(body));
-console.log(body.data);
-```
+Save `data.id` as the Rojifi customer ID and `data.reference` as your customer reference. These are the only customer identity fields.
 
-```python Python
-import os
-import requests
+## Profiles
 
-response = requests.post(
-    f"https://sandbox.rojifi.com/v1/customers",
-    headers={
-        "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
-        "Idempotency-Key": "create-customer-001",
-    },
-    json={"reference": "customer-001", "email": "alex@example.com", "profile": {"company_name": "Example Business", "registration_number": "EXAMPLE-001"}},
-    timeout=30,
-)
-response.raise_for_status()
-print(response.json()["data"])
-```
+| Type | Create fields | Further evidence |
+| --- | --- | --- |
+| `business` | `profile.registration.company_name` and `.number`. | Registration, addresses, financial activity and directors. |
+| `individual` | `profile.name.first_name` and `.last_name`. | Identity, address, tax and employment when required. |
 
-</CodeGroup>
+Check environment support before individual onboarding. A disabled capability returns 422 `individual_customers_not_supported`.
 
-Response example (other response metadata omitted):
+Use lowercase enum values and dates in `YYYY-MM-DD`. Financial declarations use amount objects with explicit currency and minor units.
 
-```json
-{
-  "status": "success",
-  "message": "Customer registered successfully",
-  "data": {
-    "id": "roji_cust_692484e3632f7ac928701da4",
-    "reference": "customer-001",
-    "type": "BUSINESS",
-    "email": "alex@example.com",
-    "profile": {
-      "company_name": "Example Business",
-      "registration_number": "EXAMPLE-001"
-    },
-    "checker_status": "not_linked",
-    "onboarding_status": "pending"
-  }
-}
-```
+## Update and review
 
-The response excerpt omits aliases, documents, dates and `onboarding_missing`. Send your own customer reference as `reference` and read it as `data.reference` on customer responses. [List customer wallets](/api-reference/customers/get-customers-id-wallets) returns that value as `data.external_reference`; its `customer_id` and `customer_reference` identify the Rojifi customer. Use [Get customer](/api-reference/customers/get-customers-id) or [List customers](/api-reference/customers/get-customers) to read the public view.
+PATCH `/customers/{id}` with changed `email`, `phone` or profile leaves. A supplied directors array replaces the saved list: preserve each existing director's `dir_` ID and omit the ID for a new director.
 
-## Register an individual
+Reference and type are immutable. Nulls and empty strings do not clear fields; edits during review or to approved profiles can return 409.
 
-When individual customers are enabled, call the same endpoint with `type: "INDIVIDUAL"`, your `reference`, an email and `profile.first_name` and `profile.last_name`.
+Read `status`, `review.status` and `verification.status` separately. Account status is `active` or `deactivated`; review approval alone does not permit money movement.
 
-```json
-{
-  "type": "INDIVIDUAL",
-  "reference": "individual-001",
-  "email": "alex@example.com",
-  "profile": {
-    "first_name": "Alex",
-    "last_name": "Example"
-  }
-}
-```
-
-Save the returned ID, then [complete the profile and upload identity documents](/guides/customers/documents-and-review). Creating a record does not approve it for payments.
-
-<Note>
-  If individual creation is not enabled, it returns HTTP 422 `individual_customers_not_supported`. Individual submission can return `individual_onboarding_not_supported` when that flow is unavailable. Contact Rojifi before you build an individual onboarding flow.
-</Note>
-
-## Next steps
-
-<CardGroup cols={2}>
-  <Card title="Documents and review" icon="arrow-right" href="/guides/customers/documents-and-review">Complete the profile and submit it.</Card>
-  <Card title="IDs and amounts" icon="arrow-right" href="/guides/core-concepts/ids-and-amounts">Keep returned IDs and your references.</Card>
-</CardGroup>
+Continue with [Documents and review](/guides/customers/documents-and-review).

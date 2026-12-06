@@ -1,338 +1,67 @@
 ---
 title: "Payouts"
-mode: wide
-description: "Create a China payout from a quote and track its result."
+description: "Create a payout from a quote and track its public status."
 ---
 
-Use a quote to create a payout and track it through review and payment.
+Prepare an eligible customer, ready beneficiary and enough available USD for the principal plus fee. Follow [Pay a receiver in China](/guides/move-money/pay-a-receiver-in-china) for the full flow.
 
-## Before you start
+## Create a payout
 
-- Use a sandbox API key with `money:write` to create payouts and upload documents. Use `read` to track them.
-- Prepare an approved customer with enough available USD funds for the principal and fee.
-- Save a CNY beneficiary in China for that customer. Use [Create beneficiary](/api-reference/beneficiaries/post-beneficiaries).
-- Enable a webhook endpoint and [verify webhook signatures](/guides/webhooks/verify-signatures).
-
-<Note>
-  New China payouts are available only to tenants in the sandbox pilot. Outside the pilot, new requests return HTTP 403 `china_payout_not_available` before funds are reserved. Your account needs corridor access and a configured price. Check [List currencies](/api-reference/currencies/get-currencies). This corridor uses USD source funds, CNY pricing and USD delivery.
-</Note>
-
-## Create and track a payout
-
-<Steps>
-  <Step title="Request a quote">
-
-    Use [Create a payout quote](/api-reference/quotes/post-quotes) with a separate `Idempotency-Key` for the quote request.
-
-    | Field | Type | Required | Description |
-    | --- | --- | --- | --- |
-    | `purpose` | string | Yes | Use `payout`. |
-    | `source_currency` | string | Yes | Use `USD`. |
-    | `target_currency` | string | Yes | Use `CNY`. |
-    | `amount` | object | Yes | Source amount in minor units, for example `{ value: 10000, currency: "USD" }`. |
-    | `customer_id` | string | For this flow | The customer who funds the payout. |
-    | `beneficiary_id` | string | For this flow | The saved beneficiary for this payout. |
-
-    Save the quote `id` and use it before `expires_at`. The quote's `target_amount` and `price_amount` show the CNY price. `delivery_amount` shows the USD principal. `exchange_rate` is CNY per USD; `fee` is separate in USD.
-
-  </Step>
-  <Step title="Create the payout">
-
-    Send [Create payout](/api-reference/payouts/post-payouts) with a stable `Idempotency-Key` and your unique `reference`.
-
-    | Field | Type | Required | Description |
-    | --- | --- | --- | --- |
-    | `Idempotency-Key` | header string | Yes | Keep the same key for retries of this request. |
-    | `reference` | string | Yes | Your payout ID, unique in your account and environment. Use 1–100 characters: letters, digits, `.`, `_`, `:` or `-`. Spaces at each end are removed. |
-    | `customer_id` | string | Yes | The same customer as the quote. |
-    | `quote_id` | string | Yes | The unexpired quote ID. |
-    | `beneficiary_id` | string | For this flow | The same saved beneficiary as the quote. |
-    | `purpose_code` | string | Yes | `PAYMENT_FOR_PHYSICAL_GOODS` or `OTHER`. |
-    | `source.currency` | string | Yes | Use `USD`. |
-    | `source.amount` | number | Yes | Quoted source principal in major units, before fees. |
-
-    The examples below use a quote for USD 100.00. Set `CUSTOMER_ID`, `QUOTE_ID` and `BENEFICIARY_ID` to your returned IDs. Save the key and reference with your payment record.
-
-<CodeGroup>
-
-```bash curl
+```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
   -H 'Idempotency-Key: payout-order-001' \
   -H 'Content-Type: application/json' \
-  --data @- <<JSON
-{
-  "reference": "order-001",
-  "customer_id": "$CUSTOMER_ID",
-  "quote_id": "$QUOTE_ID",
-  "beneficiary_id": "$BENEFICIARY_ID",
-  "purpose_code": "PAYMENT_FOR_PHYSICAL_GOODS",
-  "source": {
-    "currency": "USD",
-    "amount": 100
-  }
-}
-JSON
+  --data '{"quote_id":"qte_example","reference":"order-001"}'
 ```
 
-```javascript Node.js
-const response = await fetch("https://sandbox.rojifi.com/v1/payouts", {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
-    "Idempotency-Key": "payout-order-001",
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    reference: "order-001",
-    customer_id: process.env.CUSTOMER_ID,
-    quote_id: process.env.QUOTE_ID,
-    beneficiary_id: process.env.BENEFICIARY_ID,
-    purpose_code: "PAYMENT_FOR_PHYSICAL_GOODS",
-    source: { currency: "USD", amount: 100 },
-  }),
-});
-const body = await response.json();
-if (!response.ok) throw new Error(JSON.stringify(body));
-console.log(body.data.id);
-```
+Send only `quote_id` and `reference`. The saved quote supplies the customer, receiver, purpose, amounts, rate and fee.
 
-```python Python
-import os
-import requests
+HTTP 201 returns `{data: Payout, request_id}`. Save `data.id` (`txn_`) and use `/payouts/{id}` or `/payouts?reference=order-001` to track it.
 
-response = requests.post(
-    "https://sandbox.rojifi.com/v1/payouts",
-    headers={
-        "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
-        "Idempotency-Key": "payout-order-001",
-    },
-    json={
-        "reference": "order-001",
-        "customer_id": os.environ["CUSTOMER_ID"],
-        "quote_id": os.environ["QUOTE_ID"],
-        "beneficiary_id": os.environ["BENEFICIARY_ID"],
-        "purpose_code": "PAYMENT_FOR_PHYSICAL_GOODS",
-        "source": {"currency": "USD", "amount": 100},
-    },
-    timeout=30,
-)
-response.raise_for_status()
-print(response.json()["data"]["id"])
-```
+The response uses `funding_amount` (USD), `pricing_amount` (CNY), `delivery_amount` (USD), `fee` and `exchange_rate`. A create response does not prove payment completion.
 
-```php PHP
-<?php
-$curl = curl_init('https://sandbox.rojifi.com/v1/payouts');
-curl_setopt_array($curl, [
-    CURLOPT_POST => true,
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_TIMEOUT => 30,
-    CURLOPT_HTTPHEADER => [
-        'Authorization: Bearer ' . getenv('ROJIFI_API_KEY'),
-        'Idempotency-Key: payout-order-001',
-        'Content-Type: application/json',
-    ],
-    CURLOPT_POSTFIELDS => json_encode([
-        'reference' => 'order-001',
-        'customer_id' => getenv('CUSTOMER_ID'),
-        'quote_id' => getenv('QUOTE_ID'),
-        'beneficiary_id' => getenv('BENEFICIARY_ID'),
-        'purpose_code' => 'PAYMENT_FOR_PHYSICAL_GOODS',
-        'source' => ['currency' => 'USD', 'amount' => 100],
-    ], JSON_THROW_ON_ERROR),
-]);
-$result = curl_exec($curl);
-$status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-$error = curl_error($curl);
-curl_close($curl);
-if ($result === false) throw new RuntimeException($error);
-if ($status >= 400) throw new RuntimeException($result);
-$body = json_decode($result, true, 512, JSON_THROW_ON_ERROR);
-echo $body['data']['id'];
-```
+## Upload documents
 
-</CodeGroup>
+When status is `documents_required`, POST multipart `file` and `document_type: invoice` or `contract` to `/payouts/{id}/documents`. PDF, JPEG and PNG files must be nonempty and at most 10,000,000 bytes.
 
-    Example response data (other response metadata omitted):
-
-```json Response
-{
-  "status": "success",
-  "data": {
-    "id": "txn_692484e3632f7ac928701da4",
-    "reference": "order-001",
-    "status": "documents_required",
-    "source_amount": { "value": 10000, "currency": "USD" },
-    "fee": { "value": 175, "currency": "USD" },
-    "target_amount": { "value": 72350, "currency": "CNY" },
-    "exchange_rate": "7.235",
-    "delivery_amount": { "value": 10000, "currency": "USD" },
-    "purpose_code": "PAYMENT_FOR_PHYSICAL_GOODS",
-    "documents": [],
-    "created_at": "2026-12-05T12:00:00.000Z"
-  },
-  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
-}
-```
-
-    A new payout returns HTTP 201 and reserves the principal plus the fee. The same reference and body return the first payout with HTTP 201. A different body with that reference returns HTTP 409 `reference_already_used`.
-
-    You can also use inline `destination` bank details instead of `beneficiary_id`. They must match the quote. See the API Reference for that request shape.
-
-  </Step>
-  <Step title="Track the result">
-
-    Save `data.id`. Use signed webhook events or [Get payout](/api-reference/payouts/get-payouts-id) to update your payment record.
-
-    | Field | Type | Required | Description |
-    | --- | --- | --- | --- |
-    | GET path `id` | string | Yes, for GET | The returned `txn_` payout ID. |
-    | Event `id` | string | Yes, in events | The `evt_` ID; use it to detect duplicate events. |
-    | Event `event` | string | Yes, in events | The event name, such as `payout.completed`. |
-    | Event `data.id` | string | Yes, in payout events | The payout ID. |
-    | Event `data.reference` | string or null | Yes, in payout events | Your payment reference. Older payouts can return null. |
-    | Event `data.status` | string | Yes, in payout events | The status when the event occurred. |
-
-    The event envelope is `{ id, event, environment, created_at, data }`. If you lose the create response, use [List payouts](/api-reference/payouts/get-payouts) with `?reference=order-001` to find the payout. Execution requires Rojifi Operations. A successful create response does not mean the payout is complete.
-
-  </Step>
-</Steps>
-
-<Warning>
-  Never create a second payout to resolve an uncertain result. Retry the original request with the same key, reference and body, or retrieve the payout. A timeout does not prove that the request failed.
-</Warning>
-
-## Check beneficiary readiness
-
-Send the funding customer's `customer_id` and the receiver's address when you create the beneficiary. Rojifi schedules registration after it saves the details. Read `china_payout_ready` and `china_payout_issue` with [Get beneficiary](/api-reference/beneficiaries/get-beneficiaries-id).
-
-| Issue | Action |
-| --- | --- |
-| `ADDRESS_REQUIRED` | Update the street address, city and postal code. Set `address.country` to `CN`. |
-| `NO_CHECKER_CUSTOMER` | Complete the linked customer's setup for China payouts. |
-| `registration_unconfirmed` | Registration is not confirmed. Read the beneficiary again before you create a payout. |
-
-## Supply payout documents
-
-Use [Upload a payout document](/api-reference/payouts/post-payouts-id-documents) when the payout is `documents_required` or `in_review`. Save a separate `Idempotency-Key` for each upload. Retries must use the same key, file bytes, name, type and fields. Send multipart data with these fields:
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `document_type` | string | Yes | `INVOICE` or `CONTRACT`. |
-| `file` | binary file | Yes | PDF, JPEG or PNG; at most 10,000,000 bytes. |
-
-The upload returns `confirmed` when receipt of the file is confirmed. An `unknown` result is the saved result for that key. Check the payout before you start a separate upload attempt with a new key. Retrying the same key returns the original result. Five unconfirmed attempts in 24 hours block more attempts until the limit clears. A confirmed upload does not mean the payout is complete.
-
-
-<CodeGroup>
-
-```bash curl
-curl --fail-with-body "https://sandbox.rojifi.com/v1/payouts/${PAYOUT_ID}/documents" \
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts/txn_example/documents' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
-  -H 'Idempotency-Key: payout-document-001' \
-  -F 'document_type=INVOICE' \
+  -H 'Idempotency-Key: invoice-001' \
+  -F 'document_type=invoice' \
   -F 'file=@invoice.pdf;type=application/pdf'
 ```
 
-```javascript Node.js
-import { readFile } from "node:fs/promises";
+HTTP 201 returns a single payout document with a `doc_` ID. `confirmed` records accepted evidence; `unknown` is not proof of acceptance and requires a payout check before another attempt.
 
-const form = new FormData();
-form.set("document_type", "INVOICE");
-form.set("file", new Blob([await readFile("invoice.pdf")], { type: "application/pdf" }), "invoice.pdf");
-const response = await fetch(`https://sandbox.rojifi.com/v1/payouts/${process.env.PAYOUT_ID}/documents`, {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
-    "Idempotency-Key": "payout-document-001",
-  },
-  body: form,
-});
-console.log(response.status, await response.json());
-```
+## Statuses and events
 
-```python Python
-import os
-import requests
+Each payout event is `payout.` plus its public status. States without an event still appear on GET and list filters.
 
-with open("invoice.pdf", "rb") as document:
-    response = requests.post(
-        f"https://sandbox.rojifi.com/v1/payouts/{os.environ['PAYOUT_ID']}/documents",
-        headers={
-            "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
-            "Idempotency-Key": "payout-document-001",
-        },
-        data={"document_type": "INVOICE"},
-        files={"file": ("invoice.pdf", document, "application/pdf")},
-        timeout=30,
-    )
-print(response.status_code, response.json())
-```
+| Status | Meaning | Event |
+| --- | --- | --- |
+| `documents_required` | Upload the required evidence. | `payout.documents_required` |
+| `in_review` | Evidence is in review. | `payout.in_review` |
+| `awaiting_execution` | Collection is confirmed; execution is waiting. | `payout.awaiting_execution` |
+| `awaiting_provider` | Wait for the external result. | `payout.awaiting_provider` |
+| `completed` | Payment completed; a later return is possible. | `payout.completed` |
+| `failed` | Payment definitively failed. | `payout.failed` |
+| `rejected` | Review rejected the payment. | `payout.rejected` |
+| `cancelled` | Payment was cancelled. | `payout.cancelled` |
+| `held` | Rojifi must resolve a hold. | None |
+| `collection_failed` | Collection definitively failed. | `payout.collection_failed` |
+| `collection_unknown` | Collection outcome is uncertain. | None |
+| `reconciliation_required` | Rojifi must reconcile evidence. | None |
+| `refunded` | A reservation refund was confirmed. | `payout.refunded` |
+| `returned` | A settled payment return was confirmed. | `payout.returned` |
+| `reversed` | A legacy reversal is recorded. | None |
 
-```php PHP
-<?php
-$payoutId = getenv('PAYOUT_ID');
-$curl = curl_init("https://sandbox.rojifi.com/v1/payouts/{$payoutId}/documents");
-curl_setopt_array($curl, [
-    CURLOPT_POST => true,
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => [
-        'Authorization: Bearer ' . getenv('ROJIFI_API_KEY'),
-        'Idempotency-Key: payout-document-001',
-    ],
-    CURLOPT_POSTFIELDS => [
-        'document_type' => 'INVOICE',
-        'file' => new CURLFile('invoice.pdf', 'application/pdf', 'invoice.pdf'),
-    ],
-]);
-$result = curl_exec($curl);
-$status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-curl_close($curl);
-if ($result === false || $status >= 400) throw new RuntimeException('Request failed');
-print_r(json_decode($result, true, 512, JSON_THROW_ON_ERROR));
-```
+Keep collection failure, uncertain collection, refund and settled return as separate facts. Do not retry an uncertain payment with a new key or treat a held state as failure.
 
-</CodeGroup>
+A return can follow completion; reconcile the confirmed returned amount when present. There is no public execute, cancellation or refund operation.
 
-Let your client set the multipart content type and boundary. Read the returned payout's `documents` to check the upload status.
+## Receipt
 
-## Payout statuses
-
-Only the events below are public payout webhook events. Some intermediate states have no webhook. Rejection sends only `payout.rejected`, with `status: rejected`; it does not also send `payout.cancelled`.
-
-| Status | Meaning | Final? | Webhook event |
-| --- | --- | --- | --- |
-| `documents_required` | Supply the required documents or purpose. | No | `payout.documents_required` |
-| `in_review` | Documents and purpose are ready for review. | No | `payout.in_review` |
-| `collection_pending` | Collection is pending on an older payout. The list filter also includes document and review states. | No | None |
-| `collection_unknown` | Collection has an uncertain result. | No | None |
-| `collection_failed` | Collection failed. Read the payout and balance. | Yes, collection stopped | `payout.failed` |
-| `awaiting_execution` | Collection is confirmed; Operations must execute. | No | `payout.awaiting_execution` |
-| `executing` | Execution is in progress. | No | None |
-| `awaiting_provider` | Rojifi is waiting for the provider result. | No | `payout.awaiting_provider` |
-| `held` | Rojifi must resolve a hold. | No | None |
-| `reconciliation_required` | Rojifi must check conflicting or incomplete evidence. | No | None |
-| `completed` | The payout completed. A later return is possible. | Yes, payment complete | `payout.completed` |
-| `failed` | Execution failed, or a reservation refund was recorded. | Yes, payment stopped | `payout.failed` or `payout.refunded` |
-| `rejected` | Review rejected the payout and released the reservation. | Yes | `payout.rejected` |
-| `cancelled` | Rojifi cancelled the payout. | Yes | `payout.cancelled` |
-| `returned` / `reversed` (event status) | Rojifi recorded a return or reversal. Check the credited balance. | Yes, return recorded | `payout.reversed` |
-
-A reservation refund releases the original reservation. A settled return posts a linked credit and leaves the original payout status unchanged. Read `data.status` in the reversal event and check the wallet balance. Rojifi handles refund and return initiation.
-
-A completed payout can have a [PDF receipt](/api-reference/payouts/get-payouts-id-receipt).
-
-## Next steps
-
-<CardGroup cols={3}>
-  <Card title="Idempotency" icon="rotate" href="/guides/core-concepts/idempotency">
-    Keep retries linked to the first request.
-  </Card>
-  <Card title="Webhooks" icon="webhook" href="/guides/webhooks/set-up-webhooks">
-    Receive and verify payout events.
-  </Card>
-  <Card title="Errors" icon="triangle-exclamation" href="/guides/core-concepts/errors-and-rate-limits">
-    Read error codes and retry rules.
-  </Card>
-</CardGroup>
+GET `/payouts/{id}/receipt` returns `application/pdf` when ready, or 409 `receipt_not_ready`. See [Transactions and receipts](/guides/balances-and-transactions/transactions-and-receipts).

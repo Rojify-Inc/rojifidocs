@@ -1,126 +1,31 @@
 ---
 title: "Pagination"
-mode: wide
-description: "Read response envelopes and request the next page of a list."
+description: "Read cursor pages until next_cursor is null."
 ---
 
-Use a cursor to read the next page without changing your list filters.
+List requests accept `limit` from 1 to 100 (default 20) and an opaque `cursor`. Use only the filters listed for that operation.
 
-## Before you start
-
-Use a key with `read` for resource lists or `events:read` for the event log.
-
-## Read each page
-
-<Steps>
-  <Step title="Request the first page">
-    Send `limit` and your filters. Omit `cursor` on the first request.
-  </Step>
-  <Step title="Save the next cursor">
-    If `has_more` is `true`, use the returned `next_cursor` as `cursor` on the next request. Keep the same filters.
-  </Step>
-  <Step title="Stop at the last page">
-    Stop when `has_more` is `false`. Its `next_cursor` is `null`.
-  </Step>
-</Steps>
-
-| Parameter | Type | Required | Description |
-| --- | --- | --- | --- |
-| `limit` | integer | No | 1–100 results. Default: 20. |
-| `cursor` | string | After the first page | The exact `next_cursor` from your last response. |
-
-
-<CodeGroup>
-
-```bash curl
-curl --fail-with-body "https://sandbox.rojifi.com/v1/customers?limit=20" \
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts?limit=20&reference=order-001' \
   -H "Authorization: Bearer $ROJIFI_API_KEY"
 ```
 
-```javascript Node.js
-const response = await fetch(`https://sandbox.rojifi.com/v1/customers?limit=20`, {
-  headers: {
-    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
-  },
-});
-const body = await response.json();
-if (!response.ok) throw new Error(JSON.stringify(body));
-console.log(body.data);
-```
-
-```python Python
-import os
-import requests
-
-response = requests.get(
-    f"https://sandbox.rojifi.com/v1/customers?limit=20",
-    headers={
-        "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
-    },
-    timeout=30,
-)
-response.raise_for_status()
-print(response.json()["data"])
-```
-
-</CodeGroup>
-
-Response example (other response metadata omitted):
+An empty final page looks like this:
 
 ```json
 {
-  "status": "success",
-  "message": "Customers retrieved successfully",
-  "data": {
-    "customers": [],
-    "pagination": {
-      "limit": 20,
-      "has_more": false,
-      "next_cursor": null,
-      "previous_cursor": null,
-      "total": 0
-    }
-  }
+  "data": [],
+  "pagination": {
+    "next_cursor": null
+  },
+  "request_id": "req_example"
 }
 ```
 
-This example is an empty final page. Results are newest first, with a fixed order for equal creation times.
+Pass a non-null `pagination.next_cursor` as the next request's `cursor`, with the same filters. Stop when it is null.
 
-| Pagination field | Meaning |
-| --- | --- |
-| `limit` | Maximum page size. |
-| `has_more` | Whether another page is available. |
-| `next_cursor` | Cursor for the next page, or `null`. |
-| `previous_cursor` | Always `null`. Pages move forward only. |
-| `total` | All results that match the filters, where supplied. |
+Records sort by creation time descending, then ID descending; wallets sort by ID descending. Cursors are bound to your tenant, environment, resource and filters.
 
-<Note>
-  Send `cursor`, not `page`. Invalid values return HTTP 400: `page_not_supported`, `invalid_limit` or `invalid_cursor`.
-</Note>
+Unknown query names are rejected. `page` returns `page_not_supported`.
 
-## Find list results
-
-Most lists put the cursor fields in `data.pagination`.
-
-| List | Results field |
-| --- | --- |
-| [List customers](/api-reference/customers/get-customers) | `customers` |
-| [List beneficiaries](/api-reference/beneficiaries/get-beneficiaries) | `items` |
-| [List deposits](/api-reference/deposits/get-deposits) | `deposits` |
-| [List deposit accounts](/api-reference/deposit-accounts/get-deposit-accounts) and [List customer deposit accounts](/api-reference/customers/get-customers-id-deposit-accounts) | `deposit_accounts` |
-| [List wallets](/api-reference/wallets/get-wallets) and [List customer wallets](/api-reference/customers/get-customers-id-wallets) | `wallets` |
-| [List swaps](/api-reference/swaps/get-swaps) and [List transfers](/api-reference/transfers/get-transfers) | `items` |
-| [List payouts](/api-reference/payouts/get-payouts) | `payouts` |
-| [List transactions](/api-reference/transactions/get-transactions) | `payouts` |
-
-
-[List events](/api-reference/events/get-events) returns results in `data` and cursors in `meta.pagination`. It has no `total`.
-
-[List balances](/api-reference/balances/get-balances) and [List currencies](/api-reference/currencies/get-currencies) return all results at once, with no pages.
-
-## Next steps
-
-<CardGroup cols={2}>
-  <Card title="Errors and rate limits" icon="arrow-right" href="/guides/core-concepts/errors-and-rate-limits">Handle invalid cursors and rate limits.</Card>
-  <Card title="Create a customer" icon="arrow-right" href="/guides/customers/create-a-customer">Add a customer before you list it.</Card>
-</CardGroup>
+Deposit and deposit-account lists accept `owner=tenant` or `owner=customer`. Omit it to list both; `customer_id` implies customer ownership and cannot be combined with `owner=tenant`.

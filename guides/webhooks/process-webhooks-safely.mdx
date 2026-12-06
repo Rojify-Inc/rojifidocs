@@ -21,12 +21,12 @@ A valid signature does not mean that an event is new or that its snapshot is cur
 <Steps>
   <Step title="Verify the raw request">
 
-[Verify the signature](/guides/webhooks/verify-signatures) before you parse JSON. Use a constant-time comparison. The samples use a five-minute timestamp tolerance as your receiver policy. Keep both secrets until the rotation `overlap_until` time; then remove the previous secret.
+[Verify the signature](/guides/webhooks/verify-signatures) before you parse JSON. Use a constant-time comparison. The samples use a five-minute timestamp tolerance as your receiver policy. Keep both secrets until the rotation `previous_secret_expires_at` time; then remove the previous secret.
 
   </Step>
   <Step title="Save to a durable queue and return 2xx">
 
-Commit the event to your inbox, then return HTTP 200. If the save fails, return a failure so Rojifi can retry. A duplicate also returns 200. The legacy worker allows eight seconds for the whole attempt. Return well before that limit.
+Commit the event to your inbox, then return HTTP 200. If the save fails, return a failure so Rojifi can retry. A duplicate also returns 200. The delivery worker allows eight seconds for the whole attempt. Return well before that limit.
 
 Queue slow work, such as resource reads, email and other system calls. A 3xx redirect is a delivery failure. Exempt only this signed receiver route from browser CSRF checks; retain signature verification.
 
@@ -37,9 +37,9 @@ Your queue worker reads [Get payout](/api-reference/payouts/get-payouts-id) or [
 
 | Resource | Compare with your saved record |
 | --- | --- |
-| Payout | ID, merchant `reference`, current `status`, `source_amount.value` and `source_amount.currency`. The event calls the source principal `amount`. |
-| Deposit | ID, current `status`, `amount.value`, `amount.currency` and `customer`. Compare `bank_reference` when available. Deposits have no merchant payout `reference`. |
-| Customer | ID, merchant `reference`, `review_status` and `verification_status`. Read the customer before you grant access. |
+| Payout | ID, `reference`, `status`, `funding_amount`, `pricing_amount` and `delivery_amount`. |
+| Deposit | ID, `status`, `amount`, `customer_id`, `deposit_account_id` and optional `bank_reference`. |
+| Customer | ID, `reference`, `review.status` and `verification.status`. Read before granting access. |
 
 Use the retrieved record to decide the change. Send mismatches for review. Do not assume that every final status means success.
 
@@ -64,29 +64,28 @@ Use [List payouts](/api-reference/payouts/get-payouts) and [List deposits](/api-
 
 ## Event names and resource outcomes
 
-The event name is not always the resource status. Use this table when you design your transitions.
+Payout event suffixes match their public status. Deposits and customers use the mappings below.
 
-| Event | Snapshot field and value | Action |
-| --- | --- | --- |
-| `payout.documents_required` | `status: documents_required` | Upload documents. This is not a final outcome. |
-| `payout.in_review` | `status: in_review` | Wait for review. |
-| `payout.awaiting_execution` | `status: awaiting_execution` | Wait for execution. |
-| `payout.awaiting_provider` | `status: awaiting_provider` | Wait for a provider result; do not record completion. |
-| `payout.completed` | `status: completed` | Record completion after verification. A later return is possible. |
-| `payout.failed` | `status: failed` or `collection_failed` | Record failure; do not create an automatic replacement payment. |
-| `payout.rejected` | `status: rejected` | Record rejection and check returned funds. |
-| `payout.cancelled` | `status: cancelled` | Record cancellation. |
-| `payout.refunded` | `status: failed` | Record the refund outcome once. |
-| `payout.reversed` | `status: returned` | Record the return once. The original payout read status can stay unchanged. |
-| `deposit.successful` | `status: completed` | Verify before you credit value. |
-| `deposit.failed` | `status: failed` | Do not credit value. |
-| `customer.verified` | `verification_status: active` | Verification succeeded. |
-| `customer.rejected` | `review_status: rejected` or `verification_status: rejected` | Check which review rejected the customer. |
-| `customer.action_required` | `verification_status: action_required` | Request action. This is not a final result. |
+| Event | Snapshot state |
+| --- | --- |
+| `payout.documents_required` | `status: documents_required` |
+| `payout.in_review` | `status: in_review` |
+| `payout.awaiting_execution` | `status: awaiting_execution` |
+| `payout.awaiting_provider` | `status: awaiting_provider` |
+| `payout.completed` | `status: completed` |
+| `payout.collection_failed` | `status: collection_failed` |
+| `payout.failed` | `status: failed` |
+| `payout.rejected` | `status: rejected` |
+| `payout.cancelled` | `status: cancelled` |
+| `payout.refunded` | `status: refunded` |
+| `payout.returned` | `status: returned` |
+| `deposit.successful` | `status: completed` |
+| `deposit.failed` | `status: failed` |
+| `customer.verified` | `verification.status: verified` |
+| `customer.rejected` | `review.status: rejected` or `verification.status: rejected` |
+| `customer.action_required` | `verification.status: action_required` |
 
-<Note>
-`refunded`, `reversed`, `successful` and `verified` are event-name suffixes. They are not the status strings in these snapshots. For a return, reconcile your saved completion and return records; do not require `GET /payouts/{id}` to return a status of `reversed`.
-</Note>
+Use [the event reference](/guides/webhooks/set-up-webhooks#event-reference) for exact snapshots.
 
 ## Receiver samples
 
@@ -140,7 +139,7 @@ app.post("/webhooks/rojifi", express.raw({ type: "application/json" }), async (r
   let event;
   try { event = JSON.parse(req.body.toString("utf8")); }
   catch { return res.sendStatus(400); }
-  if (!event || !/^evt_[a-f0-9]{32}$/.test(event.id) ||
+  if (!event || !/^evt_.+$/.test(event.id) ||
       typeof event.event !== "string" || event.environment !== environment ||
       !event.data || typeof event.data !== "object" || Array.isArray(event.data)) {
     return res.sendStatus(400);
@@ -186,7 +185,7 @@ def receive():
         event = json.loads(raw)
         if (not isinstance(event, dict)
                 or not isinstance(event.get("id"), str)
-                or not re.fullmatch(r"evt_[a-f0-9]{32}", event["id"])
+                or not re.fullmatch(r"evt_.+", event["id"])
                 or not isinstance(event.get("event"), str)
                 or event.get("environment") != environment
                 or not isinstance(event.get("data"), dict)):
@@ -223,7 +222,7 @@ try {
 } catch (JsonException $error) { http_response_code(400); exit; }
 $environment = getenv('ROJIFI_ENVIRONMENT') ?: 'sandbox';
 if (!is_object($event) || !is_string($event->id ?? null) ||
-    !preg_match('/^evt_[a-f0-9]{32}$/D', $event->id) ||
+    !preg_match('/^evt_.+$/D', $event->id) ||
     !is_string($event->event ?? null) ||
     ($event->environment ?? null) !== $environment || !is_object($event->data ?? null)) {
     http_response_code(400); exit;
@@ -260,13 +259,13 @@ Use a database-backed worker that retries unfinished inbox rows after a crash. D
 | 4 | Apply the business update only when its effect insert succeeds and the current local state allows it. |
 | 5 | Set `processed_at` and commit. Roll back the markers and business update together on failure. |
 
-Choose the outcome from the business effect, not only from `data.status`. For example, `deposit-credit` identifies one credit for a deposit. Payout refund and failure can share `status: failed` but require different reconciliation rules. Unknown event names must have no business effect.
+Choose the outcome from the business effect, not only from `data.status`. For example, `deposit-credit` identifies one credit for a deposit. Payout failure, refund and return have separate statuses and reconciliation rules. Unknown event names must have no business effect.
 
 For external side effects, insert a durable outgoing job in this same transaction. Use its stable ID as the downstream idempotency key. A database transaction alone cannot make an external request happen once.
 
 ## Retry, resend and endpoint checks
 
-- Automatic retry delays total 72 hours with Outpost. See the [retry schedule and resend limits](/guides/webhooks/retries-and-replay).
+- Automatic retries run within a 72-hour window. See the [retry schedule and resend limits](/guides/webhooks/retries-and-replay).
 - `POST /webhook/resend` needs an existing delivery. The API has no fixed event-age cutoff; provider history can limit eligibility.
 - Keep event IDs and effect guards for your full reconciliation period. Do not delete them only because automatic retries ended.
 - Use HTTPS. Do not use a fixed source-IP list unless Rojifi support confirms the addresses for your delivery path. This API contract publishes no static webhook egress list.

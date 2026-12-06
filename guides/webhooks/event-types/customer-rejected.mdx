@@ -1,0 +1,35 @@
+---
+title: "customer.rejected"
+description: "Handle the customer.rejected event."
+---
+
+Review or verification rejected the customer; inspect both state objects. Read `/customers/{id}` for the current state.
+
+## Payload
+
+```json
+{
+  "id": "evt_0123456789abcdef0123456789abcdef",
+  "event": "customer.rejected",
+  "environment": "sandbox",
+  "created_at": "2026-12-06T12:00:00Z",
+  "data": {
+    "id": "cus_example",
+    "reference": "buyer-001",
+    "status": "active",
+    "review": {
+      "status": "rejected",
+      "submitted_at": "2026-12-06T10:00:00Z",
+      "approved_at": null
+    },
+    "verification": {
+      "status": "rejected",
+      "required_actions": []
+    }
+  }
+}
+```
+
+`data.id` is the Rojifi customer ID and `reference` is your customer reference. `status` is account lifecycle; `review` and `verification` are separate objects.
+
+Verify the [signature](/guides/webhooks/verify-signatures), deduplicate the top-level `id` and [process safely](/guides/webhooks/process-webhooks-safely). This immutable snapshot has no delivery fields or REST envelope.

@@ -1,0 +1,168 @@
+---
+title: "Pay a receiver in China"
+description: "Create a customer, prepare a receiver and track a China payout."
+---
+
+The China corridor uses USD funding, CNY pricing and USD delivery. Your account, customer and receiver must be eligible before a payout can proceed.
+
+See [Authentication](/guides/get-started/authentication), [Idempotency](/guides/core-concepts/idempotency), [Pagination](/guides/core-concepts/pagination) and [Errors](/guides/core-concepts/errors-and-rate-limits).
+
+## 1. Create and approve the customer
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/customers' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: china-customer-001' \
+  -H 'Content-Type: application/json' \
+  --data '{"reference":"buyer-001","type":"business","email":"finance@example.com","profile":{"registration":{"company_name":"Example Trading Ltd","number":"RC123456"}}}'
+```
+
+HTTP 201 returns the customer in `{data, request_id}`. These are selected response fields:
+
+```json
+{"data":{"id":"cus_example","reference":"buyer-001","type":"business"},"request_id":"req_example"}
+```
+
+Save the returned `data.id` as `CUSTOMER_ID`. Complete the profile, [upload evidence and submit for review](/guides/customers/documents-and-review); wait for the required approval and verification.
+
+## 2. Create the beneficiary
+
+Replace `cus_example` with `CUSTOMER_ID` in this request. Use the receiver's own name, account and address in English characters.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/beneficiaries' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: china-beneficiary-001' \
+  -H 'Content-Type: application/json' \
+  --data '{"customer_id":"cus_example","type":"business","name":"Example Trading China","account_number":"123456789012","swift_code":"BKCHCNBJ","address":{"line1":"1 Example Road","city":"Shanghai","postal_code":"200000"}}'
+```
+
+HTTP 201 returns the beneficiary. These are selected response fields:
+
+```json
+{"data":{"id":"ben_example","bank_name":"Bank of China","country":"CN","currency":"USD","readiness":{"status":"pending","required_actions":[]}},"request_id":"req_example"}
+```
+
+Save `data.id` (`ben_`). The server validates the 8- or 11-character CN SWIFT code and derives bank name, country and USD currency.
+
+| Input | Rule |
+| --- | --- |
+| `customer_id` | The customer who owns this receiver. |
+| `name` | English receiver name; an individual needs first and last name. |
+| `account_number` | 8–64 uppercase letters or digits. |
+| `swift_code` | Valid bank lookup match with country CN. |
+| `address` | Receiver's `line1`, `city`, `postal_code`; optional `line2` and `state`. |
+
+Do not send `bank_name`, `country`, `address.country`, `cnaps_code` or `currency`. A 12-digit CNAPS code cannot replace SWIFT.
+
+## 3. Wait for readiness
+
+Registration starts automatically after create or update. Read the beneficiary until `readiness.status` is `ready`.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/beneficiaries/ben_example' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY"
+```
+
+This is the readiness part of the returned `data`:
+
+```json
+{
+  "readiness": {
+    "status": "pending",
+    "required_actions": []
+  }
+}
+```
+
+`pending` means registration is not yet confirmed. `action_required` means you must follow `readiness.required_actions`, such as correcting receiver details or completing customer verification.
+
+PATCH `/beneficiaries/{id}` to correct the named receiver fields. An uncertain result is not permission to register or pay again; contact support if needed.
+
+## 4. Create a quote
+
+Replace `ben_example` with the saved beneficiary ID. The beneficiary supplies customer ownership; send the payment's purpose on the quote.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/quotes' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: china-quote-001' \
+  -H 'Content-Type: application/json' \
+  --data '{"purpose":"payout","beneficiary_id":"ben_example","purpose_code":"payment_for_physical_goods","amount":{"value":10000,"currency":"USD"}}'
+```
+
+HTTP 201 returns the quote. These are selected response fields; actual rates and fees depend on your account:
+
+```json
+{"data":{"id":"qte_example","funding_amount":{"value":10000,"currency":"USD"},"pricing_amount":{"value":72350,"currency":"CNY"},"delivery_amount":{"value":10000,"currency":"USD"},"fee":{"value":175,"currency":"USD"},"expires_at":"2026-12-06T12:05:00Z"},"request_id":"req_example"}
+```
+
+Save `data.id` (`qte_`) and `expires_at`. Check `funding_amount`, `pricing_amount`, `delivery_amount` and `fee`; available USD must cover principal plus fee.
+
+## 5. Create the payout
+
+Replace `qte_example` with the saved unexpired quote ID. Save a unique reference and keep this key for retries.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: china-payout-001' \
+  -H 'Content-Type: application/json' \
+  --data '{"quote_id":"qte_example","reference":"order-001"}'
+```
+
+HTTP 201 returns `{data: Payout, request_id}`. These are selected response fields:
+
+```json
+{
+  "data": {
+    "id": "txn_example",
+    "reference": "order-001",
+    "status": "documents_required"
+  },
+  "request_id": "req_example"
+}
+```
+
+## 6. Upload documents
+
+If `documents_required`, upload the invoice or contract with its own idempotency key. Use PDF, JPEG or PNG, at most 10,000,000 bytes.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts/txn_example/documents' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  -H 'Idempotency-Key: china-invoice-001' \
+  -F 'document_type=invoice' \
+  -F 'file=@invoice.pdf;type=application/pdf'
+```
+
+HTTP 201 returns one document:
+
+```json
+{"data":{"id":"doc_example","document_type":"invoice","status":"confirmed","uploaded_at":"2026-12-06T12:01:00Z"},"request_id":"req_example"}
+```
+
+Check its status; `unknown` is not confirmed evidence.
+
+## 7. Track and get the receipt
+
+[Set up signed webhooks](/guides/webhooks/set-up-webhooks) and track `payout.` events with their matching public status. Deduplicate by event ID and read the payout to reconcile its current state.
+
+A completion event has these selected fields; the signed body has no REST wrapper:
+
+```json
+{"id":"evt_0123456789abcdef0123456789abcdef","event":"payout.completed","environment":"sandbox","created_at":"2026-12-06T12:30:00Z","data":{"id":"txn_example","reference":"order-001","status":"completed"}}
+```
+
+`payout.completed` records completion; `payout.refunded` and `payout.returned` are separate outcomes. An uncertain or held state needs reconciliation, not a replacement payout.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts/txn_example/receipt' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY"
+```
+
+A ready receipt returns PDF bytes. HTTP 409 `receipt_not_ready` means you must wait; see [Payouts](/guides/move-money/payouts) for all statuses.

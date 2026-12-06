@@ -118,20 +118,18 @@ Never verify a body that you parsed and then converted back to JSON. Spaces, fie
 
 ## Rotate the secret
 
-[Rotate webhook secret](/api-reference/webhooks/post-webhook-rotate-secret) accepts `overlap_seconds`.
+[Rotate webhook secret](/api-reference/webhook/post-webhook-rotate-secret) requires `Idempotency-Key` and accepts `overlap_seconds`.
 
 | Setting | Value |
 | --- | --- |
 | Minimum overlap | 60 seconds |
 | Default overlap | 3,600 seconds |
 | Maximum overlap | 86,400 seconds |
-| Previous secret expiry | Returned as `overlap_until` |
+| Previous secret expiry | Returned as `previous_secret_expires_at` |
 
-Keep both secrets active until `overlap_until`. Then remove the previous secret. The service signs with the previous secret only while its saved expiry is in the future.
+Keep both secrets active until `previous_secret_expires_at`. Then remove the previous secret. The service signs with the previous secret only while its saved expiry is in the future.
 
-<Note>
-Outpost can add `x-outpost-event-id`, `x-outpost-topic` and `x-outpost-timestamp`. Use `Rojifi-Signature` for verification and the body `id` for deduplication. Outpost sends `Outpost/<version>` as the `User-Agent`. Do not use the user agent as an access control rule or depend on the extra headers.
-</Note>
+
 
 ## Next steps
 
