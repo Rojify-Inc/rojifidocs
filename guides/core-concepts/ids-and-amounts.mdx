@@ -32,6 +32,8 @@ Save each `id` that the API returns with your own resource record. Pass it uncha
 
 An `id` belongs to Rojifi. A `reference` belongs to your system. A `bank_reference` comes from a bank or payment network.
 
+Customer objects use `id` for the Rojifi customer ID and `reference` for your customer reference. Customer document-upload responses also return the Rojifi customer ID as `id`. The customer wallet-list response uses `customer_id` and keeps your reference as `external_reference` beside the wallet list.
+
 | Resource | `id`: Rojifi ID | `reference`: your ID | `bank_reference`: bank or network ID |
 | --- | --- | --- | --- |
 | Customer | Returned customer ID | Your customer reference | Not exposed |

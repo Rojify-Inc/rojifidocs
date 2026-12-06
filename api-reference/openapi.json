@@ -5770,10 +5770,6 @@
       "Customer": {
         "type": "object",
         "properties": {
-          "customer_reference": {
-            "type": "string",
-            "description": "The `cus_` or `roji_cust_` ID of the customer."
-          },
           "type": {
             "enum": [
               "INDIVIDUAL",
@@ -5797,12 +5793,7 @@
           "id": {
             "type": "string",
             "pattern": "^(cus_|roji_cust_).+",
-            "description": "The public customer ID. You can also use an existing roji_cust_ reference."
-          },
-          "_id": {
-            "type": "string",
-            "pattern": "^(cus_|roji_cust_).+",
-            "description": "The same value as `id`, kept for older integrations."
+            "description": "The Rojifi customer ID, with a cus_ or roji_cust_ prefix. Use this ID in customer paths and filters."
           },
           "phone": {
             "type": "string",
@@ -5887,12 +5878,10 @@
           }
         },
         "required": [
-          "customer_reference",
           "reference",
           "type",
           "email",
           "id",
-          "_id",
           "onboarding_status"
         ],
         "additionalProperties": false,
@@ -8468,11 +8457,8 @@
                     },
                     "customer_id": {
                       "type": "string",
-                      "description": "The saved reference of the customer."
-                    },
-                    "customer_reference": {
-                      "type": "string",
-                      "description": "The saved reference of the customer."
+                      "description": "The Rojifi ID of the customer that owns these wallets.",
+                      "pattern": "^(cus_|roji_cust_).+"
                     },
                     "external_reference": {
                       "type": "string",
@@ -8486,11 +8472,11 @@
                   "required": [
                     "wallets",
                     "customer_id",
-                    "customer_reference",
                     "external_reference",
                     "pagination"
                   ],
-                  "description": "The wallets and balances for the customer."
+                  "description": "The wallets and balances for the customer.",
+                  "additionalProperties": false
                 },
                 "code": {
                   "const": 200,
@@ -10891,9 +10877,10 @@
                 "data": {
                   "type": "object",
                   "properties": {
-                    "customer_reference": {
+                    "id": {
                       "type": "string",
-                      "description": "The saved reference of the customer."
+                      "pattern": "^(cus_|roji_cust_).+",
+                      "description": "The Rojifi customer ID, with a cus_ or roji_cust_ prefix. Use this ID in customer paths and filters."
                     },
                     "documents": {
                       "type": "array",
@@ -10909,10 +10896,11 @@
                     }
                   },
                   "required": [
-                    "customer_reference",
+                    "id",
                     "documents"
                   ],
-                  "description": "The customer and their uploaded documents."
+                  "description": "The customer and their uploaded documents.",
+                  "additionalProperties": false
                 },
                 "code": {
                   "const": 200,

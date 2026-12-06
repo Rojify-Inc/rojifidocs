@@ -116,7 +116,7 @@ Response example (other response metadata omitted):
 }
 ```
 
-The response excerpt omits aliases, documents, dates and `onboarding_missing`. Send your own customer reference as `reference` and read it as `data.reference` on customer responses. [List customer wallets](/api-reference/customers/get-customers-id-wallets) returns that value as `data.external_reference`; its `customer_id` and `customer_reference` identify the Rojifi customer. Use [Get customer](/api-reference/customers/get-customers-id) or [List customers](/api-reference/customers/get-customers) to read the public view.
+The response excerpt omits documents, dates and `onboarding_missing`. Customer objects return the Rojifi customer ID as `id` and your customer reference as `reference`. Send your own customer reference as `reference` and read it as `data.reference` on customer responses. [List customer wallets](/api-reference/customers/get-customers-id-wallets) returns that value as `data.external_reference`; its `customer_id` identifies the Rojifi customer. Use [Get customer](/api-reference/customers/get-customers-id) or [List customers](/api-reference/customers/get-customers) to read the public view.
 
 ## Register an individual
 
