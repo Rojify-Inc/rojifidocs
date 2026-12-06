@@ -3,6 +3,14 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
+<Update label="2026-12-06 — One Rojifi customer ID">
+Customer objects now return the Rojifi customer ID only as `id`, with your own customer reference in `reference`. The duplicate `_id` and `customer_reference` response fields are removed without a deprecation period.
+
+Customer document-upload responses now use `id` in place of `customer_reference`. Customer wallet-list responses keep `customer_id` and `external_reference`, and no longer repeat the ID as `customer_reference`. Both `cus_` and `roji_cust_` IDs remain valid in customer paths and filters. Customer event payloads already use `id` and `reference`.
+
+See [Create a customer](/guides/customers/create-a-customer), [Documents and review](/guides/customers/documents-and-review) and [IDs and amounts](/guides/core-concepts/ids-and-amounts).
+</Update>
+
 <Update label="2026-12-05 — China payout step events">
 China payouts now send `payout.in_review` when documents are confirmed, `payout.awaiting_execution` after release, and `payout.awaiting_provider` when execution leaves the payout waiting for a provider result. Each event uses the matching lowercase `data.status` and the existing payout fields. Repeated actions do not create duplicate transition events.
 
