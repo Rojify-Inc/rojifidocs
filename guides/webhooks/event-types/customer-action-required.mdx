@@ -3,7 +3,7 @@ title: "customer.action_required"
 description: "Handle the customer.action_required event."
 ---
 
-Follow `verification.required_actions` to correct the customer. Read `/customers/{id}` for the current state.
+Follow `verification.required_actions` to correct the customer. GET `/customers/{id}` for the current state and field-level actions.
 
 ## Payload
 
@@ -26,8 +26,7 @@ Follow `verification.required_actions` to correct the customer. Read `/customers
       "status": "action_required",
       "required_actions": [
         {
-          "code": "correct_identity",
-          "field": "profile.identity.number"
+          "code": "correct_identity"
         }
       ]
     }

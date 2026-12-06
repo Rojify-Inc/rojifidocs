@@ -15,7 +15,9 @@ Verify each delivery with its raw body and your endpoint signing secret.
 <Steps>
   <Step title="Read the signature header">
 
-Read `Rojifi-Signature`. Its format is `t=<unix-seconds>,v1=<hex>`. In Node.js, use the lower-case header name `rojifi-signature`.
+Read `Rojifi-Signature`. Its format is `t=<unix-seconds>,v1=<hex>`.
+
+In Node.js, use the lower-case header name `rojifi-signature`.
 
 | Part | Meaning |
 | --- | --- |
@@ -25,7 +27,9 @@ Read `Rojifi-Signature`. Its format is `t=<unix-seconds>,v1=<hex>`. In Node.js, 
   </Step>
   <Step title="Calculate and compare">
 
-Sign the timestamp, a dot and the exact raw body bytes. Use HMAC-SHA256 and the endpoint secret. Compare signatures with a constant-time function. Accept a match with any active secret.
+Sign the timestamp, a dot and the exact raw body bytes. Use HMAC-SHA256 and the endpoint secret.
+
+Compare signatures with a constant-time function. Accept a match with any active secret.
 
 The five-minute tolerance below is your receiver policy, not an API-enforced delivery deadline. Retry attempts have fresh timestamps.
 
@@ -107,13 +111,17 @@ function verifyRojifiWebhook(string $rawBody, string $header, array $secrets): b
   </Step>
   <Step title="Parse and save the event">
 
-Reject a failed signature before you parse JSON. After verification, validate the envelope and save the event to a durable queue. See [Process webhooks safely](/guides/webhooks/process-webhooks-safely) for complete receiver samples.
+Reject a failed signature before you parse JSON. After verification, validate the envelope and save the event to a durable queue.
+
+See [Process webhooks safely](/guides/webhooks/process-webhooks-safely) for complete receiver samples.
 
   </Step>
 </Steps>
 
 <Warning>
-Never verify a body that you parsed and then converted back to JSON. Spaces, field order and character encoding can change the signed bytes. A signature does not prevent duplicate delivery; you must also save the event ID.
+Never verify a body that you parsed and then converted back to JSON. Spaces, field order and character encoding can change the signed bytes.
+
+A signature does not prevent duplicate delivery; you must also save the event ID.
 </Warning>
 
 ## Rotate the secret
@@ -127,7 +135,9 @@ Never verify a body that you parsed and then converted back to JSON. Spaces, fie
 | Maximum overlap | 86,400 seconds |
 | Previous secret expiry | Returned as `previous_secret_expires_at` |
 
-Keep both secrets active until `previous_secret_expires_at`. Then remove the previous secret. The service signs with the previous secret only while its saved expiry is in the future.
+Keep both secrets active until `previous_secret_expires_at`. Then remove the previous secret.
+
+The service signs with the previous secret only while its saved expiry is in the future.
 
 
 

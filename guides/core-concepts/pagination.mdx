@@ -26,6 +26,6 @@ Pass a non-null `pagination.next_cursor` as the next request's `cursor`, with th
 
 Records sort by creation time descending, then ID descending; wallets sort by ID descending. Cursors are bound to your tenant, environment, resource and filters.
 
-Unknown query names are rejected. `page` returns `page_not_supported`.
+Unknown query names are rejected. `page` is rejected with HTTP 400.
 
 Deposit and deposit-account lists accept `owner=tenant` or `owner=customer`. Omit it to list both; `customer_id` implies customer ownership and cannot be combined with `owner=tenant`.

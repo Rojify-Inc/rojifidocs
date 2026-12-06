@@ -3,7 +3,7 @@ title: "customer.rejected"
 description: "Handle the customer.rejected event."
 ---
 
-Review or verification rejected the customer; inspect both state objects. Read `/customers/{id}` for the current state.
+Review or verification rejected the customer; inspect both state objects. GET `/customers/{id}` for the current state and field-level actions.
 
 ## Payload
 
@@ -24,7 +24,11 @@ Review or verification rejected the customer; inspect both state objects. Read `
     },
     "verification": {
       "status": "rejected",
-      "required_actions": []
+      "required_actions": [
+        {
+          "code": "contact_support"
+        }
+      ]
     }
   }
 }
