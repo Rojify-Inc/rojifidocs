@@ -1,88 +1,39 @@
 ---
 title: "IDs and amounts"
-mode: wide
-description: "Identify resources, keep your own references, and convert money amounts."
+description: "Save opaque public IDs and send integer minor-unit amounts."
 ---
 
-Use this page to identify resources and send amounts in the correct units.
+Save each returned `id` and use it in resource paths. Do not parse its suffix or use your reference as a path ID.
 
-## Resource IDs
-
-Save each `id` that the API returns with your own resource record. Pass it unchanged in later requests. Treat IDs as opaque strings; do not build them yourself.
-
-| Prefix | Resource | Example |
-| --- | --- | --- |
-| `cus_` | Customer (accepted existing IDs) | `cus_692484e3632f7ac928701da4` |
-| `wal_` | Wallet | `wal_58947623727e9b61cb289c3dfbe0c339` |
-| `qte_` | Quote | `qte_692484e3632f7ac928701da4` |
-| `trf_` | Transfer | `trf_692484e3632f7ac928701da4` |
-| `swp_` | Swap | `swp_692484e3632f7ac928701da4` |
-| `txn_` | Payout order | `txn_692484e3632f7ac928701da4` |
-| `dep_` | Deposit | `dep_58947623727e9b61cb289c3dfbe0c339` |
-| `dva_` | Deposit account | `dva_58947623727e9b61cb289c3dfbe0c339` |
-| `ben_` | Beneficiary | `ben_58947623727e9b61` |
-| `evt_` | Webhook event | `evt_58947623727e9b61cb289c3dfbe0c339` |
-| `whk_` | Webhook endpoint | `whk_58947623727e9b61cb289c3dfbe0c339` |
-
-<Note>
-  Legacy customer IDs use `roji_cust_`, for example `roji_cust_692484e3632f7ac928701da4`. The current customer creation service also returns this prefix. Keep the returned ID; do not replace it with `cus_`.
-</Note>
-
-## IDs and references
-
-An `id` belongs to Rojifi. A `reference` belongs to your system. A `bank_reference` comes from a bank or payment network.
-
-| Resource | `id`: Rojifi ID | `reference`: your ID | `bank_reference`: bank or network ID |
-| --- | --- | --- | --- |
-| Customer | Returned customer ID | Your customer reference | Not exposed |
-| Payout | `txn_` order ID | Required, unique in your account and environment | Not exposed |
-| Deposit | `dep_` deposit ID | No separate merchant reference in the deposit response | Returned when available |
-| Wallet, quote, transfer, swap | Returned resource ID | Not exposed as a merchant reference | Not exposed |
-| Beneficiary, deposit account | Returned resource ID | Not exposed as a merchant reference | Not exposed |
-| Event, webhook endpoint | Returned resource ID | Not exposed as a merchant reference | Not exposed |
-
-A deposit can include `customer: { id, reference }`. These fields identify its customer, not the deposit. A payout from an older record can have `reference: null`.
-
-Use the payout `reference` to connect your payment record to its Rojifi ID. An `Idempotency-Key` protects a request retry; it is a separate header. See [Idempotency](/guides/core-concepts/idempotency).
-
-## Currency scales
-
-An amount object has an integer `value` and a `currency`. Divide `value` by 10 to the power of `scale` to get major units.
-
-| Currency | Scale | Example value | Means |
-| --- | --- | --- | --- |
-| NGN | 2 | `12345` | NGN 123.45 |
-| USD | 2 | `12345` | USD 123.45 |
-| EUR | 2 | `12345` | EUR 123.45 |
-| GBP | 2 | `12345` | GBP 123.45 |
-| CNY | 2 | `12345` | CNY 123.45 |
-
-CNY is a payout pricing currency. It is not a wallet currency. Use [List currencies](/api-reference/currencies/get-currencies) to check scales and enabled corridors for your account.
-
-### Amount fields
-
-| Field | Unit |
+| Resource | Prefix |
 | --- | --- |
-| Quote, swap quote and transfer request `amount.value` | Minor units |
-| Response and event `amount.value` | Minor units |
-| `source_amount.value`, `target_amount.value` | Minor units |
-| Event `destination_amount.value` | Minor units |
-| Quote `price_amount.value` | Minor units |
-| `delivery_amount.value`, `fee.value`, `funds_returned.value` | Minor units |
-| Wallet `available.value`, `reserved.value`, `posted.value` | Minor units |
-| `exchange_rate` | Decimal rate string; not an amount |
+| Customer | `cus_` |
+| Director | `dir_` |
+| Document | `doc_` |
+| Wallet | `wal_` |
+| Deposit account | `dva_` |
+| Deposit | `dep_` |
+| Beneficiary | `ben_` |
+| Quote | `qte_` |
+| Payout | `txn_` |
+| Swap | `swp_` |
+| Transfer | `trf_` |
+| Event | `evt_` |
+| Webhook endpoint | `whk_` |
+| Delivery | `dlv_` |
 
-<Note>
-  Payout creation `source.amount` and sandbox deposit simulation `amount` take major units. Transfers also accept a legacy numeric `amount` in major units; use the minor-unit amount object for new integrations. For example, USD `source.amount: 100` becomes `source_amount: { value: 10000, currency: "USD" }` in the response.
-</Note>
+Customers have only `id` for the Rojifi identity and `reference` for your identity. Existing customer IDs can retain `roji_cust_`; save the exact returned ID.
 
-## Next steps
+## Amounts and rates
 
-<CardGroup cols={2}>
-  <Card title="Request a quote" icon="arrow-right-arrow-left" href="/guides/move-money/quotes">
-    Check prices, amounts and expiry before you move money.
-  </Card>
-  <Card title="Create a payout" icon="paper-plane" href="/guides/move-money/payouts">
-    Use a quote and your payment reference to send a payout.
-  </Card>
-</CardGroup>
+An amount is `{value, currency}`. `value` is an integer in minor units; USD 100.00 is `{ "value": 10000, "currency": "USD" }`.
+
+Movement inputs must be positive. Do not send floats, numeric strings or scalar amounts.
+
+Rates are positive decimal strings. Use the saved quote amounts rather than calculating new amounts from its displayed rate.
+
+## References and dates
+
+References are case-sensitive, 1–100 ASCII letters, digits, `.`, `_`, `:` or `-`. Keep them unchanged, including on retries.
+
+Dates use `YYYY-MM-DD`. Timestamps use ISO 8601 UTC ending in `Z`.

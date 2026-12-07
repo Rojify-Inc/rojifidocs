@@ -1,149 +1,31 @@
 ---
 title: "Deposit accounts"
-mode: wide
-description: "Create and retrieve sandbox deposit accounts."
+description: "Create an NGN bank-transfer account for an eligible owner."
 ---
 
-Create an NGN deposit account for your business or an eligible business customer.
+POST `/deposit-accounts` provisions an NGN account. Omit `customer_id` for your tenant or send a saved customer ID.
 
-## Before you start
-
-- Use a sandbox key with `deposits:write` to create accounts and `read` to retrieve them.
-- For a customer account, save the customer ID.
-- Set `SANDBOX_BVN` to any 11 digits. Sandbox skips the BVN lookup.
-
-<Note>
-  Sandbox account details are simulated. Do not send real funds to them. NGN accounts use the NUBAN rail.
-</Note>
-
-## Create and use an account
-
-<Steps>
-  <Step title="Select the account owner">
-
-Use [Create a deposit account](/api-reference/deposit-accounts/post-deposit-accounts). Omit `customer_id` for your own account. Set it for a customer. You can also use [Create a customer deposit account](/api-reference/customers/post-customers-id-deposit-accounts) with the customer ID in the path.
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `Idempotency-Key` | header string | Yes | Send a nonempty key. |
-| `customer_id` | string | For a customer | Omit for your account. |
-| `currency` | string | No | NGN; the default when omitted. |
-| `beneficiary_name` | string | No | Requested account name; the bank supplies the name in production. |
-| `bvn` | string | New production accounts | The selected director’s 11-digit Bank Verification Number. |
-| `director_id` | string | Multiple directors | ID of the director whose BVN you send. |
-
-  </Step>
-  <Step title="Create the sandbox account">
-
-This example creates your own simulated account.
-
-<CodeGroup>
-
-```bash curl
+```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/deposit-accounts' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
-  -H 'Idempotency-Key: tenant-ngn-account-001' \
+  --request POST \
+  -H 'Idempotency-Key: deposit-account-001' \
   -H 'Content-Type: application/json' \
-  --data @- <<JSON
-{
-  "beneficiary_name": "Example Business",
-  "bvn": "$SANDBOX_BVN"
-}
-JSON
+  --data '{"customer_id":"cus_example","director_id":"dir_0123456789abcdef01234567","bvn":"12345678901"}'
 ```
 
-```javascript Node.js
-const response = await fetch("https://sandbox.rojifi.com/v1/deposit-accounts", {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
-    "Idempotency-Key": "tenant-ngn-account-001",
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    "beneficiary_name": "Example Business",
-    "bvn": process.env.SANDBOX_BVN
-}),
-});
-const body = await response.json();
-if (!response.ok) throw new Error(JSON.stringify(body));
-console.log(body.data);
-```
+Send `bvn` and `director_id` only when the owner's identity requirements need them. Do not send currency; the account currency is NGN.
 
-```python Python
-import os
-import requests
+## Identity requirements
 
-response = requests.post(
-    "https://sandbox.rojifi.com/v1/deposit-accounts",
-    headers={
-        "Authorization": f"Bearer {os.environ['ROJIFI_API_KEY']}",
-        "Idempotency-Key": "tenant-ngn-account-001",
-    },
-    json={
-    "beneficiary_name": "Example Business",
-    "bvn": os.environ["SANDBOX_BVN"]
-},
-    timeout=30,
-)
-response.raise_for_status()
-print(response.json()["data"])
-```
+A business owner needs the selected public director ID when BVN verification is required. Individual and tenant identity gates remain in force; sandbox access does not bypass live bank approval.
 
-</CodeGroup>
+Use a real verified 11-digit BVN when required. Do not log it or copy it to your metadata.
 
-Example response data (other fields and response metadata omitted):
+## Read account details
 
-```json Response
-{
-  "status": "success",
-  "data": {
-    "id": "dva_0123456789abcdef0123456789abcdef",
-    "deposit_account_id": "dva_0123456789abcdef0123456789abcdef",
-    "owner_type": "TENANT",
-    "currency": "NGN",
-    "rail": "NUBAN",
-    "bank_name": "Simulated bank",
-    "account_number": "1000000000",
-    "account_name": "Example Business",
-    "status": "active"
-  }
-}
-```
+Save the `dva_` ID and read `/deposit-accounts/{id}`. Responses include `customer_id` (null for tenant), `currency`, `method`, `rail`, `status`, `bank_account`, `simulated` and `created_at`.
 
-A repeat call returns the existing account if the wallet and owner are ready.
+A pending account can have `bank_account: null`. Use only returned active account details, and never present simulated details as a real bank account.
 
-  </Step>
-  <Step title="Retrieve the account">
-
-Save `data.id`. Use [Get deposit account](/api-reference/deposit-accounts/get-deposit-accounts-id), [List deposit accounts](/api-reference/deposit-accounts/get-deposit-accounts) or [List customer deposit accounts](/api-reference/customers/get-customers-id-deposit-accounts).
-
-Use the returned `deposit_account_id` in the sandbox deposit simulator. The account selects the owner and currency.
-
-  </Step>
-</Steps>
-
-## Director checks
-
-For a new production account, send the director’s BVN. For a customer, get the director's `id` from `profile.directors`. For your account, use a director from your tenant business profile.
-
-Rojifi checks that the director's first and last names match the BVN record. It can use the record to fill missing date of birth, gender and phone.
-
-| HTTP status | Error code | Action |
-| --- | --- | --- |
-| 422 | `bvn_invalid` | Check the director’s 11 digits. |
-| 422 | `bvn_name_mismatch` | Check that the BVN belongs to the director. |
-| 422 | `director_id_required` | Send the ID of the director whose BVN you use. |
-| 422 | `director_not_found` | Choose a saved director. |
-| 502 | `bvn_lookup_unavailable` | Try again later. |
-
-## Next steps
-
-<CardGroup cols={2}>
-  <Card title="Deposits" icon="arrow-right" href="/guides/wallets-and-deposits/deposits">
-    Simulate and track a deposit.
-  </Card>
-  <Card title="Wallets and currencies" icon="arrow-right" href="/guides/wallets-and-deposits/wallets-and-currencies">
-    Find the receiving wallet.
-  </Card>
-</CardGroup>
+List `/deposit-accounts` with `customer_id`, `owner` or `currency` filters as needed. See [Pagination](/guides/core-concepts/pagination) and [Deposits](/guides/wallets-and-deposits/deposits).

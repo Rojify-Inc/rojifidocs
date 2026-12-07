@@ -13,7 +13,9 @@ Accept verified events quickly and apply each business change once.
 - Keep separate receiver configuration for each Rojifi account and environment.
 
 <Warning>
-A valid signature does not mean that an event is new or that its snapshot is current. Do not give value from the webhook alone. Verify the resource and save duplicate guards with your business change.
+A valid signature does not mean that an event is new or that its snapshot is current. Do not give value from the webhook alone.
+
+Verify the resource and save duplicate guards with your business change.
 </Warning>
 
 ## Receive and process an event
@@ -21,76 +23,99 @@ A valid signature does not mean that an event is new or that its snapshot is cur
 <Steps>
   <Step title="Verify the raw request">
 
-[Verify the signature](/guides/webhooks/verify-signatures) before you parse JSON. Use a constant-time comparison. The samples use a five-minute timestamp tolerance as your receiver policy. Keep both secrets until the rotation `overlap_until` time; then remove the previous secret.
+[Verify the signature](/guides/webhooks/verify-signatures) before you parse JSON. Use a constant-time comparison.
+
+The samples use a five-minute timestamp tolerance as your receiver policy. Keep both secrets until the rotation `previous_secret_expires_at` time; then remove the previous secret.
 
   </Step>
   <Step title="Save to a durable queue and return 2xx">
 
-Commit the event to your inbox, then return HTTP 200. If the save fails, return a failure so Rojifi can retry. A duplicate also returns 200. The legacy worker allows eight seconds for the whole attempt. Return well before that limit.
+Commit the event to your inbox, then return HTTP 200. If the save fails, return a failure so Rojifi can retry.
 
-Queue slow work, such as resource reads, email and other system calls. A 3xx redirect is a delivery failure. Exempt only this signed receiver route from browser CSRF checks; retain signature verification.
+A duplicate also returns 200. The delivery worker allows eight seconds for the whole attempt.
+
+Return well before that limit.
+
+Queue slow work, such as resource reads, email and other system calls. A 3xx redirect is a delivery failure.
+
+Exempt only this signed receiver route from browser CSRF checks; retain signature verification.
 
   </Step>
   <Step title="Read the current resource">
 
-Your queue worker reads [Get payout](/api-reference/payouts/get-payouts-id) or [Get deposit](/api-reference/deposits/get-deposits-id) with `data.id`. Use a key with `read` access. Retry failed reads; do not mark the event processed.
+Your queue worker reads [Get payout](/api-reference/payouts/get-payouts-id) or [Get deposit](/api-reference/deposits/get-deposits-id) with `data.id`. Use a key with `read` access.
+
+Retry failed reads; do not mark the event processed.
 
 | Resource | Compare with your saved record |
 | --- | --- |
-| Payout | ID, merchant `reference`, current `status`, `source_amount.value` and `source_amount.currency`. The event calls the source principal `amount`. |
-| Deposit | ID, current `status`, `amount.value`, `amount.currency` and `customer`. Compare `bank_reference` when available. Deposits have no merchant payout `reference`. |
-| Customer | ID, merchant `reference`, `review_status` and `verification_status`. Read the customer before you grant access. |
+| Payout | ID, `reference`, `status`, `funding_amount`, `pricing_amount` and `delivery_amount`. |
+| Deposit | ID, `status`, `amount`, `customer_id`, `deposit_account_id` and optional `bank_reference`. |
+| Customer | ID, `reference`, `review.status` and `verification.status`. Read before granting access. |
 
-Use the retrieved record to decide the change. Send mismatches for review. Do not assume that every final status means success.
+Use the retrieved record to decide the change. Send mismatches for review.
+
+Do not assume that every final status means success.
 
   </Step>
   <Step title="Commit both duplicate guards with the change">
 
-Use the top-level event `id` for delivery deduplication. Use the resource ID plus your business outcome for a second unique guard. For example, two different event IDs must not credit the same successful deposit twice.
+Use the top-level event `id` for delivery deduplication. Use the resource ID plus your business outcome for a second unique guard.
 
-Lock your local resource row. Insert the processed event ID, claim the business outcome, update your local record and mark the inbox item complete in one database transaction. A rollback must undo all four changes. Use unique constraints to protect concurrent workers.
+For example, two different event IDs must not credit the same successful deposit twice.
 
-Do not use `data.id` alone as the event key. One payout has several events. Do not use the signature timestamp or arrival order to decide which resource state is newer.
+Lock your local resource row. Insert the processed event ID, claim the business outcome, update your local record and mark the inbox item complete in one database transaction.
+
+A rollback must undo all four changes. Use unique constraints to protect concurrent workers.
+
+Do not use `data.id` alone as the event key. One payout has several events.
+
+Do not use the signature timestamp or arrival order to decide which resource state is newer.
 
   </Step>
   <Step title="Handle later changes and reconcile">
 
-Follow the resource's allowed state transitions. A completed payout can later have a return. Keep completion and return effects separate, and never apply either effect twice. Send conflicting outcomes for review.
+Follow the resource's allowed state transitions. A completed payout can later have a return.
 
-Use [List payouts](/api-reference/payouts/get-payouts) and [List deposits](/api-reference/deposits/get-deposits) to reconcile pending items. Choose an alert age for your business; the API does not prescribe a polling age in minutes. Use cursor pages and respect rate limits.
+Keep completion and return effects separate, and never apply either effect twice. Send conflicting outcomes for review.
+
+Use [List payouts](/api-reference/payouts/get-payouts) and [List deposits](/api-reference/deposits/get-deposits) to reconcile pending items. Choose an alert age for your business; the API does not prescribe a polling age in minutes.
+
+Use cursor pages and respect rate limits.
 
   </Step>
 </Steps>
 
 ## Event names and resource outcomes
 
-The event name is not always the resource status. Use this table when you design your transitions.
+Payout event suffixes match their public status. Deposits and customers use the mappings below.
 
-| Event | Snapshot field and value | Action |
-| --- | --- | --- |
-| `payout.documents_required` | `status: documents_required` | Upload documents. This is not a final outcome. |
-| `payout.in_review` | `status: in_review` | Wait for review. |
-| `payout.awaiting_execution` | `status: awaiting_execution` | Wait for execution. |
-| `payout.awaiting_provider` | `status: awaiting_provider` | Wait for a provider result; do not record completion. |
-| `payout.completed` | `status: completed` | Record completion after verification. A later return is possible. |
-| `payout.failed` | `status: failed` or `collection_failed` | Record failure; do not create an automatic replacement payment. |
-| `payout.rejected` | `status: rejected` | Record rejection and check returned funds. |
-| `payout.cancelled` | `status: cancelled` | Record cancellation. |
-| `payout.refunded` | `status: failed` | Record the refund outcome once. |
-| `payout.reversed` | `status: returned` | Record the return once. The original payout read status can stay unchanged. |
-| `deposit.successful` | `status: completed` | Verify before you credit value. |
-| `deposit.failed` | `status: failed` | Do not credit value. |
-| `customer.verified` | `verification_status: active` | Verification succeeded. |
-| `customer.rejected` | `review_status: rejected` or `verification_status: rejected` | Check which review rejected the customer. |
-| `customer.action_required` | `verification_status: action_required` | Request action. This is not a final result. |
+| Event | Snapshot state |
+| --- | --- |
+| `payout.documents_required` | `status: documents_required` |
+| `payout.in_review` | `status: in_review` |
+| `payout.awaiting_execution` | `status: awaiting_execution` |
+| `payout.awaiting_provider` | `status: awaiting_provider` |
+| `payout.completed` | `status: completed` |
+| `payout.collection_failed` | `status: collection_failed` |
+| `payout.failed` | `status: failed` |
+| `payout.rejected` | `status: rejected` |
+| `payout.cancelled` | `status: cancelled` |
+| `payout.refunded` | `status: refunded` |
+| `payout.returned` | `status: returned` |
+| `deposit.successful` | `status: completed` |
+| `deposit.failed` | `status: failed` |
+| `customer.verified` | `verification.status: verified` |
+| `customer.rejected` | `review.status: rejected` or `verification.status: rejected` |
+| `customer.action_required` | `verification.status: action_required` |
 
-<Note>
-`refunded`, `reversed`, `successful` and `verified` are event-name suffixes. They are not the status strings in these snapshots. For a return, reconcile your saved completion and return records; do not require `GET /payouts/{id}` to return a status of `reversed`.
-</Note>
+Use [the event reference](/guides/webhooks/set-up-webhooks#event-reference) for exact snapshots.
 
 ## Receiver samples
 
-These complete receiver routes save a PostgreSQL inbox item. They do not mark the business change as processed. Run a durable worker with the transaction rules below. Remove the optional previous secret when its overlap expires.
+These complete receiver routes save a PostgreSQL inbox item. They do not mark the business change as processed.
+
+Run a durable worker with the transaction rules below. Remove the optional previous secret when its overlap expires.
 
 Create this table once. Use a separate database or add your account ID to each primary key if one receiver serves several Rojifi accounts.
 
@@ -116,7 +141,9 @@ CREATE TABLE rojifi_business_effects (
 );
 ```
 
-Copy the matching verifier from [Verify signatures](/guides/webhooks/verify-signatures) to the named local module. Node.js uses `express` and `pg`. Python uses Flask and Psycopg 3. PHP uses PDO PostgreSQL; route POST requests to this file in your application.
+Copy the matching verifier from [Verify signatures](/guides/webhooks/verify-signatures) to the named local module. Node.js uses `express` and `pg`.
+
+Python uses Flask and Psycopg 3. PHP uses PDO PostgreSQL; route POST requests to this file in your application.
 
 <CodeGroup>
 
@@ -140,7 +167,7 @@ app.post("/webhooks/rojifi", express.raw({ type: "application/json" }), async (r
   let event;
   try { event = JSON.parse(req.body.toString("utf8")); }
   catch { return res.sendStatus(400); }
-  if (!event || !/^evt_[a-f0-9]{32}$/.test(event.id) ||
+  if (!event || !/^evt_.+$/.test(event.id) ||
       typeof event.event !== "string" || event.environment !== environment ||
       !event.data || typeof event.data !== "object" || Array.isArray(event.data)) {
     return res.sendStatus(400);
@@ -186,7 +213,7 @@ def receive():
         event = json.loads(raw)
         if (not isinstance(event, dict)
                 or not isinstance(event.get("id"), str)
-                or not re.fullmatch(r"evt_[a-f0-9]{32}", event["id"])
+                or not re.fullmatch(r"evt_.+", event["id"])
                 or not isinstance(event.get("event"), str)
                 or event.get("environment") != environment
                 or not isinstance(event.get("data"), dict)):
@@ -223,7 +250,7 @@ try {
 } catch (JsonException $error) { http_response_code(400); exit; }
 $environment = getenv('ROJIFI_ENVIRONMENT') ?: 'sandbox';
 if (!is_object($event) || !is_string($event->id ?? null) ||
-    !preg_match('/^evt_[a-f0-9]{32}$/D', $event->id) ||
+    !preg_match('/^evt_.+$/D', $event->id) ||
     !is_string($event->event ?? null) ||
     ($event->environment ?? null) !== $environment || !is_object($event->data ?? null)) {
     http_response_code(400); exit;
@@ -250,7 +277,9 @@ The receiver returns HTTP 200 with no business response body after a durable sav
 
 ## Worker transaction
 
-Use a database-backed worker that retries unfinished inbox rows after a crash. Do the API read before you hold a database lock. In the transaction, lock your local resource and recheck its state so a concurrent worker cannot apply an older outcome.
+Use a database-backed worker that retries unfinished inbox rows after a crash. Do the API read before you hold a database lock.
+
+In the transaction, lock your local resource and recheck its state so a concurrent worker cannot apply an older outcome.
 
 | Order | Work in the same transaction |
 | --- | --- |
@@ -260,29 +289,39 @@ Use a database-backed worker that retries unfinished inbox rows after a crash. D
 | 4 | Apply the business update only when its effect insert succeeds and the current local state allows it. |
 | 5 | Set `processed_at` and commit. Roll back the markers and business update together on failure. |
 
-Choose the outcome from the business effect, not only from `data.status`. For example, `deposit-credit` identifies one credit for a deposit. Payout refund and failure can share `status: failed` but require different reconciliation rules. Unknown event names must have no business effect.
+Choose the outcome from the business effect, not only from `data.status`. For example, `deposit-credit` identifies one credit for a deposit.
 
-For external side effects, insert a durable outgoing job in this same transaction. Use its stable ID as the downstream idempotency key. A database transaction alone cannot make an external request happen once.
+Payout failure, refund and return have separate statuses and reconciliation rules. Unknown event names must have no business effect.
+
+For external side effects, insert a durable outgoing job in this same transaction. Use its stable ID as the downstream idempotency key.
+
+A database transaction alone cannot make an external request happen once.
 
 ## Retry, resend and endpoint checks
 
-- Automatic retry delays total 72 hours with Outpost. See the [retry schedule and resend limits](/guides/webhooks/retries-and-replay).
+- Automatic retries run within a 72-hour window. See the [retry schedule and resend limits](/guides/webhooks/retries-and-replay).
 - `POST /webhook/resend` needs an existing delivery. The API has no fixed event-age cutoff; provider history can limit eligibility.
 - Keep event IDs and effect guards for your full reconciliation period. Do not delete them only because automatic retries ended.
-- Use HTTPS. Do not use a fixed source-IP list unless Rojifi support confirms the addresses for your delivery path. This API contract publishes no static webhook egress list.
+- Use HTTPS; do not use a fixed source-IP list unless Rojifi support confirms the addresses for your delivery path. This API contract publishes no static webhook egress list.
 - Log event IDs, processing results and error codes. Keep secrets and full customer data out of logs.
 
 ## Test your receiver
 
 <Steps>
   <Step title="Send a test">
-Select **Send test** in the dashboard. Confirm signature verification and HTTP 200. `ping.test` must make no financial change.
+Select **Send test** in the dashboard. Confirm signature verification and HTTP 200.
+
+`ping.test` must make no financial change.
   </Step>
   <Step title="Resend the same event">
-Use [Resend event](/guides/webhooks/retries-and-replay). Confirm that one inbox row remains and no business effect runs twice. Also deliver two copies concurrently in your local test.
+Use [Resend event](/guides/webhooks/retries-and-replay). Confirm that one inbox row remains and no business effect runs twice.
+
+Also deliver two copies concurrently in your local test.
   </Step>
   <Step title="Test failure and event order">
-Test an invalid signature, an expired timestamp, database failure and a worker crash before commit. Test two different event IDs for one outcome and an old event after a newer one. Confirm rollback, retry and no duplicate effect.
+Test an invalid signature, an expired timestamp, database failure and a worker crash before commit. Test two different event IDs for one outcome and an old event after a newer one.
+
+Confirm rollback, retry and no duplicate effect.
   </Step>
 </Steps>
 

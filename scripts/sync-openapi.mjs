@@ -23,87 +23,20 @@ if (!/^3\.1\.\d+$/.test(spec?.openapi) || !Object.keys(spec.paths ?? {}).length)
 delete spec['x-admin-stage5-operations'];
 delete spec['x-tenant-dashboard-operations'];
 
-// The public site documents sandbox access until production release.
-const sandboxServer = 'https://sandbox.rojifi.com/v1';
-spec.servers = spec.servers?.filter(({ url }) => url === sandboxServer);
-if (spec.servers?.length !== 1) {
-  throw new Error('Expected one sandbox server in the source contract.');
-}
-spec.info.description = 'Use the Rojifi sandbox to test customer onboarding, deposits and payments. Production access opens at release.';
+// Keep sandbox first so examples start with test access.
+const publicServers = [
+  ['https://sandbox.rojifi.com/v1', 'Sandbox'],
+  ['https://api.rojifi.com/v1', 'Production'],
+];
+spec.servers = publicServers.map(([url, description]) => {
+  const server = spec.servers?.find((server) => server.url === url);
+  if (!server) throw new Error(`Expected public server ${url} in the source contract.`);
+  return { ...server, description };
+});
+spec.info.description = 'Test in the sandbox, then use a live key for production. China payouts are enabled per account; contact Rojifi for access.';
 
-// Resolve the simulator alias's legacy path references to the public operation.
-// Mintlify renders the request body reliably when it is present on this operation.
-const simulator = spec.paths['/sandbox/deposits/simulate']?.post;
-const deposits = spec.paths['/deposits/simulate']?.post;
-if (simulator && deposits) {
-  const target = (suffix) => [
-    `#/paths/~1api~1v0~1deposits~1simulate/post/${suffix}`,
-    `#/paths/~1deposits~1simulate/post/${suffix}`,
-  ];
-  if (simulator.parameters) {
-    simulator.parameters = simulator.parameters.map((parameter) => {
-      const index = deposits.parameters?.findIndex((_, i) => target(`parameters/${i}`).includes(parameter.$ref));
-      return index >= 0 ? deposits.parameters[index] : parameter;
-    });
-  }
-  if (deposits.requestBody && target('requestBody').includes(simulator.requestBody?.$ref)) {
-    simulator.requestBody = deposits.requestBody;
-  }
-}
-
-// Remove hidden operations after resolving references to the simulator alias.
-const methods = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
-for (const [path, item] of Object.entries(spec.paths)) {
-  for (const method of methods) {
-    if (item[method]?.['x-public-docs'] === false) {
-      delete item[method];
-    }
-  }
-  if (!methods.some((method) => item[method])) {
-    delete spec.paths[path];
-  }
-}
-
-const publicSchemaNames = new Map([
-  ['CanonicalTransaction', 'Transaction'],
-  ['LegacyPayout', 'Payout'],
-  ['LegacyBeneficiary', 'Beneficiary'],
-  ['LegacyCustomer', 'Customer'],
-  ['LegacyDepositAccount', 'DepositAccount'],
-  ['LegacyResourceId', 'ResourceId'],
-  ['PublicDeposit', 'Deposit'],
-  ['PublicCustomerDocument', 'CustomerDocument'],
-  ['TenantId', 'AccountId'],
-]);
-
-const schemas = spec.components.schemas;
-for (const name of publicSchemaNames.values()) {
-  if (Object.hasOwn(schemas, name)) {
-    throw new Error(`Cannot rename a schema: ${name} already exists.`);
-  }
-}
-spec.components.schemas = Object.fromEntries(Object.entries(schemas).map(([name, schema]) => {
-  const publicName = publicSchemaNames.get(name);
-  return publicName ? [publicName, { ...schema, title: publicName }] : [name, schema];
-}));
-
-const publicDescriptions = new Map([
-  ['Conflict. MONEY_SCOPE_BLOCKED means a ledger used by this operation requires review.',
-    'Conflict. The money_scope_blocked error code means Rojifi must review a ledger used by this request.'],
-  ['Send only the fields that you want to change. Tenant edits during review return HTTP 409 with customer_under_review.',
-    'Send only the fields that you want to change. If you edit a customer during review, the API returns HTTP 409 with customer_under_review.'],
-  ['Rojifi onboarding review status. Submitted means the record is complete and ready for the tenant to submit for review.',
-    'Rojifi onboarding review status. Submitted means the record is complete and ready for submission from your account.'],
-]);
-
-const content = JSON.stringify(spec, (key, value) => {
-  if (key === '$ref' && typeof value === 'string') {
-    return value.replace(/^(#\/components\/schemas\/)([^/]+)/, (_, prefix, name) =>
-      prefix + (publicSchemaNames.get(name) ?? name));
-  }
-  if (key === 'description') return publicDescriptions.get(value) ?? value;
-  return value;
-}, 2) + '\n';
+// The source contract uses the public schema names and routes directly.
+const content = JSON.stringify(spec, null, 2) + '\n';
 const output = fileURLToPath(new URL('../api-reference/openapi.json', import.meta.url));
 const directory = mkdtempSync(join(tmpdir(), 'rojifi-openapi-'));
 const candidate = join(directory, 'openapi.json');
