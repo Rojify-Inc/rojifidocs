@@ -4,12 +4,16 @@
   "info": {
     "title": "Rojifi public API v1",
     "version": "0.7.0",
-    "description": "Use the Rojifi sandbox to test customer onboarding, deposits and payments. Production access opens at release."
+    "description": "Test in the sandbox, then use a live key for production. China payouts are enabled per account; contact Rojifi for access."
   },
   "servers": [
     {
       "url": "https://sandbox.rojifi.com/v1",
       "description": "Sandbox"
+    },
+    {
+      "url": "https://api.rojifi.com/v1",
+      "description": "Production"
     }
   ],
   "paths": {
@@ -6345,7 +6349,7 @@
       "CustomerId": {
         "type": "string",
         "minLength": 1,
-        "description": "The public customer ID.",
+        "description": "The public customer ID. Existing customers can use roji_cust_ IDs in requests and responses; new customers use cus_ IDs.",
         "pattern": "^(cus_|roji_cust_)[A-Za-z0-9_-]+$"
       },
       "DirectorId": {

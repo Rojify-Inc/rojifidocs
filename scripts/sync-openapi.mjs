@@ -23,13 +23,17 @@ if (!/^3\.1\.\d+$/.test(spec?.openapi) || !Object.keys(spec.paths ?? {}).length)
 delete spec['x-admin-stage5-operations'];
 delete spec['x-tenant-dashboard-operations'];
 
-// The public site documents sandbox access until production release.
-const sandboxServer = 'https://sandbox.rojifi.com/v1';
-spec.servers = spec.servers?.filter(({ url }) => url === sandboxServer);
-if (spec.servers?.length !== 1) {
-  throw new Error('Expected one sandbox server in the source contract.');
-}
-spec.info.description = 'Use the Rojifi sandbox to test customer onboarding, deposits and payments. Production access opens at release.';
+// Keep sandbox first so examples start with test access.
+const publicServers = [
+  ['https://sandbox.rojifi.com/v1', 'Sandbox'],
+  ['https://api.rojifi.com/v1', 'Production'],
+];
+spec.servers = publicServers.map(([url, description]) => {
+  const server = spec.servers?.find((server) => server.url === url);
+  if (!server) throw new Error(`Expected public server ${url} in the source contract.`);
+  return { ...server, description };
+});
+spec.info.description = 'Test in the sandbox, then use a live key for production. China payouts are enabled per account; contact Rojifi for access.';
 
 // The source contract uses the public schema names and routes directly.
 const content = JSON.stringify(spec, null, 2) + '\n';

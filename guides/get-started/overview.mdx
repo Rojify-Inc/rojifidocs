@@ -3,7 +3,7 @@ title: "Introduction"
 description: "Use the sandbox API to onboard customers and move money."
 ---
 
-Use `https://sandbox.rojifi.com/v1` with a server-side sandbox key. Production access opens at release.
+Start with `https://sandbox.rojifi.com/v1` and a server-side sandbox key (`roji_test_`).
 
 ## Start an integration
 
@@ -12,6 +12,14 @@ Use `https://sandbox.rojifi.com/v1` with a server-side sandbox key. Production a
 3. Read [wallets and currencies](/guides/wallets-and-deposits/wallets-and-currencies) and create a deposit account if needed.
 4. [Pay a receiver in China](/guides/move-money/pay-a-receiver-in-china) or use a swap or transfer.
 5. [Set up webhooks](/guides/webhooks/set-up-webhooks) and reconcile saved resource IDs.
+
+## Go live
+
+Create a live key (`roji_live_`) in the dashboard. Live keys are shown once; save the secret securely. A live key with `money:write` needs an IP allowlist.
+
+Use `https://api.rojifi.com/v1` for production requests. Production rejects test keys. See [Authentication](/guides/get-started/authentication) before you switch.
+
+China payouts are enabled per account. Contact Rojifi for access; China payouts are not yet live in production.
 
 ## Response format
 

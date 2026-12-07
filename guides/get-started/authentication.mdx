@@ -14,6 +14,19 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/currencies' \
 
 Keep keys out of browser code, mobile apps, source control and logs. Authentication selects your tenant and environment.
 
+## Go live
+
+Create a live key in the dashboard and use `https://api.rojifi.com/v1`. Live keys start with `roji_live_` and are shown once. Save the secret securely when you create it.
+
+Live keys with `money:write` require an IP allowlist. Add your server's outbound IP addresses when you create the key. Production rejects test keys (`roji_test_`).
+
+```bash
+curl --fail-with-body 'https://api.rojifi.com/v1/currencies' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY"
+```
+
+Set `ROJIFI_API_KEY` to your live key for this request. Keep sandbox and live keys separate.
+
 ## Scopes
 
 | Scope | Access |
