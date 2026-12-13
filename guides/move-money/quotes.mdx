@@ -22,6 +22,12 @@ Payout purpose derives USD funding and CNY pricing. `amount.currency` selects US
 
 Read `funding_amount`, `pricing_amount`, `delivery_amount`, `fee` and `exchange_rate`. Delivery is USD and the separate fee is in USD.
 
+## USD payout minimums
+
+For an activated USD Wire payment method, the delivery principal must be at least USD 25.00, before fees. A smaller amount returns HTTP 400 with `amount_below_rail_minimum`. Correct the amount before you request another quote. This Wire minimum does not establish an ACH minimum.
+
+Live USD payouts require prior activation for the customer and payment method. See [USD ACH and Wire activation](/guides/move-money/payouts#usd-ach-and-wire-activation). Use the returned quote to check your fee.
+
 ## Swap quote
 
 ```bash

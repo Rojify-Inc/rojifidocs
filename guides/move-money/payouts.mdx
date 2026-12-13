@@ -5,6 +5,14 @@ description: "Create a payout from a quote and track its public status."
 
 Prepare an eligible customer, ready beneficiary and enough available USD for the principal plus fee. Follow [Pay a receiver in China](/guides/move-money/pay-a-receiver-in-china) for the full flow.
 
+## USD ACH and Wire activation
+
+Live USD payouts require prior activation for the customer and payment method. Contact Rojifi to confirm activation for each customer and for ACH or Wire before you build a live flow. Customer approval alone does not confirm that a payment method is active. Sandbox success does not confirm live access.
+
+Wire payouts require a delivery principal of at least USD 25.00, before fees. A quote below this minimum returns HTTP 400 with `amount_below_rail_minimum`. Check the returned quote for the fee; do not use a fixed fee in your integration. See [Quotes](/guides/move-money/quotes#usd-payout-minimums) and [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits).
+
+The China payout flow below has separate requirements.
+
 ## Create a payout
 
 ```bash

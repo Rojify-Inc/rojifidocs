@@ -3440,7 +3440,7 @@
           "payouts"
         ],
         "summary": "Create a payout",
-        "description": "Create a payout.",
+        "description": "Create a payout. Live USD payouts require prior activation for the customer and payment method.",
         "security": [
           {
             "ApiKeyAuth": []
@@ -11329,7 +11329,7 @@
         ]
       },
       "Post_quotesParserBadRequest": {
-        "description": "The request body could not be read.",
+        "description": "The request is not valid. amount_below_rail_minimum means the payout amount is below the payment method minimum; Wire delivery principal must be at least USD 25.00, before fees.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -11359,6 +11359,7 @@
                             "field_not_allowed",
                             "invalid_amount",
                             "unsupported_quote_pair",
+                            "amount_below_rail_minimum",
                             "invalid_destination",
                             "customer_id_required",
                             "tenant_mismatch"
@@ -11384,6 +11385,7 @@
           "field_not_allowed",
           "invalid_amount",
           "unsupported_quote_pair",
+          "amount_below_rail_minimum",
           "invalid_destination",
           "customer_id_required",
           "tenant_mismatch"
@@ -13445,6 +13447,7 @@
       "unsupported_currency",
       "quote_required",
       "unsupported_quote_pair",
+      "amount_below_rail_minimum",
       "self_transfer",
       "missing_file",
       "missing_document_type",
