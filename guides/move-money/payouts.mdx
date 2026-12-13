@@ -3,7 +3,34 @@ title: "Payouts"
 description: "Create a payout from a quote and track its public status."
 ---
 
-Prepare an eligible customer, ready beneficiary and enough available USD for the principal plus fee. Follow [Pay a receiver in China](/guides/move-money/pay-a-receiver-in-china) for the full flow.
+Prepare an eligible customer, ready beneficiary and enough available funds in the source wallet for the principal plus fee. Follow [Pay a receiver in China](/guides/move-money/pay-a-receiver-in-china) for the China flow.
+
+## USD ACH and Wire activation
+
+Live USD payouts require prior activation for the customer and payment method. Contact Rojifi to confirm activation for each customer and for ACH or Wire before you build a live flow. Customer approval alone does not confirm that a payment method is active. Sandbox success does not confirm live access.
+
+Wire payouts require a delivery principal of at least USD 25.00, before fees. A quote below this minimum returns HTTP 400 with `amount_below_rail_minimum`. Check the returned quote for the fee; do not use a fixed fee in your integration. See [Quotes](/guides/move-money/quotes#usd-payout-minimums) and [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits).
+
+The China payout flow has separate requirements. API Reference fields describe the contract; they do not confirm live access to a corridor or payment method.
+
+## Prepare a USD beneficiary
+
+Create a beneficiary with `rail: ach`, `wire` or `swift`. These select Domestic USD or International USD transfers; use the method confirmed for your customer.
+
+This ACH request uses example receiver details. Replace them with the receiver's verified details and your saved customer ID:
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/beneficiaries' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: usd-beneficiary-001' \
+  -H 'Content-Type: application/json' \
+  --data '{"customer_id":"cus_example","type":"business","name":"Example Trading LLC","rail":"ach","account_number":"1234567890","routing_number":"021000021","account_type":"checking","bank_name":"Example Bank","country":"US","address":{"line1":"1 Example Road","city":"New York","state":"NY","postal_code":"10001","country":"US"}}'
+```
+
+ACH uses `account_number`, a nine-digit `routing_number`, `account_type` (`checking` or `savings`), `bank_name` and a US receiver `address`. Wire uses `account_number`, `routing_number`, `bank_name` and a US `bank_address`; omit `account_type`. International SWIFT has separate account, bank and address fields, including `iban` and intermediary bank fields where applicable. See [Create a beneficiary](/api-reference/beneficiaries/post-beneficiaries) for the public schema.
+
+Save `data.id` (`ben_`). Check `readiness` before you request a [payout quote](/guides/move-money/quotes#usd-payout-quote). Read the returned `corridor` and `rail`; do not infer them from the receiver name.
 
 ## Create a payout
 
@@ -20,11 +47,11 @@ Send only `quote_id` and `reference`. The saved quote supplies the customer, rec
 
 HTTP 201 returns `{data: Payout, request_id}`. Save `data.id` (`txn_`) and use `/payouts/{id}` or `/payouts?reference=order-001` to track it.
 
-The response uses `funding_amount` (USD), `pricing_amount` (CNY), `delivery_amount` (USD), `fee` and `exchange_rate`. A create response does not prove payment completion.
+Read `funding_amount`, `delivery_amount`, `fee`, `exchange_rate`, `corridor` and `rail`. Funding and fees use the source wallet currency. China payouts also expose CNY `pricing_amount`; USD payouts do not require that field. NGN-funded China payouts can include `funding_total`, `funding_exchange_rate` and `usd_fee`; see [Quotes](/guides/move-money/quotes#china-payout-quote). A create response does not prove payment completion.
 
 ## Upload documents
 
-When status is `documents_required`, POST multipart `file` and `document_type: invoice` or `contract` to `/payouts/{id}/documents`. PDF, JPEG and PNG files must be nonempty and at most 10,000,000 bytes.
+When status is `documents_required`, POST multipart `file` and `document_type: invoice`, `contract` or `supporting_document` to `/payouts/{id}/documents`. PDF, JPEG and PNG files must be nonempty and at most 10,000,000 bytes.
 
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts/txn_example/documents' \

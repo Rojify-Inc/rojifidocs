@@ -3,9 +3,26 @@ title: "Quotes"
 description: "Bind a swap or payout to saved pricing."
 ---
 
-POST `/quotes` with `purpose: swap` or `purpose: payout`. Save the returned `qte_` ID and use it before `expires_at`.
+POST `/payouts/quote` with `purpose: payout` for payout pricing. POST `/quotes` accepts both `purpose: swap` and `purpose: payout`. Save the returned `qte_` ID and use it before `expires_at`.
 
-## Payout quote
+## USD payout quote
+
+First confirm [customer and payment method activation](/guides/move-money/payouts#usd-ach-and-wire-activation) and prepare a ready USD beneficiary. The beneficiary selects the payout corridor and rail.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts/quote' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: usd-payout-quote-001' \
+  -H 'Content-Type: application/json' \
+  --data '{"purpose":"payout","beneficiary_id":"ben_example","purpose_code":"supplier_payment","amount":{"value":10000,"currency":"USD"},"memo":"Invoice 001"}'
+```
+
+With `beneficiary_id`, the server derives the customer; omit `customer_id`. To use an inline receiver, send `customer_id` and `destination` with the same fields as beneficiary creation, without a nested customer ID.
+
+Use the returned `funding_amount`, `delivery_amount`, `fee`, `exchange_rate`, `corridor` and `rail`. USD payouts use USD funding and delivery. The optional `memo` has at most 140 characters. `purpose_code` accepts `payment_for_physical_goods`, `payment_for_services`, `supplier_payment`, `payroll`, `intercompany_transfer` or `other`.
+
+## China payout quote
 
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/quotes' \
@@ -16,11 +33,19 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/quotes' \
   --data '{"purpose":"payout","beneficiary_id":"ben_example","purpose_code":"payment_for_physical_goods","amount":{"value":10000,"currency":"USD"}}'
 ```
 
-With `beneficiary_id`, the server derives the customer; omit `customer_id`. Inline `destination` instead requires `customer_id` and the same receiver fields as beneficiary creation, without a nested customer ID.
+Use a China beneficiary for this example. The same payout body is accepted by `/payouts/quote`.
 
-Payout purpose derives USD funding and CNY pricing. `amount.currency` selects USD funding principal or CNY pricing; `purpose_code` is `payment_for_physical_goods` or `other`.
+China quotes default to USD funding and CNY pricing. `amount.currency` selects USD funding principal or CNY pricing.
 
 Read `funding_amount`, `pricing_amount`, `delivery_amount`, `fee` and `exchange_rate`. Delivery is USD and the separate fee is in USD.
+
+To fund a China payout from the customer's NGN wallet, send `source_currency: NGN` and use `amount.currency: NGN` for funding principal or `CNY` for pricing. NGN funding is only for China payouts. Read `funding_total` for the full NGN debit including the conversion fee, `funding_exchange_rate` for USD per NGN, and `usd_fee` for the China payout fee included in the conversion. `exchange_rate` remains the CNY per USD display rate. These fields do not confirm production access to China payouts; see the [China sandbox flow](/guides/move-money/pay-a-receiver-in-china).
+
+## USD payout minimums
+
+For an activated USD Wire payment method, the delivery principal must be at least USD 25.00, before fees. A smaller amount returns HTTP 400 with `amount_below_rail_minimum`. Correct the amount before you request another quote. This Wire minimum does not establish an ACH minimum.
+
+Live USD payouts require prior activation for the customer and payment method. See [USD ACH and Wire activation](/guides/move-money/payouts#usd-ach-and-wire-activation). Use the returned quote to check your fee.
 
 ## Swap quote
 

@@ -40,7 +40,13 @@ Use `error.type` and `error.code` in code. The human-readable `message` can chan
 
 Rate headers use `X-RateLimit-*`. HTTP 429 includes `Retry-After`; retryable state/service errors can also include it.
 
+## Payout minimum error
+
+HTTP 400 with `amount_below_rail_minimum` means the payout amount is below the payment method minimum. Wire requires at least USD 25.00 in delivery principal, before fees. Correct the amount before you request another quote. See [USD payout minimums](/guides/move-money/quotes#usd-payout-minimums).
+
 ## Uncertain results
+
+HTTP 409 with `payout_temporarily_unavailable` means the payout cannot be admitted at this time. Keep the saved quote, request body and idempotency key. Contact support with the request ID if the error persists; do not treat it as a completed payout.
 
 A timeout does not prove that a payment failed. Retrieve the resource or retry the saved request with the same key and body.
 
