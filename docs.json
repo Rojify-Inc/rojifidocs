@@ -176,6 +176,7 @@
             "pages": [
               "POST /quotes",
               "GET /quotes/{id}",
+              "POST /payouts/quote",
               "GET /payouts",
               "POST /payouts",
               "GET /payouts/{id}",

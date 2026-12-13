@@ -8,6 +8,8 @@ Live USD payouts require prior activation for the customer and payment method. S
 
 Wire delivery principal must be at least USD 25.00, before fees. Quotes below that minimum return HTTP 400 with `amount_below_rail_minimum`. Check the returned quote for your fee.
 
+The API Reference includes `POST /payouts/quote`, USD beneficiary and corridor fields, and HTTP 409 `payout_temporarily_unavailable`. The guides distinguish USD payouts from China quotes, including NGN funding. These contract fields do not confirm live access.
+
 See [Payouts](/guides/move-money/payouts#usd-ach-and-wire-activation), [Quotes](/guides/move-money/quotes#usd-payout-minimums) and [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits).
 </Update>
 
