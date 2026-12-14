@@ -1,15 +1,40 @@
 ---
 title: "Balances"
-description: "Read the available, reserved and posted amounts in a wallet."
+description: "Read wallet balances for your tenant or customer."
 ---
 
-[Get balances](/api-reference/balances/get-balances) returns tenant wallet balances. [List customer wallets](/api-reference/customers/get-customers-id-wallets) returns a customer's wallets.
-
-The wallet view uses minor-unit amount objects for `available`, `reserved` and `posted`. Use `available` to read funds available to spend, and `reserved` to track funds held for pending operations. `posted` is the posted wallet balance.
+Read the wallet's `available`, `reserved` and `posted` amount objects. Each uses the wallet currency and integer minor units.
 
 ```bash
-curl --fail-with-body 'https://sandbox.rojifi.com/v1/balances' \
-  -H "Authorization: Bearer ${ROJIFI_API_KEY}"
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/wallets/wal_example' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY"
 ```
 
-See [Wallets and currencies](/guides/wallets-and-deposits/wallets-and-currencies) to find a wallet.
+A wallet response looks like this:
+
+```json
+{
+  "data": {
+    "id": "wal_example",
+    "customer_id": null,
+    "currency": "USD",
+    "available": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "reserved": {
+      "value": 0,
+      "currency": "USD"
+    },
+    "posted": {
+      "value": 10000,
+      "currency": "USD"
+    }
+  },
+  "request_id": "req_example"
+}
+```
+
+GET `/wallets` lists tenant wallets; `/customers/{id}/wallets` lists customer wallets. See [Wallets and currencies](/guides/wallets-and-deposits/wallets-and-currencies).
+
+Read balances after a deposit, transfer, swap or payout when you reconcile funds. A pending operation or timeout is not proof of a release or refund.

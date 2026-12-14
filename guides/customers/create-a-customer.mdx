@@ -1,25 +1,38 @@
 ---
 title: "Create a customer"
-description: "Create an individual or business customer in the sandbox."
+description: "Create a typed profile and save its customer ID."
 ---
 
-Use [Create customer](/api-reference/customers/post-customers) with your own `externalReference`, a `type`, an `email` and a nested `profile`. An `INDIVIDUAL` profile needs `firstName` and `lastName`.
-
-A `BUSINESS` profile needs `companyName` and `registrationNumber`. These fields create the record. Supply the applicable review information before submission.
+Use `customers:write` and an [Idempotency-Key](/guides/core-concepts/idempotency). Send `reference`, `type`, `email` and the matching `profile`.
 
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/customers' \
-  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
-  -H 'Idempotency-Key: create-customer-001' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: customer-001' \
   -H 'Content-Type: application/json' \
-  --data '{
-    "externalReference": "customer-001",
-    "type": "INDIVIDUAL",
-    "email": "alex@example.com",
-    "profile": {"firstName": "Alex", "lastName": "Example"}
-  }'
+  --data '{"reference":"buyer-001","type":"business","email":"finance@example.com","profile":{"registration":{"company_name":"Example Trading Ltd","number":"RC123456"}}}'
 ```
 
-Save `data.id` as `CUSTOMER_ID` for later requests. [Get customer](/api-reference/customers/get-customers-id) and [List customers](/api-reference/customers/get-customers) return the public customer view.
+Save `data.id` as the Rojifi customer ID and `data.reference` as your customer reference. These are the only customer identity fields.
 
-Next, [add documents and submit for review](/guides/customers/documents-and-review).
+## Profiles
+
+| Type | Create fields | Further evidence |
+| --- | --- | --- |
+| `business` | `profile.registration.company_name` and `.number`. | Registration, addresses, financial activity and directors. |
+| `individual` | `profile.name.first_name` and `.last_name`. | Identity, address, tax and employment when required. |
+
+Check environment support before individual onboarding. A disabled capability returns 422 `individual_customers_not_supported`.
+
+Use lowercase enum values and dates in `YYYY-MM-DD`. Financial declarations use amount objects with explicit currency and minor units.
+
+## Update and review
+
+PATCH `/customers/{id}` with changed `email`, `phone` or profile leaves. A supplied directors array replaces the saved list: preserve each existing director's `dir_` ID and omit the ID for a new director.
+
+Reference and type are immutable. Nulls and empty strings do not clear fields; edits during review or to approved profiles can return 409.
+
+Read `status`, `review.status` and `verification.status` separately. Account status is `active` or `deactivated`; review approval alone does not permit money movement.
+
+Continue with [Documents and review](/guides/customers/documents-and-review).

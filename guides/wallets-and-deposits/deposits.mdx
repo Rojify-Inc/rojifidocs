@@ -1,8 +1,23 @@
 ---
 title: "Deposits"
-description: "Simulate a sandbox deposit and read deposit records."
+description: "Track deposits and reconcile wallet credits."
 ---
 
-[Simulate deposit](/api-reference/deposits/post-sandbox-deposits-simulate) credits an eligible test wallet. Follow [Sandbox testing](/guides/get-started/sandbox-testing) for the request and the differences between test operations.
+Read `/deposits` or `/deposits/{id}` with the saved `dep_` ID. Lists accept `customer_id`, `owner` and `currency` with cursor pagination.
 
-Use [List deposits](/api-reference/deposits/get-deposits) to filter by `customerId`, `currency` or `ownerType`. Use [Get deposit](/api-reference/deposits/get-deposits-id) with the deposit reference. Deposit reads use an amount object in minor units. Subscribe to [deposit events](/guides/webhooks/event-types/deposit-events) to track changes.
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/deposits?owner=customer&customer_id=cus_example&limit=20' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY"
+```
+
+Deposits include `amount`, `status`, `simulated`, `created_at`, `settled_at`, `customer_id` and `deposit_account_id`. Owner and account IDs can be null; optional sender and bank references appear only when known.
+
+## Confirm a credit
+
+Statuses are `pending`, `completed` and `failed`. `deposit.successful` announces `completed`; `deposit.failed` announces `failed`.
+
+Verify the signed event, deduplicate its `evt_` ID and reconcile the deposit before a business effect. Read the wallet separately for its current balance.
+
+## Sandbox testing
+
+Use [Sandbox testing](/guides/get-started/sandbox-testing) to simulate a deposit into an eligible wallet. The simulator returns only the deposit in `{data, request_id}`.

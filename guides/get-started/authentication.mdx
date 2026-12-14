@@ -1,49 +1,50 @@
 ---
 title: "Authentication"
-description: "Use a sandbox API key and assign the scopes your integration needs."
+description: "Send a sandbox Bearer key from your server."
 ---
 
-Create and manage API keys in the Rojifi dashboard. A sandbox key starts with `roji_test_`.
+Create a sandbox key in the dashboard and save it as `ROJIFI_API_KEY`. Its prefix is `roji_test_`.
 
-Store its secret on your server. Send it directly as `Authorization: Bearer <key>`. The secret appears once when you create or rotate the key. The [health check](/api-reference/health/get-health) needs no key.
+Send `Authorization: Bearer <key>` on authenticated requests. The health check needs no key.
 
-Set `ROJIFI_API_KEY` in your server environment. This Node.js example calls [List currencies](/api-reference/currencies/get-currencies):
-
-```javascript
-const response = await fetch('https://sandbox.rojifi.com/v1/currencies', {
-  headers: {
-    Authorization: `Bearer ${process.env.ROJIFI_API_KEY}`,
-  },
-});
-
-if (!response.ok) {
-  throw new Error(`Rojifi request failed with HTTP ${response.status}`);
-}
-
-const { data } = await response.json();
-console.log(data);
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/currencies' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY"
 ```
+
+Keep keys out of browser code, mobile apps, source control and logs. Authentication selects your tenant and environment.
+
+## Go live
+
+Create a live key in the dashboard and use `https://api.rojifi.com/v1`. Live keys start with `roji_live_` and are shown once. Save the secret securely when you create it.
+
+Live keys with `money:write` require an IP allowlist. Add your server's outbound IP addresses when you create the key. Production rejects test keys (`roji_test_`).
+
+```bash
+curl --fail-with-body 'https://api.rojifi.com/v1/currencies' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY"
+```
+
+Set `ROJIFI_API_KEY` to your live key for this request. Keep sandbox and live keys separate.
 
 ## Scopes
 
-New keys default to `read`. The key sets the tenant and environment for the request.
-
-| Scope | Operations |
+| Scope | Access |
 | --- | --- |
-| `read` | Read resources such as [currencies](/api-reference/currencies/get-currencies), [customers](/api-reference/customers/get-customers), [wallets](/api-reference/wallets/get-wallets) and [transactions](/api-reference/transactions/get-transactions). |
-| `customers:write` | Write [customers](/api-reference/customers/post-customers) and [beneficiaries](/api-reference/beneficiaries/post-beneficiaries). |
-| `deposits:write` | Create [deposit accounts](/api-reference/deposit-accounts/post-deposit-accounts) and [simulate deposits](/api-reference/deposits/post-sandbox-deposits-simulate). |
-| `money:write` | Create [quotes](/api-reference/quotes/post-quotes), [swaps](/api-reference/swaps/post-swaps), [transfers](/api-reference/transfers/post-transfers) and [payouts](/api-reference/payouts/post-payouts). |
-| `events:read` | Read the [event log](/api-reference/events/get-events). |
-| `webhooks:read` | Read [webhook endpoints](/api-reference/webhooks/get-webhooks) and [deliveries](/api-reference/webhooks/get-webhooks-deliveries). |
-| `webhooks:write` | Create or change [webhook endpoints](/api-reference/webhooks/post-webhooks), rotate their secrets, send tests and request delivery resends. |
+| `read` | Read customers, wallets, deposits and money resources. |
+| `customers:write` | Change customers and beneficiaries. |
+| `deposits:write` | Create deposit accounts and simulate deposits. |
+| `money:write` | Create quotes, swaps, transfers and payouts; upload payout documents. |
+| `events:read` | Read events. |
+| `webhooks:read` | Read the endpoint and delivery history. |
+| `webhooks:write` | Create, update or delete the endpoint; rotate, test or resend. |
 
-HTTP 401 can indicate an invalid, expired, revoked or wrong-environment key. HTTP 403 with `insufficient_scope` means the key lacks the operation's scope. You can also restrict a key to source IP addresses or CIDR ranges.
+## Headers and key changes
 
-## Request headers and key rotation
+Use `Content-Type: application/json` for JSON bodies. Let your client set the multipart boundary for uploads.
 
-Send `Content-Type: application/json` for JSON bodies. For document upload, let your HTTP client set the multipart content type and boundary. Add `Idempotency-Key` where the reference requires it. You can send `X-Request-Id` on operations that document it.
+Every POST needs an [Idempotency-Key](/guides/core-concepts/idempotency). Read the server's `X-Request-Id` response header for tracing.
 
-Rotate the key in the dashboard and store the replacement secret when it appears. The replacement keeps the scopes, IP restrictions and expiry. You can configure an overlap of up to seven days, subject to the original key's expiry. Deploy and test the replacement during that interval, then revoke the old key if it is still active.
+Create or rotate keys in the dashboard and store each new secret securely. Deploy and test the replacement before you revoke the old key.
 
-Next, [test in the sandbox](/guides/get-started/sandbox-testing).
+See [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits) for 401, 403 and 429 handling.

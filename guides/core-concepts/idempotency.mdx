@@ -1,10 +1,39 @@
 ---
 title: "Idempotency"
-description: "Use idempotency keys to retry requests with uncertain results."
+description: "Keep each retry bound to the saved request."
 ---
 
-Send a unique `Idempotency-Key` for each new operation that requires it. These include customer and beneficiary creation, deposit account creation, deposit simulation, quotes, swaps, transfers and payout creation.
+Every POST requires `Idempotency-Key`, including uploads, submit, simulation, rotation, test and resend. Save the key and request before sending them.
 
-If the result is uncertain, retry the same operation with the same key and body. Reuse with a changed body can return HTTP 409. Some endpoints include `Idempotent-Replayed: true` on replay. See each operation for its response status and error format.
+Keys contain 1–200 printable ASCII characters after trimming and remain bound to the tenant, environment and route. Never reuse a key for a new operation.
 
-See [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits) for response codes and retry headers.
+## Retry rules
+
+| Result | Action |
+| --- | --- |
+| Success | Save the ID; replay returns the original body and status with `Idempotent-Replayed: true`. |
+| 400 `idempotency_key_required` / `idempotency_key_invalid` | Supply a valid key. |
+| 409 `idempotency_key_reused` | Restore the saved body and file. |
+| 409 `request_in_progress` | Wait for `Retry-After`, then retry the same request. |
+| Validation or business 4xx rejection | Correct the rejected request and keep the key. |
+| Uncertain failure | Check the resource before a retry; keep the original key. |
+| 409 `request_outcome_unknown` | Stop automatic retries and contact support. |
+
+Keep file bytes, name, content type and multipart fields unchanged for upload retries. PATCH and DELETE follow their resource rules and do not create a POST request claim.
+
+## Payout references
+
+Each payout needs a unique `reference` and a `quote_id`. A reference is permanent within your account and environment; a conflicting request returns `reference_already_used`.
+
+Do not create a second payment to resolve uncertainty. Find the first with `GET /payouts?reference=order-001` or its saved `txn_` ID.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: payout-order-001' \
+  -H 'Content-Type: application/json' \
+  --data '{"quote_id":"qte_example","reference":"order-001"}'
+```
+
+Payout creation and successful replay return HTTP 201. The saved response can be older than the current resource; use GET for its current state.

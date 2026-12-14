@@ -1,10 +1,39 @@
 ---
 title: "IDs and amounts"
-description: "Use public resource IDs and convert amounts using the currency scale."
+description: "Save opaque public IDs and send integer minor-unit amounts."
 ---
 
-Use public IDs to look up resources. Check whether each operation takes an amount in minor or major units.
+Save each returned `id` and use it in resource paths. Do not parse its suffix or use your reference as a path ID.
 
-Store the public IDs that the API returns, and pass them unchanged on later requests. Examples of prefixes include `cus_` for customers, `wal_` for wallets, `qte_` for quotes, `trf_` for transfers, `swp_` for swaps, `txn_` for current payout orders, and `evt_` for events. Some readers accept older references, including existing `roji_cust_` customer IDs.
+| Resource | Prefix |
+| --- | --- |
+| Customer | `cus_` |
+| Director | `dir_` |
+| Document | `doc_` |
+| Wallet | `wal_` |
+| Deposit account | `dva_` |
+| Deposit | `dep_` |
+| Beneficiary | `ben_` |
+| Quote | `qte_` |
+| Payout | `txn_` |
+| Swap | `swp_` |
+| Transfer | `trf_` |
+| Event | `evt_` |
+| Webhook endpoint | `whk_` |
+| Delivery | `dlv_` |
 
-An amount object has an integer `value` in minor units and a `currency` code. For a currency with scale 2, such as NGN, `{"value":12345,"currency":"NGN"}` means NGN 123.45. Some requests, including sandbox deposits and payout creation, take a number in major units. See the operation schema before you convert or submit an amount.
+Customers have only `id` for the Rojifi identity and `reference` for your identity. Existing customer IDs can retain `roji_cust_`; save the exact returned ID.
+
+## Amounts and rates
+
+An amount is `{value, currency}`. `value` is an integer in minor units; USD 100.00 is `{ "value": 10000, "currency": "USD" }`.
+
+Movement inputs must be positive. Do not send floats, numeric strings or scalar amounts.
+
+Rates are positive decimal strings. Use the saved quote amounts rather than calculating new amounts from its displayed rate.
+
+## References and dates
+
+References are case-sensitive, 1–100 ASCII letters, digits, `.`, `_`, `:` or `-`. Keep them unchanged, including on retries.
+
+Dates use `YYYY-MM-DD`. Timestamps use ISO 8601 UTC ending in `Z`.

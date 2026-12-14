@@ -1,28 +1,100 @@
 ---
 title: "Payouts"
-description: "Use a quote to place and track a China payout order."
+description: "Create a payout from a quote and track its public status."
 ---
 
-The China corridor requires tenant entitlement and a price. It uses USD source funds, CNY pricing and USD delivery.
+Prepare an eligible customer, ready beneficiary and enough available funds in the source wallet for the principal plus fee. Follow [Pay a receiver in China](/guides/move-money/pay-a-receiver-in-china) for the China flow.
 
-[List currencies](/api-reference/currencies/get-currencies) shows whether payout quotes are enabled for the tenant.
+## USD ACH and Wire activation
 
-1. Use [Create beneficiary](/api-reference/beneficiaries/post-beneficiaries) to save the recipient. Supply `name`, `bankName` and `accountNumber`. For this corridor use `currency: "CNY"` and `country: "CN"`. Include `customerId` if you want to bind the beneficiary to that customer. Use [List](/api-reference/beneficiaries/get-beneficiaries), [Get](/api-reference/beneficiaries/get-beneficiaries-id), [Update](/api-reference/beneficiaries/put-beneficiaries-id) or [Delete beneficiary](/api-reference/beneficiaries/delete-beneficiaries-id) to manage saved records.
-2. Request a payout quote with `purpose: "payout"`, `source_currency: "USD"`, `target_currency: "CNY"`, the customer in `customer_id` and the saved beneficiary in `beneficiary_id`. The quote returns `price_amount` in CNY and `exchange_rate` as a decimal string in CNY per USD. The `target_amount` field also shows the CNY price. `delivery_amount` is the USD principal. The fee is separate and in USD.
-3. Use [Create payout](/api-reference/payouts/post-payouts) with `customerId`, `quoteId`, the same `beneficiaryId` and a `source` object. Set `source.currency` to `USD` and `source.amount` to the quoted USD source principal in major units. The destination must match the quote. The API also accepts an inline bank snapshot that matches a quote created for that snapshot.
+Live USD payouts require prior activation for the customer and payment method. Contact Rojifi to confirm activation for each customer and for ACH or Wire before you build a live flow. Customer approval alone does not confirm that a payment method is active. Sandbox success does not confirm live access.
 
-This example assumes the quote's `source_amount.value` is `10000` USD cents. Set `QUOTE_ID` and `BENEFICIARY_ID` to the values for your payout.
+Wire payouts require a delivery principal of at least USD 25.00, before fees. A quote below this minimum returns HTTP 400 with `amount_below_rail_minimum`. Check the returned quote for the fee; do not use a fixed fee in your integration. See [Quotes](/guides/move-money/quotes#usd-payout-minimums) and [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits).
+
+The China payout flow has separate requirements. API Reference fields describe the contract; they do not confirm live access to a corridor or payment method.
+
+## Prepare a USD beneficiary
+
+Create a beneficiary with `rail: ach`, `wire` or `swift`. These select Domestic USD or International USD transfers; use the method confirmed for your customer.
+
+This ACH request uses example receiver details. Replace them with the receiver's verified details and your saved customer ID:
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/beneficiaries' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: usd-beneficiary-001' \
+  -H 'Content-Type: application/json' \
+  --data '{"customer_id":"cus_example","type":"business","name":"Example Trading LLC","rail":"ach","account_number":"1234567890","routing_number":"021000021","account_type":"checking","bank_name":"Example Bank","country":"US","address":{"line1":"1 Example Road","city":"New York","state":"NY","postal_code":"10001","country":"US"}}'
+```
+
+ACH uses `account_number`, a nine-digit `routing_number`, `account_type` (`checking` or `savings`), `bank_name` and a US receiver `address`. Wire uses `account_number`, `routing_number`, `bank_name` and a US `bank_address`; omit `account_type`. International SWIFT has separate account, bank and address fields, including `iban` and intermediary bank fields where applicable. See [Create a beneficiary](/api-reference/beneficiaries/post-beneficiaries) for the public schema.
+
+Save `data.id` (`ben_`). Check `readiness` before you request a [payout quote](/guides/move-money/quotes#usd-payout-quote). Read the returned `corridor` and `rail`; do not infer them from the receiver name.
+
+## Create a payout
 
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts' \
-  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
-  -H 'Idempotency-Key: payout-001' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: payout-order-001' \
   -H 'Content-Type: application/json' \
-  --data "{\"customerId\":\"${CUSTOMER_ID}\",\"quoteId\":\"${QUOTE_ID}\",\"beneficiaryId\":\"${BENEFICIARY_ID}\",\"source\":{\"currency\":\"USD\",\"amount\":100}}"
+  --data '{"quote_id":"qte_example","reference":"order-001"}'
 ```
 
-A successful request reserves funds in the customer wallet and queues the order. Collection and execution are separate. Execution requires Rojifi Operations. Save the `txn_` ID and use [Get payout](/api-reference/payouts/get-payouts-id), [List payouts](/api-reference/payouts/get-payouts), or [payout events](/guides/webhooks/event-types/payout-events) to track it. A completed payout can have a [PDF receipt](/api-reference/payouts/get-payouts-id-receipt).
+Send only `quote_id` and `reference`. The saved quote supplies the customer, receiver, purpose, amounts, rate and fee.
 
-A reservation refund releases the original reservation and can emit `payout.refunded`. A settled return is a linked credit that leaves the original payout status intact and can emit `payout.returned`. The public API reports these events. Refund and return initiation are handled by Rojifi.
+HTTP 201 returns `{data: Payout, request_id}`. Save `data.id` (`txn_`) and use `/payouts/{id}` or `/payouts?reference=order-001` to track it.
 
-See [Transactions and receipts](/guides/balances-and-transactions/transactions-and-receipts) to look up a payout or download its receipt.
+Read `funding_amount`, `delivery_amount`, `fee`, `exchange_rate`, `corridor` and `rail`. Funding and fees use the source wallet currency. China payouts also expose CNY `pricing_amount`; USD payouts do not require that field. NGN-funded China payouts can include `funding_total`, `funding_exchange_rate` and `usd_fee`; see [Quotes](/guides/move-money/quotes#china-payout-quote). A create response does not prove payment completion.
+
+## Quote expiry
+
+In the sandbox, a payout waiting for staff action is cancelled automatically after its quote expires if no payment processing has started and only the original reservation exists. The reserved funds are released and the payout sends `payout.cancelled`. Create a new payout with a fresh quote and a new idempotency key.
+
+If provider activity, an execution claim or other money movement is present, Rojifi leaves the order for staff review. Do not submit a replacement while the payment outcome is uncertain. This automatic expiry policy is available in the sandbox; production behavior is unchanged.
+
+## Upload documents
+
+When status is `documents_required`, POST multipart `file` and `document_type: invoice`, `contract` or `supporting_document` to `/payouts/{id}/documents`. PDF, JPEG and PNG files must be nonempty and at most 10,000,000 bytes.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts/txn_example/documents' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  -H 'Idempotency-Key: invoice-001' \
+  -F 'document_type=invoice' \
+  -F 'file=@invoice.pdf;type=application/pdf'
+```
+
+HTTP 201 returns a single payout document with a `doc_` ID. `confirmed` records accepted evidence; `unknown` is not proof of acceptance and requires a payout check before another attempt.
+
+## Statuses and events
+
+Each payout event is `payout.` plus its public status. States without an event still appear on GET and list filters.
+
+| Status | Meaning | Event |
+| --- | --- | --- |
+| `documents_required` | Upload the required evidence. | `payout.documents_required` |
+| `in_review` | Evidence is in review. | `payout.in_review` |
+| `awaiting_execution` | Collection is confirmed; execution is waiting. | `payout.awaiting_execution` |
+| `awaiting_provider` | Wait for the external result. | `payout.awaiting_provider` |
+| `completed` | Payment completed; a later return is possible. | `payout.completed` |
+| `failed` | Payment definitively failed. | `payout.failed` |
+| `rejected` | Review rejected the payment. | `payout.rejected` |
+| `cancelled` | Payment was cancelled. | `payout.cancelled` |
+| `held` | Rojifi must resolve a hold. | None |
+| `collection_failed` | Collection definitively failed. | `payout.collection_failed` |
+| `collection_unknown` | Collection outcome is uncertain. | None |
+| `reconciliation_required` | Rojifi must reconcile evidence. | None |
+| `refunded` | A reservation refund was confirmed. | `payout.refunded` |
+| `returned` | A settled payment return was confirmed. | `payout.returned` |
+| `reversed` | A legacy reversal is recorded. | None |
+
+Keep collection failure, uncertain collection, refund and settled return as separate facts. Do not retry an uncertain payment with a new key or treat a held state as failure.
+
+A return can follow completion; reconcile the confirmed returned amount when present. There is no public execute, cancellation or refund operation.
+
+## Receipt
+
+GET `/payouts/{id}/receipt` returns `application/pdf` when ready, or 409 `receipt_not_ready`. See [Transactions and receipts](/guides/balances-and-transactions/transactions-and-receipts).

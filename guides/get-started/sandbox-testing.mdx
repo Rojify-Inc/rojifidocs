@@ -1,28 +1,29 @@
 ---
 title: "Sandbox testing"
-description: "Test an inbound deposit and webhook delivery with sandbox resources."
+description: "Test deposits and signed webhook delivery."
 ---
 
-Use a `roji_test_` key and synthetic customer data. Get the scopes you need from [Authentication](/guides/get-started/authentication).
+Use a `roji_test_` key against `https://sandbox.rojifi.com/v1`. Sandbox simulations do not transfer real money.
 
 ## Simulate a deposit
 
-[Simulate a deposit](/api-reference/deposits/post-sandbox-deposits-simulate) adds test money to a sandbox wallet. Send a positive `amount` in major units.
-
-To simulate an inbound credit to a sandbox NGN virtual account, create the account first and set `DEPOSIT_ACCOUNT_ID` to its public ID. The account determines the wallet's owner and currency.
+Find an eligible wallet and send its `wal_` ID with an amount in the same currency. The server derives the owner and linked account from that wallet.
 
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/sandbox/deposits/simulate' \
-  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
-  -H 'Idempotency-Key: sandbox-deposit-001' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: test-deposit-001' \
   -H 'Content-Type: application/json' \
-  --data "{\"amount\":1250.50,\"depositAccountId\":\"${DEPOSIT_ACCOUNT_ID}\"}"
+  --data '{"wallet_id":"wal_example","amount":{"value":10000,"currency":"USD"},"reference":"test-deposit-001"}'
 ```
 
-Without `depositAccountId`, set `currency` and select an eligible tenant or customer wallet. The defaults are NGN and `TENANT`. For a customer wallet, send `ownerType: "CUSTOMER"` and `customerId`. The wallet must already be enrolled and eligible for deposits.
+HTTP 201 returns `{data: Deposit, request_id}` with `simulated: true`. Read the wallet separately to check the credit.
 
-Save the returned `depositReference` and use it with [Get deposit](/api-reference/deposits/get-deposits-id). The simulation response includes the credited balance. Repeating the same request with the same idempotency key returns the original deposit and balance. A completed simulation can emit `deposit.successful`.
+## Test webhooks
 
-## Test a webhook
+[Configure one endpoint](/guides/webhooks/set-up-webhooks) and POST `/webhook/test` with an idempotency key. HTTP 202 returns `data.event_id` and `data.status: queued`.
 
-Create a [webhook endpoint](/api-reference/webhooks/post-webhooks), then call [Send test webhook](/api-reference/webhooks/post-webhooks-id-test) to queue a signed `ping.test` for that endpoint. Check [List deliveries](/api-reference/webhooks/get-webhooks-deliveries) for its result. To test a business event, subscribe to `deposit.successful` before you simulate a deposit.
+Confirm signature verification and durable receipt of `ping.test`. Use `/webhook/deliveries` to inspect delivery outcomes.
+
+Test duplicate events, out-of-order events, invalid signatures and receiver downtime. See [Process webhooks safely](/guides/webhooks/process-webhooks-safely).

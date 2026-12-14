@@ -55,7 +55,8 @@
               "guides/move-money/quotes",
               "guides/move-money/transfers",
               "guides/move-money/swaps",
-              "guides/move-money/payouts"
+              "guides/move-money/payouts",
+              "guides/move-money/pay-a-receiver-in-china"
             ]
           },
           {
@@ -71,15 +72,28 @@
               "guides/webhooks/set-up-webhooks",
               "guides/webhooks/verify-signatures",
               "guides/webhooks/retries-and-replay",
+              "guides/webhooks/process-webhooks-safely",
               {
-                "group": "Event types",
+                "group": "Event reference",
                 "expanded": true,
                 "pages": [
-                  "guides/webhooks/event-types/customer-events",
-                  "guides/webhooks/event-types/deposit-events",
-                  "guides/webhooks/event-types/beneficiary-events",
-                  "guides/webhooks/event-types/payout-events",
-                  "guides/webhooks/event-types/test-event"
+                  "guides/webhooks/event-types/customer-verified",
+                  "guides/webhooks/event-types/customer-rejected",
+                  "guides/webhooks/event-types/customer-action-required",
+                  "guides/webhooks/event-types/deposit-successful",
+                  "guides/webhooks/event-types/deposit-failed",
+                  "guides/webhooks/event-types/payout-documents-required",
+                  "guides/webhooks/event-types/payout-in-review",
+                  "guides/webhooks/event-types/payout-awaiting-execution",
+                  "guides/webhooks/event-types/payout-awaiting-provider",
+                  "guides/webhooks/event-types/payout-completed",
+                  "guides/webhooks/event-types/payout-collection-failed",
+                  "guides/webhooks/event-types/payout-failed",
+                  "guides/webhooks/event-types/payout-rejected",
+                  "guides/webhooks/event-types/payout-cancelled",
+                  "guides/webhooks/event-types/payout-refunded",
+                  "guides/webhooks/event-types/payout-returned",
+                  "guides/webhooks/event-types/ping-test"
                 ]
               }
             ]
@@ -105,9 +119,7 @@
               "PATCH /customers/{id}",
               "POST /customers/{id}/documents",
               "POST /customers/{id}/submit",
-              "GET /customers/{id}/wallets",
-              "GET /customers/{id}/deposit-accounts",
-              "POST /customers/{id}/deposit-accounts"
+              "GET /customers/{id}/wallets"
             ]
           },
           {
@@ -116,7 +128,7 @@
               "GET /beneficiaries",
               "POST /beneficiaries",
               "GET /beneficiaries/{id}",
-              "PUT /beneficiaries/{id}",
+              "PATCH /beneficiaries/{id}",
               "DELETE /beneficiaries/{id}"
             ]
           },
@@ -124,8 +136,7 @@
             "group": "Wallets and balances",
             "pages": [
               "GET /wallets",
-              "GET /wallets/{id}",
-              "GET /balances"
+              "GET /wallets/{id}"
             ]
           },
           {
@@ -147,7 +158,6 @@
           {
             "group": "Swaps",
             "pages": [
-              "POST /swaps/quotes",
               "POST /swaps",
               "GET /swaps",
               "GET /swaps/{id}"
@@ -166,43 +176,32 @@
             "pages": [
               "POST /quotes",
               "GET /quotes/{id}",
+              "POST /payouts/quote",
               "GET /payouts",
               "POST /payouts",
               "GET /payouts/{id}",
+              "POST /payouts/{id}/documents",
               "GET /payouts/{id}/receipt"
-            ]
-          },
-          {
-            "group": "Transactions",
-            "pages": [
-              "GET /transactions",
-              "GET /transactions/{id}",
-              "GET /transactions/{id}/receipt"
             ]
           },
           {
             "group": "Events",
             "pages": [
-              "GET /events"
+              "GET /events",
+              "GET /events/{id}"
             ]
           },
           {
-            "group": "Webhook endpoints",
+            "group": "Webhook",
             "pages": [
-              "GET /webhooks",
-              "POST /webhooks",
-              "GET /webhooks/{id}",
-              "PATCH /webhooks/{id}",
-              "DELETE /webhooks/{id}",
-              "POST /webhooks/{id}/rotate-secret",
-              "POST /webhooks/{id}/test"
-            ]
-          },
-          {
-            "group": "Webhook deliveries",
-            "pages": [
-              "GET /webhooks/deliveries",
-              "POST /webhooks/deliveries/{id}/resend"
+              "GET /webhook",
+              "POST /webhook",
+              "DELETE /webhook",
+              "POST /webhook/rotate-secret",
+              "POST /webhook/test",
+              "POST /webhook/resend",
+              "PATCH /webhook",
+              "GET /webhook/deliveries"
             ]
           }
         ],
@@ -405,7 +404,7 @@
     },
     {
       "source": "/api-reference/deposits/post-deposits",
-      "destination": "/api-reference/deposits/post-sandbox-deposits-simulate"
+      "destination": "/api-reference/sandbox/post-sandbox-deposits-simulate"
     },
     {
       "source": "/api-reference/deposits/get-deposits-instructions",
@@ -413,11 +412,72 @@
     },
     {
       "source": "/api-reference/deposits/post-deposits-simulate",
-      "destination": "/api-reference/deposits/post-sandbox-deposits-simulate"
+      "destination": "/api-reference/sandbox/post-sandbox-deposits-simulate"
     },
     {
       "source": "/api-reference/payouts/post-payouts-id-execute",
       "destination": "/api-reference/payouts/get-payouts-id"
+    },
+    {
+      "source": "/api-reference/webhooks/get-webhooks",
+      "destination": "/api-reference/webhook/get-webhook"
+    },
+    {
+      "source": "/api-reference/webhooks/get-webhooks-id",
+      "destination": "/api-reference/webhook/get-webhook"
+    },
+    {
+      "source": "/api-reference/webhooks/post-webhooks",
+      "destination": "/api-reference/webhook/post-webhook"
+    },
+    {
+      "source": "/api-reference/webhooks/patch-webhooks-id",
+      "destination": "/api-reference/webhook/patch-webhook"
+    },
+    {
+      "source": "/api-reference/webhooks/delete-webhooks-id",
+      "destination": "/api-reference/webhook/delete-webhook"
+    },
+    {
+      "source": "/api-reference/webhooks/post-webhooks-id-rotate-secret",
+      "destination": "/api-reference/webhook/post-webhook-rotate-secret"
+    },
+    {
+      "source": "/api-reference/webhooks/post-webhooks-id-test",
+      "destination": "/api-reference/webhook/post-webhook-test"
+    },
+    {
+      "source": "/api-reference/webhooks/get-webhooks-deliveries",
+      "destination": "/api-reference/webhook/get-webhook-deliveries"
+    },
+    {
+      "source": "/api-reference/webhooks/post-webhooks-deliveries-id-resend",
+      "destination": "/api-reference/webhook/post-webhook-resend"
+    },
+    {
+      "source": "/guides/webhooks/handle-duplicate-events",
+      "destination": "/guides/webhooks/process-webhooks-safely"
+    },
+    {
+      "source": "/guides/webhooks/event-types/customer-events",
+      "destination": "/guides/webhooks/event-types/customer-verified"
+    },
+    {
+      "source": "/guides/webhooks/event-types/deposit-events",
+      "destination": "/guides/webhooks/event-types/deposit-successful"
+    },
+    {
+      "source": "/guides/webhooks/event-types/payout-events",
+      "destination": "/guides/webhooks/event-types/payout-completed"
+    },
+    {
+      "source": "/guides/webhooks/event-types/test-event",
+      "destination": "/guides/webhooks/event-types/ping-test"
     }
-  ]
+  ],
+  "seo": {
+    "metatags": {
+      "canonical": "https://docs.rojifi.com"
+    }
+  }
 }

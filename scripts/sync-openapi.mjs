@@ -19,50 +19,23 @@ if (!/^3\.1\.\d+$/.test(spec?.openapi) || !Object.keys(spec.paths ?? {}).length)
   throw new Error('Expected a non-empty OpenAPI 3.1 contract.');
 }
 
-// The source includes staff-only documentation alongside the public contract.
+// The source includes internal operations alongside the public contract.
 delete spec['x-admin-stage5-operations'];
+delete spec['x-tenant-dashboard-operations'];
 
-// The public site documents sandbox access until production release.
-const sandboxServer = 'https://sandbox.rojifi.com/v1';
-spec.servers = spec.servers?.filter(({ url }) => url === sandboxServer);
-if (spec.servers?.length !== 1) {
-  throw new Error('Expected one sandbox server in the source contract.');
-}
-spec.info.description = 'Use the Rojifi sandbox to test customer onboarding, deposits and payments. Production access opens at release.';
+// Keep sandbox first so examples start with test access.
+const publicServers = [
+  ['https://sandbox.rojifi.com/v1', 'Sandbox'],
+  ['https://api.rojifi.com/v1', 'Production'],
+];
+spec.servers = publicServers.map(([url, description]) => {
+  const server = spec.servers?.find((server) => server.url === url);
+  if (!server) throw new Error(`Expected public server ${url} in the source contract.`);
+  return { ...server, description };
+});
+spec.info.description = 'Test in the sandbox, then use a live key for production. China payouts are enabled per account; contact Rojifi for access.';
 
-// Resolve the simulator alias's legacy path references to the public operation.
-// Mintlify renders the request body reliably when it is present on this operation.
-const simulator = spec.paths['/sandbox/deposits/simulate']?.post;
-const deposits = spec.paths['/deposits/simulate']?.post;
-if (simulator && deposits) {
-  const target = (suffix) => [
-    `#/paths/~1api~1v0~1deposits~1simulate/post/${suffix}`,
-    `#/paths/~1deposits~1simulate/post/${suffix}`,
-  ];
-  if (simulator.parameters) {
-    simulator.parameters = simulator.parameters.map((parameter) => {
-      const index = deposits.parameters?.findIndex((_, i) => target(`parameters/${i}`).includes(parameter.$ref));
-      return index >= 0 ? deposits.parameters[index] : parameter;
-    });
-  }
-  if (deposits.requestBody && target('requestBody').includes(simulator.requestBody?.$ref)) {
-    simulator.requestBody = deposits.requestBody;
-  }
-}
-
-// Remove hidden operations after resolving references to the simulator alias.
-const methods = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
-for (const [path, item] of Object.entries(spec.paths)) {
-  for (const method of methods) {
-    if (item[method]?.['x-public-docs'] === false) {
-      delete item[method];
-    }
-  }
-  if (!methods.some((method) => item[method])) {
-    delete spec.paths[path];
-  }
-}
-
+// The source contract uses the public schema names and routes directly.
 const content = JSON.stringify(spec, null, 2) + '\n';
 const output = fileURLToPath(new URL('../api-reference/openapi.json', import.meta.url));
 const directory = mkdtempSync(join(tmpdir(), 'rojifi-openapi-'));

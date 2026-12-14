@@ -1,0 +1,32 @@
+---
+title: "deposit.failed"
+description: "Handle the deposit.failed event."
+---
+
+The deposit failed. Read `/deposits/{id}` before applying a credit or failure outcome.
+
+## Payload
+
+```json
+{
+  "id": "evt_0123456789abcdef0123456789abcdef",
+  "event": "deposit.failed",
+  "environment": "sandbox",
+  "created_at": "2026-12-06T12:00:00Z",
+  "data": {
+    "id": "dep_example",
+    "customer_id": "cus_example",
+    "deposit_account_id": "dva_example",
+    "amount": {
+      "value": 10000,
+      "currency": "USD"
+    },
+    "status": "failed",
+    "simulated": true
+  }
+}
+```
+
+`customer_id` and `deposit_account_id` can be null. Optional saved fields include `sender_name`, `bank_reference` and `reference`.
+
+Verify the [signature](/guides/webhooks/verify-signatures), deduplicate the top-level `id` and [process safely](/guides/webhooks/process-webhooks-safely). This immutable snapshot has no delivery fields or REST envelope.

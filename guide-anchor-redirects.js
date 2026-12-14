@@ -10,8 +10,8 @@
     },
     '/guides/customers/create-a-customer': {
       'create-a-customer': '/guides/customers/create-a-customer',
-      'update-the-profile-and-upload-documents': '/guides/customers/documents-and-review#update-the-profile-and-upload-documents',
-      'submit-and-monitor-review': '/guides/customers/documents-and-review#submit-and-monitor-review',
+      'update-the-profile-and-upload-documents': '/guides/customers/documents-and-review#upload-evidence',
+      'submit-and-monitor-review': '/guides/customers/documents-and-review#submit',
     },
     '/guides/wallets-and-deposits/wallets-and-currencies': {
       'wallets-and-currencies': '/guides/wallets-and-deposits/wallets-and-currencies',
@@ -25,8 +25,8 @@
       'china-payouts': '/guides/move-money/payouts',
     },
     '/guides/balances-and-transactions/balances': {
-      'look-up-transactions': '/guides/balances-and-transactions/transactions-and-receipts#look-up-transactions',
-      'download-a-receipt': '/guides/balances-and-transactions/transactions-and-receipts#download-a-receipt',
+      'look-up-transactions': '/guides/balances-and-transactions/transactions-and-receipts',
+      'download-a-receipt': '/guides/balances-and-transactions/transactions-and-receipts#payout-receipts',
     },
     '/guides/webhooks/set-up-webhooks': {
       'register-an-endpoint': '/guides/webhooks/set-up-webhooks',
@@ -34,7 +34,7 @@
       'retries-ordering-and-replay': '/guides/webhooks/retries-and-replay',
       'customer-events': '/guides/webhooks/event-types/customer-events',
       'deposit-events': '/guides/webhooks/event-types/deposit-events',
-      'beneficiary-events': '/guides/webhooks/event-types/beneficiary-events',
+      'beneficiary-events': '/guides/move-money/pay-a-receiver-in-china#3-wait-for-readiness',
       'payout-events': '/guides/webhooks/event-types/payout-events',
       'test-event': '/guides/webhooks/event-types/test-event',
     },
@@ -46,8 +46,11 @@
     const sections = destinations[pathname];
     let destination = sections && Object.hasOwn(sections, anchor) ? sections[anchor] : null;
     if (!destination && pathname === '/guides/webhooks/set-up-webhooks') {
-      const event = /^(customer|deposit|beneficiary|payout)-[a-z_]+$/.exec(anchor);
+      const event = /^(customer|deposit|payout)-[a-z_]+$/.exec(anchor);
       if (event) destination = `/guides/webhooks/event-types/${event[1]}-events${hash}`;
+      if (/^beneficiary-[a-z_]+$/.test(anchor)) {
+        destination = '/guides/move-money/pay-a-receiver-in-china#3-wait-for-readiness';
+      }
       if (anchor === 'ping-test') destination = `/guides/webhooks/event-types/test-event${hash}`;
     }
     if (!destination) return;

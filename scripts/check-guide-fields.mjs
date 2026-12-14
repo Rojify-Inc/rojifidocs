@@ -18,11 +18,21 @@ for (const name of readdirSync(guides, { recursive: true }).filter((file) => fil
   const guide = readFileSync(new URL(name, guides), 'utf8');
   for (const fence of guide.matchAll(/^```[^\n]*\n([\s\S]*?)^```[ \t]*$/gm)) {
     const code = fence[1];
+    // Read Python's HTTP method from the call, including calls split across lines.
+    // Do this first: a request body can itself contain a field named "method".
+    const pythonMethod = /^```python\b/.test(fence[0])
+      ? code.match(/\brequests\s*\.\s*(get|post|put|patch|delete|head|options)\s*\(/i)?.[1]
+      : undefined;
     const explicitMethod = code.match(/(?:--request|-X)\s+['"]?([A-Z]+)|\bmethod:\s*['"]([A-Z]+)['"]/);
-    const method = (explicitMethod?.[1] ?? explicitMethod?.[2] ??
+    const method = (pythonMethod ?? explicitMethod?.[1] ?? explicitMethod?.[2] ??
+      code.match(/\brequests\.(get|post|put|patch|delete|head|options)\s*\(/i)?.[1] ??
+      code.match(/CURLOPT_CUSTOMREQUEST\s*=>\s*['"]([A-Z]+)['"]/)?.[1] ??
+      (/CURLOPT_POST\s*=>\s*true|CURLOPT_POSTFIELDS\s*=>/.test(code) ? 'POST' : undefined) ??
       (/\s(?:--data(?:-\w+)?|-d|--form|-F)\s/.test(code) ? 'POST' : 'GET')).toLowerCase();
 
-    for (const match of code.matchAll(/https?:\/\/[^\s"'`<>]+/g)) {
+    // Replace interpolations before URL extraction: Python expressions can contain quotes.
+    const normalizedCode = code.replace(/\$?\{[^}\n]+\}/g, 'sample-id');
+    for (const match of normalizedCode.matchAll(/https?:\/\/[^\s"'`<>]+/g)) {
       const url = new URL(match[0].replace(/\$\{[^}]+\}/g, 'sample-id'));
       if (!apiHosts.has(url.host)) continue;
 

@@ -1,22 +1,26 @@
 ---
 title: "Transactions and receipts"
-description: "Look up transactions and download available payout receipts."
+description: "Read money resources and download payout receipts."
 ---
 
-Use the transaction ID to look up a payout and download its receipt when available.
+Save each resource's public ID and read its own collection. Filter payouts or transfers by your reference when needed.
 
-## Look up transactions
+| Resource | Collection | ID |
+| --- | --- | --- |
+| Deposit | `/deposits` | `dep_` |
+| Payout | `/payouts` | `txn_` |
+| Swap | `/swaps` | `swp_` |
+| Transfer | `/transfers` | `trf_` |
 
-Use [List transactions](/api-reference/transactions/get-transactions) with `page` and `limit`. Use [Get transaction](/api-reference/transactions/get-transactions-id) with the `txn_` ID for a current payout. Current payout transactions include the source amount, fee, CNY price and status. Where present, `delivery_amount` gives the USD delivery amount. Historic payout references can return a legacy projection.
+Lists use [cursor pagination](/guides/core-concepts/pagination). Single reads use `{data, request_id}`.
 
-Use the resource lists for [deposits](/api-reference/deposits/get-deposits), [transfers](/api-reference/transfers/get-transfers) and [swaps](/api-reference/swaps/get-swaps).
-
-## Download a receipt
-
-[Get transaction receipt](/api-reference/transactions/get-transactions-id-receipt) and [Get payout receipt](/api-reference/payouts/get-payouts-id-receipt) return a PDF when the current payout is complete and an official provider receipt is available. Some historic references also support receipt downloads.
+## Payout receipts
 
 ```bash
-curl --fail-with-body "https://sandbox.rojifi.com/v1/transactions/${PAYOUT_ID}/receipt" \
-  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
-  -o receipt.pdf
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts/txn_example/receipt' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY"
 ```
+
+HTTP 200 returns `application/pdf`. HTTP 409 `receipt_not_ready` means a receipt is not yet available; errors retain the JSON error envelope.
+
+Receipts use saved financial facts. Compare funding, pricing, delivery and confirmed returned funds with your records; keep a later return separate from the original completion.

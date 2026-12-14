@@ -1,21 +1,29 @@
 ---
 title: "Wallets and currencies"
-description: "Find wallets and check supported currencies and corridors."
+description: "Read supported corridors and wallet amounts."
 ---
 
-Use [List wallets](/api-reference/wallets/get-wallets) and [Get wallet](/api-reference/wallets/get-wallets-id) for tenant wallets. Use [List customer wallets](/api-reference/customers/get-customers-id-wallets) for a specific customer.
+GET `/currencies` lists currencies, scale, wallet support and enabled corridors for your account. Corridor availability does not establish customer approval, liquidity or permission to transact.
 
-Rojifi provisions wallets through its wallet lifecycle.
+CNY can be used for China payout pricing without a CNY wallet. The China corridor funds and delivers USD.
 
-[The currency catalogue](/api-reference/currencies/get-currencies) reports `currency`, `scale`, `wallet_supported`, `environment` and `enabled_corridors`. All currencies in the following table use scale 2.
+## Find wallets
 
-| Currency | Use |
+GET `/wallets` lists your tenant wallets. GET `/customers/{id}/wallets` lists a customer's wallets with the standard list envelope.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/wallets?limit=20' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY"
+```
+
+GET `/wallets/{id}` reads an accessible tenant or customer wallet. Save its `wal_` ID for transfers and sandbox simulations.
+
+| Field | Meaning |
 | --- | --- |
-| NGN | Wallet, NGN virtual deposit account and NGN-to-USD swap pricing when enabled. |
-| USD | Wallet, USD-to-NGN swap pricing and USD-to-CNY payout pricing when enabled. |
-| EUR, GBP | Wallets. |
-| CNY | Payout pricing. |
+| `customer_id` | Customer ID, or null for a tenant wallet. |
+| `currency` | Wallet currency. |
+| `available` | Funds available for use. |
+| `reserved` | Funds held for pending operations. |
+| `posted` | Posted balance. |
 
-An enabled corridor means the tenant can request a quote under its current pricing and capabilities. A quote still checks the supplied details. Swap and payout admission also check funds and eligibility.
-
-See [Balances](/guides/balances-and-transactions/balances) for the amounts in a wallet.
+Each balance is an amount object in the wallet currency. Use [Pagination](/guides/core-concepts/pagination) for wallet lists.

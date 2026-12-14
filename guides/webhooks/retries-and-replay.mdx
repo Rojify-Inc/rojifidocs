@@ -1,14 +1,55 @@
 ---
 title: "Retries and replay"
-description: "Handle delivery retries and resend webhook events."
+description: "Inspect delivery history and resend an eligible event."
 ---
 
-Delivery is at least once. Events can arrive out of order, including during retries.
+Delivery is at least once and can be out of order. A resend keeps the same event ID and snapshot with a fresh signature timestamp.
 
-Use the resource read endpoint when you need the current state. The event body and `evt_` ID stay the same on retry. The signature timestamp is fresh for each attempt.
+## Automatic retries
 
-Network errors, timeouts, HTTP 408, 429 and 5xx retry with exponential backoff and jitter, with a delay capped at one hour. Other 4xx responses stop after three such responses. The retry window lasts up to 72 hours. A disabled or removed endpoint stops pending delivery.
+Return 2xx only after durable acceptance. Timeouts, network errors, 5xx, 408 and 429 retry with backoff and jitter, capped at one hour.
 
-Use [List deliveries](/api-reference/webhooks/get-webhooks-deliveries) to find a delivery ID. [Resend delivery](/api-reference/webhooks/post-webhooks-deliveries-id-resend) queues a failed or delivered attempt for a new 72-hour window with the same event ID. Use [List events](/api-reference/events/get-events) to retrieve the original event bodies for reconciliation.
+Other 4xx responses stop after three such responses. The delivery window ends after 72 hours; disable or delete the endpoint to stop pending sends.
 
-See [event types](/guides/webhooks/set-up-webhooks#event-types) for resource snapshots.
+## Inspect history
+
+GET `/events` lists immutable snapshots; filter with `event=payout.completed` and optional UTC `created_from` / `created_to`. GET `/events/{id}` reads an event by `evt_` ID.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhook/deliveries?limit=20' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY"
+```
+
+Delivery rows use `dlv_` IDs and contain separate attempt history. Their status is `pending`, `sending`, `delivered` or `failed`; `status_code` is null when no HTTP response exists.
+
+Use cursor pagination and optional UTC creation bounds. Events contain no mutable delivery summary.
+
+## Resend
+
+Correct your receiver, then send the event ID with a saved idempotency key. The event must have an eligible prior delivery for this endpoint.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/webhook/resend' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: webhook-resend-001' \
+  -H 'Content-Type: application/json' \
+  --data '{"event_id":"evt_0123456789abcdef0123456789abcdef"}'
+```
+
+HTTP 202 returns:
+
+```json
+{
+  "data": {
+    "delivery_id": "dlv_example",
+    "event_id": "evt_0123456789abcdef0123456789abcdef",
+    "status": "pending"
+  },
+  "request_id": "req_example"
+}
+```
+
+A queued resend does not prove receiver acceptance. Missing history returns 404; an ineligible delivery returns 409 `delivery_not_resendable`.
+
+Keep event IDs and business-effect guards for your reconciliation period. See [Process webhooks safely](/guides/webhooks/process-webhooks-safely).

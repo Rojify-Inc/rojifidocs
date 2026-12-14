@@ -1,12 +1,21 @@
 ---
 title: "Swaps"
-description: "Use a quote to exchange funds between NGN and USD."
+description: "Consume one saved swap quote."
 ---
 
-Request `purpose: "swap"` for NGN to USD or USD to NGN when the [currency catalogue](/api-reference/currencies/get-currencies) shows the corridor is enabled.
+Create a `purpose: swap` quote through [Quotes](/guides/move-money/quotes). Then send only its `quote_id` to POST `/swaps`.
 
-Omit `customer_id` for a tenant-owned quote. Set it for a customer-owned quote. Send the returned quote ID as `quoteId` to [Create swap](/api-reference/swaps/post-swaps) with a new idempotency key. The service debits the source principal and source-currency fee and credits the target wallet.
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/swaps' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: swap-001' \
+  -H 'Content-Type: application/json' \
+  --data '{"quote_id":"qte_example"}'
+```
 
-[Create legacy swap quote](/api-reference/swaps/post-swaps-quotes) also supports swap quotes with numeric major-unit inputs. Use [List swaps](/api-reference/swaps/get-swaps) and [Get swap](/api-reference/swaps/get-swaps-id) to read the result.
+HTTP 201 returns the completed swap in `{data, request_id}`. Save its `swp_` ID.
 
-See [Quotes](/guides/move-money/quotes) for amount types and quote expiry.
+The response contains the quote, owner, source/destination wallet IDs, source/target amounts, fee, exchange rate and creation time. A completed response follows the atomic posting of both exchange legs and fee.
+
+Read `/swaps/{id}` or list `/swaps` with [cursor pagination](/guides/core-concepts/pagination). An expired or consumed quote cannot authorize a new swap.

@@ -3,6 +3,185 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
+<Update label="2026-12-14 — Sandbox payout quote expiry">
+Sandbox payouts waiting for staff action are cancelled after quote expiry when no provider activity or other money movement exists. The reservation is released and the normal `payout.cancelled` event is sent. Create a new payout with a fresh quote. Orders with uncertain payment activity stay with Rojifi staff for review. Production behavior is unchanged.
+
+See [Payouts](/guides/move-money/payouts#quote-expiry) and [payout.cancelled](/guides/webhooks/event-types/payout-cancelled).
+</Update>
+
+<Update label="2026-12-13 — USD ACH and Wire requirements">
+Live USD payouts require prior activation for the customer and payment method. Sandbox success does not confirm live access. Contact Rojifi to confirm ACH or Wire activation.
+
+Wire delivery principal must be at least USD 25.00, before fees. Quotes below that minimum return HTTP 400 with `amount_below_rail_minimum`. Check the returned quote for your fee.
+
+The API Reference includes `POST /payouts/quote`, USD beneficiary and corridor fields, and HTTP 409 `payout_temporarily_unavailable`. The guides distinguish USD payouts from China quotes, including NGN funding. These contract fields do not confirm live access.
+
+See [Payouts](/guides/move-money/payouts#usd-ach-and-wire-activation), [Quotes](/guides/move-money/quotes#usd-payout-minimums) and [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits).
+</Update>
+
+<Update label="2026-12-07 — Production v1 API">
+The simplified v1 API is live at `https://api.rojifi.com/v1`. The API Reference includes sandbox and production servers.
+
+Start in the sandbox, then create a live key in the dashboard. Live keys are shown once. Live keys with `money:write` require an IP allowlist; production rejects test keys.
+
+China payouts are enabled per account. Contact Rojifi for access. China payouts are not yet live in production. See [Authentication](/guides/get-started/authentication) and the [China sandbox flow](/guides/move-money/pay-a-receiver-in-china).
+</Update>
+
+<Update label="2026-12-06 — Simplified v1 API">
+The v1 API uses public IDs, grouped customer profiles and short request bodies. Customers expose only `id` and `reference` for identity.
+
+Breaking changes:
+
+- JSON responses use `{data, request_id}`; lists add `pagination.next_cursor` and errors use `{error, request_id}`.
+- Send Bearer authentication and an idempotency key on every POST.
+- Create beneficiaries with a CN SWIFT code and receiver address; read derived bank details and readiness.
+- Bind payout purpose and receiver on the quote; create payouts with only `quote_id` and `reference`.
+- Use wallet balances and resource collections; balance, transaction, simulator and plural-webhook aliases are removed.
+- PATCH the singleton webhook and read separate delivery history; DELETE returns 204 with no body.
+- Payout event suffixes match public statuses; use `payout.collection_failed`, `payout.refunded` and `payout.returned`.
+
+Follow [Pay a receiver in China](/guides/move-money/pay-a-receiver-in-china) for the full flow.
+</Update>
+
+<Update label="2026-12-05 — China payout step events">
+China payouts now send `payout.in_review` when documents are confirmed, `payout.awaiting_execution` after release, and `payout.awaiting_provider` when execution leaves the payout waiting for a provider result. Each event uses the matching lowercase `data.status` and the existing payout fields. Repeated actions do not create duplicate transition events.
+
+Active endpoints receive all 15 business event types. Filter [List events](/api-reference/events/get-events) with each new event name. See [Payout events](/guides/webhooks/event-types/payout-completed).
+</Update>
+
+<Update label="2026-12-05 — Individual customer profiles">
+The API Reference now includes individual customer creation and submission when enabled for your account. Use `type: "INDIVIDUAL"` and the required name fields. Business creation remains the default.
+
+Customer profiles include identity, employment, income, source of funds, tax and residential address fields in `snake_case`. Partial updates keep omitted values; an explicit empty string clears an address field that accepts it. See [Documents and review](/guides/customers/documents-and-review).
+
+Send your customer reference as `reference`. Customer responses use `data.reference`; the customer wallet list returns it as `data.external_reference`. See [Create a customer](/guides/customers/create-a-customer).
+</Update>
+
+<Update label="2026-12-05 — Consistent statuses and idempotency">
+All response fields ending in `status` now use lowercase snake_case. Responses and webhook payloads omit the former resource discriminator field. Filter events with `?event=payout.completed`. Delivery summaries use `status_code`.
+
+Create and money POST requests now use one idempotency rule, including uploads and customer submission. Keys contain 1–200 printable ASCII characters and remain bound permanently to the tenant, environment, route and request. Replays return the original body and HTTP status with `Idempotent-Replayed: true`.
+
+Breaking changes:
+
+- Payout replays return HTTP 201 instead of HTTP 200.
+- `idempotency_conflict` is removed; changed bodies use HTTP 409 `idempotency_key_reused`.
+- Missing or invalid keys use HTTP 400 `idempotency_key_required` or `idempotency_key_invalid`.
+- Concurrent requests can return HTTP 409 `request_in_progress` with `Retry-After: 1`.
+- An uncertain request held for more than five minutes returns HTTP 409 `request_outcome_unknown`. Never retry it with a new key. Check the resource, using your reference for payouts.
+
+Validation and business HTTP 4xx rejections store no result. Correct them and retry with the same key. See [Idempotency](/guides/core-concepts/idempotency).
+</Update>
+
+<Update label="China payout availability">
+New China payouts are available only to tenants in the sandbox pilot. Outside the pilot, the API returns HTTP 403 `china_payout_not_available` before it reserves funds.
+
+Beneficiaries report `china_payout_ready` and `china_payout_issue`. See [Payouts](/guides/move-money/pay-a-receiver-in-china#3-wait-for-readiness).
+</Update>
+
+<Update label="2026-12-05 — Public API shape and webhook safety">
+Public request and response fields now use `snake_case`, including `request_id`, `customer_id` and `purpose_code`. New payouts require your unique `reference` as well as `Idempotency-Key`. Keep both values when you retry a request.
+
+Webhooks deliver 12 business event types: three customer events, two deposit events and seven payout events. `ping.test` is separate. The envelope contains `id`, `event`, `environment`, `created_at` and `data`. API responses and webhook payloads have no `object` field. Deposit payloads use a stable `id`, `customer` and optional `bank_reference`.
+
+See [Payouts](/guides/move-money/payouts), the [event reference](/guides/webhooks/set-up-webhooks#event-reference) and [Process webhooks safely](/guides/webhooks/process-webhooks-safely) before you update your integration.
+</Update>
+
+<Update label="One webhook per environment">
+Use `POST /webhook` to create or replace the webhook for an environment. Replacement keeps the webhook ID, signing secret and delivery history. Use `GET /events` to find delivery status and `POST /webhook/resend` with an event ID to resend.
+
+The old `/webhooks` routes are deprecated and still accept requests. See [Set up webhooks](/guides/webhooks/set-up-webhooks) and [Retries and replay](/guides/webhooks/retries-and-replay).
+</Update>
+
+<Update label="China payout sandbox pilot">
+New China payouts in the sandbox pilot require `purposeCode`: `PAYMENT_FOR_PHYSICAL_GOODS` or `OTHER`. Eligible payouts accept invoice and contract uploads while `documents_required` or `in_review`. See [Payouts](/guides/move-money/payouts) for the flow and upload limits.
+
+Webhook resends can return `webhook_update_in_progress` while an endpoint update is in progress. Retry after the update completes. See [Retries and replay](/guides/webhooks/retries-and-replay).
+</Update>
+
+<Update label="Ledger review errors">
+The API returns HTTP 409 with `money_scope_blocked` when Rojifi must review a ledger used by a request. Contact support with the `request_id`.
+</Update>
+
+<Update label="Customer profile updates">
+[Update a customer](/api-reference/customers/patch-customers-id) keeps saved profile and address values when you omit the field or send `null` or `"undefined"`. Send an empty string to clear a field that accepts it.
+
+For an existing individual customer, you can update the name, date of birth or residential address and omit the business addresses. See [Documents and review](/guides/customers/documents-and-review).
+</Update>
+
+<Update label="Business customers and director BVNs">
+[Create a customer](/api-reference/customers/post-customers) now creates business customers. Omit `type`. A request for an individual customer returns HTTP 422 with `individual_customers_not_supported`.
+
+Send a director’s BVN when you [create an NGN deposit account](/guides/wallets-and-deposits/deposit-accounts) in production. Send the director ID when the business has more than one director. Sandbox accepts any 11 digits and skips the lookup.
+</Update>
+
+<Update label="NGN deposit account creation">
+Omit `currency` to create an NGN deposit account. Both create endpoints now return HTTP 501 with `deposit_method_unavailable` for USD, EUR and GBP, including in the sandbox. You can still retrieve existing sandbox accounts in those currencies.
+
+The customer endpoint now accepts `beneficiaryName` and lists missing production identity details in `error.fields`. See [Create a deposit account](/api-reference/deposit-accounts/post-deposit-accounts) and [Create a deposit account for a customer](/api-reference/deposit-accounts/post-deposit-accounts).
+</Update>
+
+<Update label="Cursor pages for every list">
+Every list now uses cursor pages, the same as [List payouts](/api-reference/payouts/get-payouts). This is a breaking change for sandbox clients that send `page` or read the old page fields.
+
+- Send `limit` from 1 to 100 (default 20) and pass `next_cursor` as `cursor` to get the next page. Results are newest first.
+- `data.pagination` now has `limit`, `has_more`, `next_cursor`, `previous_cursor` and `total`. The `page`, `pages` and `totalPages` fields are removed.
+- A `page` parameter now returns HTTP 400 with code `page_not_supported`. The `invalid_page` code is removed.
+- [List customers](/api-reference/customers/get-customers), [List beneficiaries](/api-reference/beneficiaries/get-beneficiaries), [List deposits](/api-reference/deposits/get-deposits), [List swaps](/api-reference/swaps/get-swaps) and [List transfers](/api-reference/transfers/get-transfers) change from page numbers to cursors. The default `limit` for beneficiaries, deposits, swaps and transfers changes from 50 to 20. [List deposits](/api-reference/deposits/get-deposits) moves `total` into `data.pagination`.
+- [List wallets](/api-reference/wallets/get-wallets), [List customer wallets](/api-reference/customers/get-customers-id-wallets), [List deposit accounts](/api-reference/deposit-accounts/get-deposit-accounts) and [List customer deposit accounts](/api-reference/deposit-accounts/get-deposit-accounts) now have pages. List wallets and both deposit account lists no longer return a plain array in `data`. They return `wallets` or `deposit_accounts` with `pagination`. Wallets are now newest first, not sorted by currency.
+- [List events](/api-reference/events/get-events) and the webhook lists keep `meta.pagination`. They now also reject `page`.
+- A filter value that you send more than one time returns HTTP 400 with a code such as `invalid_status` or `invalid_currency`.
+
+See [Pagination](/guides/core-concepts/pagination).
+</Update>
+
+<Update label="One error format">
+Every response with HTTP status 400 or more now has the same body. This is a breaking change for sandbox clients that read the old error fields.
+
+```json
+{
+  "status": "error",
+  "message": "limit must be a whole number from 1 to 100.",
+  "error": {
+    "type": "validation_error",
+    "code": "invalid_limit",
+    "fields": [{ "field": "limit", "code": "invalid_limit" }]
+  },
+  "request_id": "req_0d6f3c1e-6a43-4d2f-9a51-2f1f5a9e7c10"
+}
+```
+
+- `error` is always an object with `type` and `code`. It is no longer text. Use `error.code` in your code, not `message`.
+- `error.fields` replaces the list of field names in `error.fields` and the `data.missing` list on [Submit a customer for review](/api-reference/customers/post-customers-id-submit). Each item now has `field` and `code`.
+- Codes are lowercase. For example, `CUSTOMER_NOT_FOUND` is now `not_found`. Messages that were codes, such as `quote_expired`, are now plain text, and the code is in `error.code`.
+- `request_id` is always present and is the same as the `X-Request-Id` header. The `code`, `data`, `timestamp`, `requestId`, `help`, `docs`, `version` and `copyright` fields are no longer in error bodies.
+- Invalid JSON, a body that is too large and an unknown endpoint now return this JSON body, not an HTML page.
+- Server errors no longer show internal error text.
+- [List swaps](/api-reference/swaps/get-swaps) and [List transfers](/api-reference/transfers/get-transfers) now accept `limit` from 1 to 100 and `page` from 1. Other values return HTTP 400 with code `invalid_limit` or `invalid_page`.
+
+See [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits) for the types and codes.
+</Update>
+
+<Update label="Business customer onboarding">
+Submit complete business customers for review. The [business checklist](/guides/customers/documents-and-review) includes one photo ID file for each director. Submitting an existing individual record returns HTTP 422 with `individual_onboarding_not_supported`.
+</Update>
+
+<Update label="Payout and transaction pages">
+[List payouts](/api-reference/payouts/get-payouts) and [List transactions](/api-reference/payouts/get-payouts) now use cursor pages, the same as [List events](/api-reference/events/get-events). Send `limit` from 1 to 100 (default 20) and pass `next_cursor` as `cursor` to get the next page. `data.pagination` now has `limit`, `has_more`, `next_cursor`, `previous_cursor` and `total`. Results are newest first and a page never repeats or skips a result.
+
+This change replaces the old fields. List transactions no longer accepts `page` and no longer returns `page` and `pages`. List payouts no longer stops at 100 payouts. A `limit` above 100, a `page` value, a bad `cursor` or an unknown `status` returns HTTP 400.
+</Update>
+
+<Update label="Beneficiary responses">
+[List beneficiaries](/api-reference/beneficiaries/get-beneficiaries) now returns each beneficiary with the same fields as [Get a beneficiary](/api-reference/beneficiaries/get-beneficiaries-id). Internal record fields such as `_id`, `__v` and `tenantId` are no longer in the list.
+
+In all beneficiary responses, `customerId` is now the public customer ID (`roji_cust_...`). [Update a beneficiary](/api-reference/beneficiaries/patch-beneficiaries-id) now returns the full beneficiary. The list accepts `limit` from 1 to 100 and `page` from 1. Other values return HTTP 400.
+</Update>
+
+<Update label="API contract update">
+The API Reference now shows the deposit list page fields, the request fields that each operation uses, and the response for each webhook action. The event guides identify the types that can appear in stored events.
+</Update>
+
 <Update label="API reference update">
 The [API Reference](/api-reference/health/get-health) now groups endpoints by task and uses plain titles and descriptions. It links to one sandbox deposit simulator and shows the endpoints you can use with your API key.
 </Update>

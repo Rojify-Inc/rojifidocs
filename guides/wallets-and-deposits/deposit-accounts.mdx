@@ -1,22 +1,31 @@
 ---
 title: "Deposit accounts"
-description: "Create and retrieve sandbox deposit accounts."
+description: "Create an NGN bank-transfer account for an eligible owner."
 ---
 
-The deposit-account service provisions NGN virtual accounts on the NUBAN rail. A sandbox account is a simulated record.
-
-It needs an existing wallet for the owner and currency.
-
-Use [Create deposit account](/api-reference/deposit-accounts/post-deposit-accounts) for a tenant account. Omit `customerId` to select the tenant. For a customer use [Create customer deposit account](/api-reference/customers/post-customers-id-deposit-accounts) with the customer's public ID in the path.
+POST `/deposit-accounts` provisions an NGN account. Omit `customer_id` for your tenant or send a saved customer ID.
 
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/deposit-accounts' \
-  -H "Authorization: Bearer ${ROJIFI_API_KEY}" \
-  -H 'Idempotency-Key: tenant-ngn-account-001' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: deposit-account-001' \
   -H 'Content-Type: application/json' \
-  --data '{"currency":"NGN","method":"VIRTUAL_ACCOUNT","railOrNetwork":"NUBAN"}'
+  --data '{"customer_id":"cus_example","director_id":"dir_0123456789abcdef01234567","bvn":"12345678901"}'
 ```
 
-Use [List deposit accounts](/api-reference/deposit-accounts/get-deposit-accounts), [List customer deposit accounts](/api-reference/customers/get-customers-id-deposit-accounts) and [Get deposit account](/api-reference/deposit-accounts/get-deposit-accounts-id) to retrieve existing accounts. Use the returned `depositAccountId` in the simulator when you want the account to select the owner and currency.
+Send `bvn` and `director_id` only when the owner's identity requirements need them. Do not send currency; the account currency is NGN.
 
-Next, [simulate and track a deposit](/guides/wallets-and-deposits/deposits).
+## Identity requirements
+
+A business owner needs the selected public director ID when BVN verification is required. Individual and tenant identity gates remain in force; sandbox access does not bypass live bank approval.
+
+Use a real verified 11-digit BVN when required. Do not log it or copy it to your metadata.
+
+## Read account details
+
+Save the `dva_` ID and read `/deposit-accounts/{id}`. Responses include `customer_id` (null for tenant), `currency`, `method`, `rail`, `status`, `bank_account`, `simulated` and `created_at`.
+
+A pending account can have `bank_account: null`. Use only returned active account details, and never present simulated details as a real bank account.
+
+List `/deposit-accounts` with `customer_id`, `owner` or `currency` filters as needed. See [Pagination](/guides/core-concepts/pagination) and [Deposits](/guides/wallets-and-deposits/deposits).
