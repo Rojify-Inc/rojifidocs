@@ -3,6 +3,12 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
+<Update label="2026-12-14 — Sandbox payout quote expiry">
+Sandbox payouts waiting for staff action are cancelled after quote expiry when no provider activity or other money movement exists. The reservation is released and the normal `payout.cancelled` event is sent. Create a new payout with a fresh quote. Orders with uncertain payment activity stay with Rojifi staff for review. Production behavior is unchanged.
+
+See [Payouts](/guides/move-money/payouts#quote-expiry) and [payout.cancelled](/guides/webhooks/event-types/payout-cancelled).
+</Update>
+
 <Update label="2026-12-13 — USD ACH and Wire requirements">
 Live USD payouts require prior activation for the customer and payment method. Sandbox success does not confirm live access. Contact Rojifi to confirm ACH or Wire activation.
 

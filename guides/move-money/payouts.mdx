@@ -49,6 +49,12 @@ HTTP 201 returns `{data: Payout, request_id}`. Save `data.id` (`txn_`) and use `
 
 Read `funding_amount`, `delivery_amount`, `fee`, `exchange_rate`, `corridor` and `rail`. Funding and fees use the source wallet currency. China payouts also expose CNY `pricing_amount`; USD payouts do not require that field. NGN-funded China payouts can include `funding_total`, `funding_exchange_rate` and `usd_fee`; see [Quotes](/guides/move-money/quotes#china-payout-quote). A create response does not prove payment completion.
 
+## Quote expiry
+
+In the sandbox, a payout waiting for staff action is cancelled automatically after its quote expires if no payment processing has started and only the original reservation exists. The reserved funds are released and the payout sends `payout.cancelled`. Create a new payout with a fresh quote and a new idempotency key.
+
+If provider activity, an execution claim or other money movement is present, Rojifi holds the order for staff review. Do not submit a replacement while the payment outcome is uncertain. This automatic expiry policy is available in the sandbox; production behavior is unchanged.
+
 ## Upload documents
 
 When status is `documents_required`, POST multipart `file` and `document_type: invoice`, `contract` or `supporting_document` to `/payouts/{id}/documents`. PDF, JPEG and PNG files must be nonempty and at most 10,000,000 bytes.

@@ -3,7 +3,7 @@ title: "payout.cancelled"
 description: "Handle the payout.cancelled event."
 ---
 
-Payment was cancelled. Read `/payouts/{id}` to reconcile the current state.
+Payment was cancelled. In the sandbox, this also occurs automatically when a quote expires before payment processing starts and only the original reservation exists. The reservation is released. Create a new payout with a fresh quote after you confirm the cancellation. Read `/payouts/{id}` to reconcile the current state.
 
 ## Payload
 
