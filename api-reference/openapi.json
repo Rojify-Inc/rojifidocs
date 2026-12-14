@@ -10058,7 +10058,7 @@
           },
           "status": {
             "$ref": "#/components/schemas/PayoutStatus",
-            "description": "The payout status. In the sandbox, a payout whose quote expires before payment processing starts and with only the original reservation is cancelled automatically. Its reserved funds are released; create a new payout with a fresh quote."
+            "description": "In the sandbox, an expired quote cancels a payout only if payment processing has not started and only the original reservation exists. Its reserved funds are released; create a new payout with a fresh quote."
           },
           "funding_amount": {
             "allOf": [

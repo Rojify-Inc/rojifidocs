@@ -53,7 +53,7 @@ Read `funding_amount`, `delivery_amount`, `fee`, `exchange_rate`, `corridor` and
 
 In the sandbox, a payout waiting for staff action is cancelled automatically after its quote expires if no payment processing has started and only the original reservation exists. The reserved funds are released and the payout sends `payout.cancelled`. Create a new payout with a fresh quote and a new idempotency key.
 
-If provider activity, an execution claim or other money movement is present, Rojifi holds the order for staff review. Do not submit a replacement while the payment outcome is uncertain. This automatic expiry policy is available in the sandbox; production behavior is unchanged.
+If provider activity, an execution claim or other money movement is present, Rojifi leaves the order for staff review. Do not submit a replacement while the payment outcome is uncertain. This automatic expiry policy is available in the sandbox; production behavior is unchanged.
 
 ## Upload documents
 
