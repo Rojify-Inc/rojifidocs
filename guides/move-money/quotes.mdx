@@ -7,7 +7,7 @@ POST `/payouts/quote` with `purpose: payout` for payout pricing. POST `/quotes` 
 
 ## USD payout quote
 
-First confirm [customer and payment method activation](/guides/move-money/payouts#usd-ach-and-wire-activation) and prepare a ready USD beneficiary. The beneficiary selects the payout corridor and rail.
+Use a [ready USD beneficiary](/guides/move-money/payouts#prepare-a-usd-beneficiary). [International USD SWIFT](/guides/move-money/payouts#international-usd-swift) is available only in sandbox. The beneficiary selects the payout corridor and rail.
 
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts/quote' \
@@ -45,7 +45,7 @@ To fund a China payout from the customer's NGN wallet, send `source_currency: NG
 
 For an activated USD Wire payment method, the delivery principal must be at least USD 25.00, before fees. A smaller amount returns HTTP 400 with `amount_below_rail_minimum`. Correct the amount before you request another quote. This Wire minimum does not establish an ACH minimum.
 
-Live USD payouts require prior activation for the customer and payment method. See [USD ACH and Wire activation](/guides/move-money/payouts#usd-ach-and-wire-activation). Use the returned quote to check your fee.
+Live Domestic USD payouts require prior activation for the customer and payment method. See [USD ACH and Wire activation](/guides/move-money/payouts#usd-ach-and-wire-activation). Use the returned quote to check your fee.
 
 ## Swap quote
 

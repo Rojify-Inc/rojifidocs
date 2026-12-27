@@ -7,7 +7,7 @@ Prepare an eligible customer, ready beneficiary and enough available funds in th
 
 ## USD ACH and Wire activation
 
-Live USD payouts require prior activation for the customer and payment method. Contact Rojifi to confirm activation for each customer and for ACH or Wire before you build a live flow. Customer approval alone does not confirm that a payment method is active. Sandbox success does not confirm live access.
+Live Domestic USD payouts require prior activation for the customer and payment method. Contact Rojifi to confirm activation for each customer and for ACH or Wire before you build a live flow. Customer approval alone does not confirm that a payment method is active. Sandbox success does not confirm live access.
 
 Wire payouts require a delivery principal of at least USD 25.00, before fees. A quote below this minimum returns HTTP 400 with `amount_below_rail_minimum`. Check the returned quote for the fee; do not use a fixed fee in your integration. See [Quotes](/guides/move-money/quotes#usd-payout-minimums) and [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits).
 
@@ -15,9 +15,11 @@ The China payout flow has separate requirements. API Reference fields describe t
 
 ## Prepare a USD beneficiary
 
-Create a beneficiary with `rail: ach`, `wire` or `swift`. These select Domestic USD or International USD transfers; use the method confirmed for your customer.
+[Create a beneficiary](/api-reference/beneficiaries/post-beneficiaries) with your saved `customer_id`, the receiver's `type` (`individual` or `business`), `name` and the fields for the selected rail. For individuals, include first and last names. Replace the example details with verified information. A beneficiary `reference` is optional.
 
-This ACH request uses example receiver details. Replace them with the receiver's verified details and your saved customer ID:
+Save `data.id` (`ben_`). Check `readiness` before you request a [payout quote](/guides/move-money/quotes#usd-payout-quote). Read the returned `corridor` and `rail`; do not infer them from the receiver name.
+
+### Domestic USD ACH
 
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/beneficiaries' \
@@ -28,9 +30,54 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/beneficiaries' \
   --data '{"customer_id":"cus_example","type":"business","name":"Example Trading LLC","rail":"ach","account_number":"1234567890","routing_number":"021000021","account_type":"checking","bank_name":"Example Bank","country":"US","address":{"line1":"1 Example Road","city":"New York","state":"NY","postal_code":"10001","country":"US"}}'
 ```
 
-ACH uses `account_number`, a nine-digit `routing_number`, `account_type` (`checking` or `savings`), `bank_name` and a US receiver `address`. Wire uses `account_number`, `routing_number`, `bank_name` and a US `bank_address`; omit `account_type`. International SWIFT has separate account, bank and address fields, including `iban` and intermediary bank fields where applicable. See [Create a beneficiary](/api-reference/beneficiaries/post-beneficiaries) for the public schema.
+ACH uses `account_number`, a nine-digit `routing_number`, `account_type` (`checking` or `savings`), `bank_name` and a US receiver `address`.
 
-Save `data.id` (`ben_`). Check `readiness` before you request a [payout quote](/guides/move-money/quotes#usd-payout-quote). Read the returned `corridor` and `rail`; do not infer them from the receiver name.
+### Domestic USD Wire
+
+Use `rail: wire` for a US bank. Send the receiver's `address` and the bank's US `bank_address`, plus `bank_name`, `account_number` (4–34 uppercase letters or digits) and the nine-digit ABA `routing_number` for Wire. Omit `account_type`, `iban`, `swift_code` and intermediary fields.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/beneficiaries' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: wire-beneficiary-001' \
+  -H 'Content-Type: application/json' \
+  --data '{
+    "customer_id":"cus_example","type":"business","name":"Example Trading LLC",
+    "rail":"wire","account_number":"1234567890","routing_number":"123456780",
+    "bank_name":"Example Bank",
+    "bank_address":{"line1":"2 Example Road","city":"New York","state":"NY","postal_code":"10002","country":"US"},
+    "address":{"line1":"1 Example Road","city":"New York","state":"NY","postal_code":"10001","country":"US"}
+  }'
+```
+
+### International USD SWIFT
+
+**Sandbox only.** Use `rail: swift` for an eligible USD account at a bank outside the US and China. For a US bank, use Domestic USD. For a bank in China, follow [Pay a receiver in China](/guides/move-money/pay-a-receiver-in-china).
+
+- Send `bank_name` and the bank's 8- or 11-character `swift_code`. Omit `account_type`.
+- Send a valid `iban` or `account_number` (4–64 uppercase letters or digits). If you send both, the API uses `account_number` as the account number and retains `iban`.
+- Both `address` and `bank_address` require `line1`, `city`, `state` and `postal_code` (3–16 characters). Use a recognized subdivision name or code for each country. `line2` is optional. Send the receiver's two-letter `address.country`. The bank country defaults to the country in `swift_code`. If you send `bank_address.country`, it must match.
+- If the payment instructions specify an intermediary, send `intermediary_bank_swift_code`, `intermediary_bank_name` and the intermediary's nine-digit ABA `routing_number` together. Otherwise omit all three. A partial set returns HTTP 400 with `intermediary_bank_incomplete`.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/beneficiaries' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: swift-beneficiary-001' \
+  -H 'Content-Type: application/json' \
+  --data '{
+    "customer_id":"cus_example","type":"business","name":"Example Trading Ltd",
+    "rail":"swift","account_number":"1234567890",
+    "bank_name":"Example Bank Canada","swift_code":"EXAMCA22",
+    "bank_address":{"line1":"2 Example Street","city":"Toronto","state":"ON","postal_code":"M5V 2T6","country":"CA"},
+    "address":{"line1":"1 Example Street","city":"Toronto","state":"ON","postal_code":"M5V 2T5","country":"CA"},
+    "intermediary_bank_swift_code":"EXAMUS33","intermediary_bank_name":"Example US Bank",
+    "routing_number":"123456780"
+  }'
+```
+
+Every SWIFT payout requires evidence before execution. After you [create the payout](#create-a-payout), [upload an invoice, contract or accepted supporting document](#upload-documents) using the payout ID. ACH and Wire require evidence only when requested.
 
 ## Create a payout
 
