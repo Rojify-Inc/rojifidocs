@@ -172,13 +172,18 @@
             ]
           },
           {
-            "group": "Quotes and payouts",
+            "group": "Quotes",
             "pages": [
               "POST /quotes",
               "GET /quotes/{id}",
-              "POST /payouts/quote",
-              "GET /payouts",
+              "POST /payouts/quote"
+            ]
+          },
+          {
+            "group": "Payouts",
+            "pages": [
               "POST /payouts",
+              "GET /payouts",
               "GET /payouts/{id}",
               "POST /payouts/{id}/documents",
               "GET /payouts/{id}/receipt"
