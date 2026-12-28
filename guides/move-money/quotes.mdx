@@ -3,14 +3,14 @@ title: "Quotes"
 description: "Bind a swap or payout to saved pricing."
 ---
 
-POST `/payouts/quote` with `purpose: payout` for payout pricing. POST `/quotes` accepts both `purpose: swap` and `purpose: payout`. Save the returned `qte_` ID and use it before `expires_at`.
+Use `POST /v1/quotes` with `"purpose":"payout"` for payouts or `"purpose":"swap"` for swaps. Save the returned `qte_` ID and use it before `expires_at`.
 
 ## USD payout quote
 
 Use a [ready USD beneficiary](/guides/move-money/payouts#prepare-a-usd-beneficiary). The beneficiary selects the payout corridor and rail for [ACH](/guides/move-money/payouts#domestic-usd-ach), [Wire](/guides/move-money/payouts#domestic-usd-wire), [Domestic USD RTP](/guides/move-money/payouts#domestic-usd-rtp) and [International USD SWIFT](/guides/move-money/payouts#international-usd-swift).
 
 ```bash
-curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts/quote' \
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/quotes' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
   --request POST \
   -H 'Idempotency-Key: usd-payout-quote-001' \
@@ -35,7 +35,7 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/quotes' \
   --data '{"purpose":"payout","beneficiary_id":"ben_example","purpose_code":"payment_for_physical_goods","amount":{"value":10000,"currency":"USD"}}'
 ```
 
-Use a China beneficiary for this example. The same payout body is accepted by `/payouts/quote`.
+Use a China beneficiary for this example.
 
 China quotes default to USD funding and CNY pricing. `amount.currency` selects USD funding principal or CNY pricing.
 
