@@ -3,12 +3,12 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
-<Update label="2026-12-28 — Domestic USD RTP payouts (sandbox only)">
-You can now test [Domestic USD RTP payouts](/guides/move-money/payouts#domestic-usd-rtp) in the sandbox. Production rejects RTP. Create the beneficiary first, wait for `readiness.status` to become `ready`, then use `beneficiary_id` to [request a quote](/guides/move-money/quotes#usd-payout-quote). Read the fee from the quote.
+<Update label="2026-12-28 — Domestic USD RTP payouts">
+For [Domestic USD RTP payouts](/guides/move-money/payouts#domestic-usd-rtp), create the beneficiary first, wait for `readiness.status` to become `ready`, then use `beneficiary_id` to [request a quote](/guides/move-money/quotes#usd-payout-quote). Read the fee from the quote.
 </Update>
 
 <Update label="2026-12-27 — US Wire and International USD examples">
-The payout guide now shows how to create [US Wire](/guides/move-money/payouts#domestic-usd-wire) and [International USD SWIFT](/guides/move-money/payouts#international-usd-swift) beneficiaries. SWIFT is available only in sandbox. The guide covers intermediary bank details and required payout documents.
+The payout guide now shows how to create [US Wire](/guides/move-money/payouts#domestic-usd-wire) and [International USD SWIFT](/guides/move-money/payouts#international-usd-swift) beneficiaries. The guide covers intermediary bank details and required payout documents.
 </Update>
 
 <Update label="2026-12-13 — USD ACH and Wire requirements">
@@ -18,7 +18,7 @@ Wire delivery principal must be at least USD 25.00, before fees. Quotes below th
 
 The API Reference includes `POST /payouts/quote`, USD beneficiary and corridor fields, and HTTP 409 `payout_temporarily_unavailable`. The guides distinguish USD payouts from China quotes, including NGN funding. These contract fields do not confirm live access.
 
-See [Payouts](/guides/move-money/payouts#usd-ach-and-wire-activation), [Quotes](/guides/move-money/quotes#usd-payout-minimums) and [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits).
+See [Payouts](/guides/move-money/payouts#usd-payout-activation), [Quotes](/guides/move-money/quotes#usd-payout-minimums) and [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits).
 </Update>
 
 <Update label="2026-12-07 — Production v1 API">
