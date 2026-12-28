@@ -7,7 +7,7 @@ POST `/payouts/quote` with `purpose: payout` for payout pricing. POST `/quotes` 
 
 ## USD payout quote
 
-Use a [ready USD beneficiary](/guides/move-money/payouts#prepare-a-usd-beneficiary). [International USD SWIFT](/guides/move-money/payouts#international-usd-swift) is available only in sandbox. The beneficiary selects the payout corridor and rail.
+Use a [ready USD beneficiary](/guides/move-money/payouts#prepare-a-usd-beneficiary). [Domestic USD RTP](/guides/move-money/payouts#domestic-usd-rtp) and [International USD SWIFT](/guides/move-money/payouts#international-usd-swift) are available only in sandbox. The beneficiary selects the payout corridor and rail.
 
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts/quote' \
@@ -18,7 +18,9 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/payouts/quote' \
   --data '{"purpose":"payout","beneficiary_id":"ben_example","purpose_code":"supplier_payment","amount":{"value":10000,"currency":"USD"},"memo":"Invoice 001"}'
 ```
 
-With `beneficiary_id`, the server derives the customer; omit `customer_id`. To use an inline receiver, send `customer_id` and `destination` with the same fields as beneficiary creation, without a nested customer ID.
+With `beneficiary_id`, the server derives the customer; omit `customer_id`. For RTP, wait until registration is complete and use the saved ID. An inline RTP destination creates a pending beneficiary.
+
+To use an inline receiver, send `customer_id` and `destination` with the same fields as beneficiary creation, without a nested customer ID.
 
 Use the returned `funding_amount`, `delivery_amount`, `fee`, `exchange_rate`, `corridor` and `rail`. USD payouts use USD funding and delivery. The optional `memo` has at most 140 characters. `purpose_code` accepts `payment_for_physical_goods`, `payment_for_services`, `supplier_payment`, `payroll`, `intercompany_transfer` or `other`.
 
@@ -44,6 +46,8 @@ To fund a China payout from the customer's NGN wallet, send `source_currency: NG
 ## USD payout minimums
 
 For an activated USD Wire payment method, the delivery principal must be at least USD 25.00, before fees. A smaller amount returns HTTP 400 with `amount_below_rail_minimum`. Correct the amount before you request another quote. This Wire minimum does not establish an ACH minimum.
+
+Sandbox RTP has its own minimum. An amount below it returns HTTP 400 with `amount_below_rail_minimum`. If the RTP price or minimum is missing, the API returns `quote_unavailable`. Read `fee` from the quote. Production rejects RTP.
 
 Live Domestic USD payouts require prior activation for the customer and payment method. See [USD ACH and Wire activation](/guides/move-money/payouts#usd-ach-and-wire-activation). Use the returned quote to check your fee.
 
