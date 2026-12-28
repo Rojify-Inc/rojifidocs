@@ -3,7 +3,7 @@ title: "payout.awaiting_execution"
 description: "Handle the payout.awaiting_execution event."
 ---
 
-Collection is confirmed; execution is waiting. Read `/payouts/{id}` to reconcile the current state.
+Collection is confirmed. A USD payout can stay in this state until Rojifi approves it. You can also receive this event when a document clears a hold. Read `/payouts/{id}` to reconcile the current state.
 
 ## Payload
 

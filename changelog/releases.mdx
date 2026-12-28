@@ -3,6 +3,10 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
+<Update label="2026-12-28 — USD payout registration and approval">
+Wait for the receiver to be `ready` before you [create a USD payout](/guides/move-money/payouts#prepare-a-usd-beneficiary). SWIFT checks the [minimum principal](/guides/move-money/quotes#usd-payout-minimums) at quote and payout creation. If a quote expires and Rojifi cancels the payout before approval, request a new quote and create a new payout.
+</Update>
+
 <Update label="2026-12-28 — Payout quotes">
 Use `POST /quotes` with `"purpose":"payout"` to [request a payout quote](/guides/move-money/quotes#usd-payout-quote).
 </Update>

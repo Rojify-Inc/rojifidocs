@@ -19,6 +19,14 @@ The China payout flow has separate requirements. API Reference fields describe t
 
 Save `data.id` (`ben_`). Check `readiness` before you request a [payout quote](/guides/move-money/quotes#usd-payout-quote). Read the returned `corridor` and `rail`; do not infer them from the receiver name.
 
+Rojifi registers each new USD receiver. While you wait, `readiness.status` can stay `pending`. Check `GET /beneficiaries/{id}` and wait for `ready` for all payment methods.
+
+- For ACH, Wire and SWIFT, the API can accept a payout while registration is pending. Rojifi holds the funds and waits for registration.
+- For RTP, a pending receiver returns HTTP 409 with `beneficiary_not_ready`. No funds are debited.
+- If Rojifi cannot confirm registration, any of these methods can return HTTP 409 with `beneficiary_not_ready` before any debit. Wait for `ready` or contact Rojifi.
+
+During registration or if registration is unconfirmed, `PATCH /beneficiaries/{id}` and `DELETE /beneficiaries/{id}` can return HTTP 409 with `receiver_registration_pending`. Wait for registration to finish or contact Rojifi.
+
 ### Domestic USD ACH
 
 ```bash
@@ -89,7 +97,7 @@ Use `rail: swift` for an eligible USD account at a bank outside the US and China
 
 - Send `bank_name` and the bank's 8- or 11-character `swift_code`. Omit `account_type`.
 - Send a valid `iban` or `account_number` (4–64 uppercase letters or digits). If you send both, the API uses `account_number` as the account number and retains `iban`.
-- Both `address` and `bank_address` require `line1`, `city`, `state` and `postal_code` (3–16 characters). Use a recognized subdivision name or code for each country. `line2` is optional. Send the receiver's two-letter `address.country`. The bank country defaults to the country in `swift_code`. If you send `bank_address.country`, it must match.
+- Both `address` and `bank_address` require `line1`, `city`, `state` and `postal_code` (3–16 characters). Use a recognized subdivision name or code for each country. `line2` is optional. Send the receiver's two-letter `address.country`. The bank country defaults to the country in `swift_code`. If `bank_address.country` differs, the API returns HTTP 400 with `bank_country_swift_mismatch`.
 - If the payment instructions specify an intermediary, send `intermediary_bank_swift_code`, `intermediary_bank_name` and the intermediary's nine-digit ABA `routing_number` together. Otherwise omit all three. A partial set returns HTTP 400 with `intermediary_bank_incomplete`.
 
 ```bash
@@ -109,7 +117,9 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/beneficiaries' \
   }'
 ```
 
-Every SWIFT payout requires evidence before execution. After you [create the payout](#create-a-payout), [upload an invoice, contract or accepted supporting document](#upload-documents) using the payout ID. ACH and Wire require evidence only when requested.
+Every SWIFT payout requires evidence before execution. After you [create the payout](#create-a-payout), [upload an invoice, contract or accepted supporting document](#upload-documents) using the payout ID. ACH, Wire and RTP require evidence only when requested.
+
+SWIFT has a configured minimum for the payout principal before fees. Both quote and payout creation return HTTP 400 with `amount_below_rail_minimum` below this minimum.
 
 ## Create a payout
 
@@ -128,7 +138,11 @@ HTTP 201 returns `{data: Payout, request_id}`. Save `data.id` (`txn_`) and use `
 
 Read `funding_amount`, `delivery_amount`, `fee`, `exchange_rate`, `corridor` and `rail`. Funding and fees use the source wallet currency. China payouts also expose CNY `pricing_amount`; USD payouts do not require that field. NGN-funded China payouts can include `funding_total`, `funding_exchange_rate` and `usd_fee`; see [Quotes](/guides/move-money/quotes#china-payout-quote). A create response does not prove payment completion.
 
+Rojifi must approve each USD payout. The status can stay `awaiting_execution` until approval. If the quote expires while the payout waits for approval and only the original hold exists, Rojifi releases the funds and sends [`payout.cancelled`](/guides/webhooks/event-types/payout-cancelled). Confirm the status is `cancelled`, then request a new quote and create a new payout.
+
 ## Upload documents
+
+If a document clears a hold and the payout returns to `awaiting_execution`, Rojifi sends [`payout.awaiting_execution`](/guides/webhooks/event-types/payout-awaiting-execution).
 
 When status is `documents_required`, POST multipart `file` and `document_type: invoice`, `contract` or `supporting_document` to `/payouts/{id}/documents`. PDF, JPEG and PNG files must be nonempty and at most 10,000,000 bytes.
 

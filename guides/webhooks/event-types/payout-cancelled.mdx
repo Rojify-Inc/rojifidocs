@@ -5,6 +5,8 @@ description: "Handle the payout.cancelled event."
 
 Payment was cancelled. Read `/payouts/{id}` to reconcile the current state.
 
+If a USD quote expires while the payout waits for approval and only the original hold exists, Rojifi cancels the payout and releases the funds. After you confirm `cancelled`, request a new quote and create a new payout.
+
 ## Payload
 
 ```json
