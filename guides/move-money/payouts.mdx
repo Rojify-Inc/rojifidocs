@@ -5,9 +5,9 @@ description: "Create a payout from a quote and track its public status."
 
 Prepare an eligible customer, ready beneficiary and enough available funds in the source wallet for the principal plus fee. Follow [Pay a receiver in China](/guides/move-money/pay-a-receiver-in-china) for the China flow.
 
-## USD ACH and Wire activation
+## USD payout activation
 
-Live Domestic USD payouts require prior activation for the customer and payment method. Contact Rojifi to confirm activation for each customer and for ACH or Wire before you build a live flow. Customer approval alone does not confirm that a payment method is active. Sandbox success does not confirm live access.
+Live USD payouts require prior activation for the customer and payment method. Contact Rojifi. Customer approval alone does not confirm that a payment method is active. Sandbox success does not confirm live access.
 
 Wire payouts require a delivery principal of at least USD 25.00, before fees. A quote below this minimum returns HTTP 400 with `amount_below_rail_minimum`. Check the returned quote for the fee; do not use a fixed fee in your integration. See [Quotes](/guides/move-money/quotes#usd-payout-minimums) and [Errors and rate limits](/guides/core-concepts/errors-and-rate-limits).
 
@@ -53,7 +53,7 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/beneficiaries' \
 
 ### Domestic USD RTP
 
-**Sandbox only.** Production rejects `rail: rtp`. To test a Real-Time Payments (RTP) payout to a US bank, create the beneficiary first.
+Use `rail: rtp` for a Real-Time Payments (RTP) payout to a US bank. Create the beneficiary first.
 
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/beneficiaries' \
@@ -85,7 +85,7 @@ Request a [USD payout quote](/guides/move-money/quotes#usd-payout-quote) with th
 
 ### International USD SWIFT
 
-**Sandbox only.** Use `rail: swift` for an eligible USD account at a bank outside the US and China. For a US bank, use Domestic USD. For a bank in China, follow [Pay a receiver in China](/guides/move-money/pay-a-receiver-in-china).
+Use `rail: swift` for an eligible USD account at a bank outside the US and China. For a US bank, use Domestic USD. For a bank in China, follow [Pay a receiver in China](/guides/move-money/pay-a-receiver-in-china).
 
 - Send `bank_name` and the bank's 8- or 11-character `swift_code`. Omit `account_type`.
 - Send a valid `iban` or `account_number` (4–64 uppercase letters or digits). If you send both, the API uses `account_number` as the account number and retains `iban`.
