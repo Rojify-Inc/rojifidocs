@@ -42,7 +42,7 @@ Rate headers use `X-RateLimit-*`. HTTP 429 includes `Retry-After`; retryable sta
 
 ## Payout minimum error
 
-HTTP 400 with `amount_below_rail_minimum` means the payout amount is below the payment method minimum. Wire requires at least USD 25.00 in delivery principal, before fees. Correct the amount before you request another quote. See [USD payout minimums](/guides/move-money/quotes#usd-payout-minimums).
+HTTP 400 with `amount_below_rail_minimum` means the payout amount is below the payment method minimum. Wire requires at least USD 25.00 in delivery principal, before fees. SWIFT checks its configured minimum against the principal before fees at quote and payout creation. Correct the amount before you request another quote. See [USD payout minimums](/guides/move-money/quotes#usd-payout-minimums).
 
 ## Uncertain results
 
