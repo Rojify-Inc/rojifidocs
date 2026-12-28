@@ -8844,9 +8844,10 @@
                 "enum": [
                   "ach",
                   "wire",
+                  "rtp",
                   "swift"
                 ],
-                "description": "The USD payout rail for Domestic USD or International USD transfers."
+                "description": "The USD payout rail for Domestic USD or International USD transfers. For sandbox RTP, supply account_number, routing_number and (for businesses) country of incorporation, and omit account_type, bank_name and addresses."
               },
               "account_number": {
                 "type": "string",
@@ -8862,7 +8863,7 @@
               },
               "routing_number": {
                 "type": "string",
-                "description": "The nine-digit US bank routing number.",
+                "description": "The nine-digit US bank routing number. Required on ACH, Wire and RTP, and required with intermediary bank fields on SWIFT.",
                 "pattern": "^[0-9]{9}$"
               },
               "account_type": {
@@ -9001,9 +9002,10 @@
                 "enum": [
                   "ach",
                   "wire",
+                  "rtp",
                   "swift"
                 ],
-                "description": "The USD payout rail for Domestic USD or International USD transfers."
+                "description": "The USD payout rail for Domestic USD or International USD transfers. For sandbox RTP, supply account_number, routing_number and (for businesses) country of incorporation, and omit account_type, bank_name and addresses."
               },
               "account_number": {
                 "type": "string",
@@ -9019,7 +9021,7 @@
               },
               "routing_number": {
                 "type": "string",
-                "description": "The nine-digit US bank routing number.",
+                "description": "The nine-digit US bank routing number. Required on ACH, Wire and RTP, and required with intermediary bank fields on SWIFT.",
                 "pattern": "^[0-9]{9}$"
               },
               "account_type": {
@@ -9248,9 +9250,10 @@
               "china_swift",
               "ach",
               "wire",
+              "rtp",
               "swift"
             ],
-            "description": "The payout rail."
+            "description": "The payout rail. RTP is available only in the sandbox."
           },
           "account_number": {
             "type": "string",
@@ -9308,7 +9311,7 @@
           "bank_name": {
             "type": "string",
             "minLength": 1,
-            "description": "The bank name."
+            "description": "The bank name. Omitted for RTP."
           },
           "currency": {
             "const": "USD",
@@ -9325,7 +9328,7 @@
           },
           "readiness": {
             "$ref": "#/components/schemas/Readiness",
-            "description": "The readiness."
+            "description": "Wait for ready before you create an RTP payout. If the bank cannot receive RTP, required_actions includes rtp_not_enabled for routing_number."
           },
           "created_at": {
             "type": "string",
@@ -9347,7 +9350,6 @@
           "customer_id",
           "type",
           "name",
-          "bank_name",
           "currency",
           "country",
           "status",
@@ -9533,9 +9535,10 @@
               "china_swift",
               "ach",
               "wire",
+              "rtp",
               "swift"
             ],
-            "description": "The payout rail."
+            "description": "The payout rail. RTP is available only in the sandbox."
           },
           "memo": {
             "type": "string",
@@ -10087,9 +10090,10 @@
               "china_swift",
               "ach",
               "wire",
+              "rtp",
               "swift"
             ],
-            "description": "The payout rail."
+            "description": "The payout rail. RTP is available only in the sandbox."
           },
           "memo": {
             "type": "string",
@@ -10340,9 +10344,10 @@
             "enum": [
               "ach",
               "wire",
+              "rtp",
               "swift"
             ],
-            "description": "The payout rail for this corridor."
+            "description": "The payout rail for this corridor. RTP requires a sandbox price and minimum."
           }
         },
         "required": [
@@ -10611,9 +10616,10 @@
               "china_swift",
               "ach",
               "wire",
+              "rtp",
               "swift"
             ],
-            "description": "The payout rail."
+            "description": "The payout rail. RTP is available only in the sandbox."
           },
           "memo": {
             "type": "string",

@@ -51,6 +51,38 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/beneficiaries' \
   }'
 ```
 
+### Domestic USD RTP
+
+**Sandbox only.** Production rejects `rail: rtp`. To test a Real-Time Payments (RTP) payout to a US bank, create the beneficiary first.
+
+```bash
+curl --fail-with-body 'https://sandbox.rojifi.com/v1/beneficiaries' \
+  -H "Authorization: Bearer $ROJIFI_API_KEY" \
+  --request POST \
+  -H 'Idempotency-Key: rtp-beneficiary-001' \
+  -H 'Content-Type: application/json' \
+  --data '{
+    "customer_id":"cus_example","type":"business","name":"Example Trading LLC",
+    "rail":"rtp","account_number":"1234567890","routing_number":"021000021",
+    "country":"US"
+  }'
+```
+
+- Send `account_number` (4–34 uppercase letters or digits) and the bank's nine-digit ABA `routing_number`.
+- For a business, send the two-letter `country` of incorporation. For an individual, send `US` or omit `country`.
+- RTP rejects `account_type`, `bank_name`, `address`, `bank_address`, `swift_code`, `iban`, `intermediary_bank_swift_code` and `intermediary_bank_name`.
+
+A new beneficiary starts with `readiness.status` set to `pending`. Rojifi must register the receiver before you can pay them. Check `GET /beneficiaries/{id}` until `data.readiness.status` is `ready`. If the status is `action_required`, check `data.readiness.required_actions` before you continue.
+
+Request a [USD payout quote](/guides/move-money/quotes#usd-payout-quote) with the saved `beneficiary_id`. An inline RTP destination creates a new pending beneficiary. Read `fee` from the quote, then [create the payout](#create-a-payout) with its `quote_id`.
+
+| Result | What to do |
+| --- | --- |
+| `rtp_not_enabled` on `routing_number` | The bank cannot receive RTP. Use an account at a bank that can receive RTP. |
+| HTTP 409 `beneficiary_not_ready` | No funds were debited. Wait for registration and check readiness before you submit the payout again. |
+| HTTP 400 `amount_below_rail_minimum` | The amount is below the RTP minimum. Increase the amount and request a new quote. |
+| `quote_unavailable` | Rojifi cannot quote RTP without a configured price and minimum. Contact Rojifi to check availability. |
+
 ### International USD SWIFT
 
 **Sandbox only.** Use `rail: swift` for an eligible USD account at a bank outside the US and China. For a US bank, use Domestic USD. For a bank in China, follow [Pay a receiver in China](/guides/move-money/pay-a-receiver-in-china).
