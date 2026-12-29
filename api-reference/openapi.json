@@ -571,6 +571,198 @@
                     "request_id"
                   ],
                   "additionalProperties": false
+                },
+                "examples": {
+                  "US ACH": {
+                    "summary": "US ACH",
+                    "value": {
+                      "data": {
+                        "id": "qte_example_ach",
+                        "purpose": "payout",
+                        "status": "active",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_ach",
+                        "purpose_code": "supplier_payment",
+                        "rail": "ach",
+                        "corridor": "domestic_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "created_at": "2026-12-29T10:01:00.000Z",
+                        "expires_at": "2026-12-29T10:06:00.000Z"
+                      },
+                      "request_id": "req_quote_ach"
+                    }
+                  },
+                  "US Wire": {
+                    "summary": "US Wire",
+                    "value": {
+                      "data": {
+                        "id": "qte_example_wire",
+                        "purpose": "payout",
+                        "status": "active",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_wire",
+                        "purpose_code": "supplier_payment",
+                        "rail": "wire",
+                        "corridor": "domestic_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "created_at": "2026-12-29T10:01:00.000Z",
+                        "expires_at": "2026-12-29T10:06:00.000Z"
+                      },
+                      "request_id": "req_quote_wire"
+                    }
+                  },
+                  "US RTP": {
+                    "summary": "US RTP",
+                    "value": {
+                      "data": {
+                        "id": "qte_example_rtp",
+                        "purpose": "payout",
+                        "status": "active",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_rtp",
+                        "purpose_code": "supplier_payment",
+                        "rail": "rtp",
+                        "corridor": "domestic_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "created_at": "2026-12-29T10:01:00.000Z",
+                        "expires_at": "2026-12-29T10:06:00.000Z"
+                      },
+                      "request_id": "req_quote_rtp"
+                    }
+                  },
+                  "International SWIFT": {
+                    "summary": "International SWIFT",
+                    "value": {
+                      "data": {
+                        "id": "qte_example_swift",
+                        "purpose": "payout",
+                        "status": "active",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_swift",
+                        "purpose_code": "supplier_payment",
+                        "rail": "swift",
+                        "corridor": "international_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "created_at": "2026-12-29T10:01:00.000Z",
+                        "expires_at": "2026-12-29T10:06:00.000Z"
+                      },
+                      "request_id": "req_quote_swift"
+                    }
+                  },
+                  "China payout": {
+                    "summary": "China payout",
+                    "value": {
+                      "data": {
+                        "id": "qte_example_china",
+                        "purpose": "payout",
+                        "status": "active",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_china",
+                        "purpose_code": "payment_for_physical_goods",
+                        "pricing_amount": {
+                          "value": 10000,
+                          "currency": "CNY"
+                        },
+                        "funding_amount": {
+                          "value": 1250,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 1250,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "8",
+                        "created_at": "2026-12-29T10:01:00.000Z",
+                        "expires_at": "2026-12-29T10:06:00.000Z"
+                      },
+                      "request_id": "req_quote_china"
+                    }
+                  },
+                  "Swap": {
+                    "summary": "Swap",
+                    "value": {
+                      "data": {
+                        "id": "qte_example_swap",
+                        "purpose": "swap",
+                        "status": "active",
+                        "customer_id": null,
+                        "source_wallet_id": "wal_example_ngn",
+                        "destination_wallet_id": "wal_example_usd",
+                        "source_amount": {
+                          "value": 125000,
+                          "currency": "NGN"
+                        },
+                        "target_amount": {
+                          "value": 100,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "0.0008",
+                        "fee": {
+                          "value": 0,
+                          "currency": "NGN"
+                        },
+                        "created_at": "2026-12-29T10:01:00.000Z",
+                        "expires_at": "2026-12-29T10:06:00.000Z"
+                      },
+                      "request_id": "req_quote_swap"
+                    }
+                  }
                 }
               }
             }
@@ -2155,6 +2347,150 @@
                     "request_id"
                   ],
                   "additionalProperties": false
+                },
+                "examples": {
+                  "US ACH": {
+                    "summary": "US ACH",
+                    "value": {
+                      "data": {
+                        "id": "ben_example_ach",
+                        "customer_id": "cus_example",
+                        "type": "business",
+                        "name": "Example Trading LLC",
+                        "rail": "ach",
+                        "account_number": "1234567890",
+                        "routing_number": "021000021",
+                        "account_type": "checking",
+                        "bank_name": "Example Bank",
+                        "country": "US",
+                        "address": {
+                          "line1": "1 Example Road",
+                          "city": "New York",
+                          "state": "NY",
+                          "postal_code": "10001",
+                          "country": "US"
+                        },
+                        "corridor": "domestic_usd",
+                        "currency": "USD",
+                        "status": "active",
+                        "readiness": {
+                          "status": "pending",
+                          "required_actions": []
+                        },
+                        "created_at": "2026-12-29T10:00:00.000Z",
+                        "updated_at": "2026-12-29T10:00:00.000Z"
+                      },
+                      "request_id": "req_receiver_ach"
+                    }
+                  },
+                  "US Wire": {
+                    "summary": "US Wire",
+                    "value": {
+                      "data": {
+                        "id": "ben_example_wire",
+                        "customer_id": "cus_example",
+                        "type": "business",
+                        "name": "Example Trading LLC",
+                        "rail": "wire",
+                        "account_number": "1234567890",
+                        "routing_number": "123456780",
+                        "bank_name": "Example Bank",
+                        "bank_address": {
+                          "line1": "2 Example Road",
+                          "city": "New York",
+                          "state": "NY",
+                          "postal_code": "10002",
+                          "country": "US"
+                        },
+                        "address": {
+                          "line1": "1 Example Road",
+                          "city": "New York",
+                          "state": "NY",
+                          "postal_code": "10001",
+                          "country": "US"
+                        },
+                        "corridor": "domestic_usd",
+                        "currency": "USD",
+                        "country": "US",
+                        "status": "active",
+                        "readiness": {
+                          "status": "pending",
+                          "required_actions": []
+                        },
+                        "created_at": "2026-12-29T10:00:00.000Z",
+                        "updated_at": "2026-12-29T10:00:00.000Z"
+                      },
+                      "request_id": "req_receiver_wire"
+                    }
+                  },
+                  "US RTP": {
+                    "summary": "US RTP",
+                    "value": {
+                      "data": {
+                        "id": "ben_example_rtp",
+                        "customer_id": "cus_example",
+                        "type": "business",
+                        "name": "Example Trading LLC",
+                        "rail": "rtp",
+                        "account_number": "1234567890",
+                        "routing_number": "021000021",
+                        "country": "US",
+                        "corridor": "domestic_usd",
+                        "currency": "USD",
+                        "status": "active",
+                        "readiness": {
+                          "status": "pending",
+                          "required_actions": []
+                        },
+                        "created_at": "2026-12-29T10:00:00.000Z",
+                        "updated_at": "2026-12-29T10:00:00.000Z"
+                      },
+                      "request_id": "req_receiver_rtp"
+                    }
+                  },
+                  "International SWIFT": {
+                    "summary": "International SWIFT",
+                    "value": {
+                      "data": {
+                        "id": "ben_example_swift",
+                        "customer_id": "cus_example",
+                        "type": "business",
+                        "name": "Example Trading Ltd",
+                        "rail": "swift",
+                        "account_number": "1234567890",
+                        "bank_name": "Example Bank Canada",
+                        "swift_code": "EXAMCA22",
+                        "bank_address": {
+                          "line1": "2 Example Street",
+                          "city": "Toronto",
+                          "state": "ON",
+                          "postal_code": "M5V 2T6",
+                          "country": "CA"
+                        },
+                        "address": {
+                          "line1": "1 Example Street",
+                          "city": "Toronto",
+                          "state": "ON",
+                          "postal_code": "M5V 2T5",
+                          "country": "CA"
+                        },
+                        "intermediary_bank_swift_code": "EXAMUS33",
+                        "intermediary_bank_name": "Example US Bank",
+                        "routing_number": "123456780",
+                        "corridor": "international_usd",
+                        "currency": "USD",
+                        "country": "CA",
+                        "status": "active",
+                        "readiness": {
+                          "status": "pending",
+                          "required_actions": []
+                        },
+                        "created_at": "2026-12-29T10:00:00.000Z",
+                        "updated_at": "2026-12-29T10:00:00.000Z"
+                      },
+                      "request_id": "req_receiver_swift"
+                    }
+                  }
                 }
               }
             }
@@ -3711,6 +4047,179 @@
                     "request_id"
                   ],
                   "additionalProperties": false
+                },
+                "examples": {
+                  "US ACH": {
+                    "summary": "US ACH",
+                    "value": {
+                      "data": {
+                        "id": "txn_example_ach",
+                        "status": "in_review",
+                        "quote_id": "qte_example_ach",
+                        "reference": "order-001",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_ach",
+                        "purpose_code": "supplier_payment",
+                        "rail": "ach",
+                        "corridor": "domestic_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "documents": [],
+                        "created_at": "2026-12-29T10:02:00.000Z",
+                        "updated_at": "2026-12-29T10:02:00.000Z"
+                      },
+                      "request_id": "req_payout_ach"
+                    }
+                  },
+                  "US Wire": {
+                    "summary": "US Wire",
+                    "value": {
+                      "data": {
+                        "id": "txn_example_wire",
+                        "status": "in_review",
+                        "quote_id": "qte_example_wire",
+                        "reference": "order-001",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_wire",
+                        "purpose_code": "supplier_payment",
+                        "rail": "wire",
+                        "corridor": "domestic_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "documents": [],
+                        "created_at": "2026-12-29T10:02:00.000Z",
+                        "updated_at": "2026-12-29T10:02:00.000Z"
+                      },
+                      "request_id": "req_payout_wire"
+                    }
+                  },
+                  "US RTP": {
+                    "summary": "US RTP",
+                    "value": {
+                      "data": {
+                        "id": "txn_example_rtp",
+                        "status": "in_review",
+                        "quote_id": "qte_example_rtp",
+                        "reference": "order-001",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_rtp",
+                        "purpose_code": "supplier_payment",
+                        "rail": "rtp",
+                        "corridor": "domestic_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "documents": [],
+                        "created_at": "2026-12-29T10:02:00.000Z",
+                        "updated_at": "2026-12-29T10:02:00.000Z"
+                      },
+                      "request_id": "req_payout_rtp"
+                    }
+                  },
+                  "International SWIFT": {
+                    "summary": "International SWIFT",
+                    "value": {
+                      "data": {
+                        "id": "txn_example_swift",
+                        "status": "documents_required",
+                        "quote_id": "qte_example_swift",
+                        "reference": "order-001",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_swift",
+                        "purpose_code": "supplier_payment",
+                        "rail": "swift",
+                        "corridor": "international_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "documents": [],
+                        "created_at": "2026-12-29T10:02:00.000Z",
+                        "updated_at": "2026-12-29T10:02:00.000Z"
+                      },
+                      "request_id": "req_payout_swift"
+                    }
+                  },
+                  "China payout": {
+                    "summary": "China payout",
+                    "value": {
+                      "data": {
+                        "id": "txn_example_china",
+                        "status": "documents_required",
+                        "quote_id": "qte_example_china",
+                        "reference": "order-001",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_china",
+                        "purpose_code": "payment_for_physical_goods",
+                        "pricing_amount": {
+                          "value": 10000,
+                          "currency": "CNY"
+                        },
+                        "funding_amount": {
+                          "value": 1250,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 1250,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "8",
+                        "documents": [],
+                        "created_at": "2026-12-29T10:02:00.000Z",
+                        "updated_at": "2026-12-29T10:02:00.000Z"
+                      },
+                      "request_id": "req_payout_china"
+                    }
+                  }
                 }
               }
             }
@@ -3901,6 +4410,193 @@
                     "request_id"
                   ],
                   "additionalProperties": false
+                },
+                "examples": {
+                  "US ACH": {
+                    "summary": "US ACH",
+                    "value": {
+                      "data": {
+                        "id": "txn_example_ach",
+                        "status": "completed",
+                        "quote_id": "qte_example_ach",
+                        "reference": "order-001",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_ach",
+                        "purpose_code": "supplier_payment",
+                        "rail": "ach",
+                        "corridor": "domestic_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "documents": [],
+                        "created_at": "2026-12-29T10:02:00.000Z",
+                        "updated_at": "2026-12-29T10:15:00.000Z"
+                      },
+                      "request_id": "req_completed_ach"
+                    }
+                  },
+                  "US Wire": {
+                    "summary": "US Wire",
+                    "value": {
+                      "data": {
+                        "id": "txn_example_wire",
+                        "status": "completed",
+                        "quote_id": "qte_example_wire",
+                        "reference": "order-001",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_wire",
+                        "purpose_code": "supplier_payment",
+                        "rail": "wire",
+                        "corridor": "domestic_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "documents": [],
+                        "created_at": "2026-12-29T10:02:00.000Z",
+                        "updated_at": "2026-12-29T10:15:00.000Z"
+                      },
+                      "request_id": "req_completed_wire"
+                    }
+                  },
+                  "US RTP": {
+                    "summary": "US RTP",
+                    "value": {
+                      "data": {
+                        "id": "txn_example_rtp",
+                        "status": "completed",
+                        "quote_id": "qte_example_rtp",
+                        "reference": "order-001",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_rtp",
+                        "purpose_code": "supplier_payment",
+                        "rail": "rtp",
+                        "corridor": "domestic_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "documents": [],
+                        "created_at": "2026-12-29T10:02:00.000Z",
+                        "updated_at": "2026-12-29T10:15:00.000Z"
+                      },
+                      "request_id": "req_completed_rtp"
+                    }
+                  },
+                  "International SWIFT": {
+                    "summary": "International SWIFT",
+                    "value": {
+                      "data": {
+                        "id": "txn_example_swift",
+                        "status": "completed",
+                        "quote_id": "qte_example_swift",
+                        "reference": "order-001",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_swift",
+                        "purpose_code": "supplier_payment",
+                        "rail": "swift",
+                        "corridor": "international_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "documents": [
+                          {
+                            "id": "doc_0123456789abcdef01234567",
+                            "document_type": "invoice",
+                            "status": "confirmed",
+                            "uploaded_at": "2026-12-29T10:03:00.000Z"
+                          }
+                        ],
+                        "created_at": "2026-12-29T10:02:00.000Z",
+                        "updated_at": "2026-12-29T10:15:00.000Z"
+                      },
+                      "request_id": "req_completed_swift"
+                    }
+                  },
+                  "China payout": {
+                    "summary": "China payout",
+                    "value": {
+                      "data": {
+                        "id": "txn_example_china",
+                        "status": "completed",
+                        "quote_id": "qte_example_china",
+                        "reference": "order-001",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_china",
+                        "purpose_code": "payment_for_physical_goods",
+                        "pricing_amount": {
+                          "value": 10000,
+                          "currency": "CNY"
+                        },
+                        "funding_amount": {
+                          "value": 1250,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 1250,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "8",
+                        "documents": [
+                          {
+                            "id": "doc_0123456789abcdef01234567",
+                            "document_type": "invoice",
+                            "status": "confirmed",
+                            "uploaded_at": "2026-12-29T10:03:00.000Z"
+                          }
+                        ],
+                        "created_at": "2026-12-29T10:02:00.000Z",
+                        "updated_at": "2026-12-29T10:15:00.000Z"
+                      },
+                      "request_id": "req_completed_china"
+                    }
+                  }
                 }
               }
             }
@@ -6832,6 +7528,169 @@
                     "request_id"
                   ],
                   "additionalProperties": false
+                },
+                "examples": {
+                  "US ACH": {
+                    "summary": "US ACH",
+                    "value": {
+                      "data": {
+                        "id": "qte_example_ach",
+                        "purpose": "payout",
+                        "status": "active",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_ach",
+                        "purpose_code": "supplier_payment",
+                        "rail": "ach",
+                        "corridor": "domestic_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "created_at": "2026-12-29T10:01:00.000Z",
+                        "expires_at": "2026-12-29T10:06:00.000Z"
+                      },
+                      "request_id": "req_quote_ach"
+                    }
+                  },
+                  "US Wire": {
+                    "summary": "US Wire",
+                    "value": {
+                      "data": {
+                        "id": "qte_example_wire",
+                        "purpose": "payout",
+                        "status": "active",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_wire",
+                        "purpose_code": "supplier_payment",
+                        "rail": "wire",
+                        "corridor": "domestic_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "created_at": "2026-12-29T10:01:00.000Z",
+                        "expires_at": "2026-12-29T10:06:00.000Z"
+                      },
+                      "request_id": "req_quote_wire"
+                    }
+                  },
+                  "US RTP": {
+                    "summary": "US RTP",
+                    "value": {
+                      "data": {
+                        "id": "qte_example_rtp",
+                        "purpose": "payout",
+                        "status": "active",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_rtp",
+                        "purpose_code": "supplier_payment",
+                        "rail": "rtp",
+                        "corridor": "domestic_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "created_at": "2026-12-29T10:01:00.000Z",
+                        "expires_at": "2026-12-29T10:06:00.000Z"
+                      },
+                      "request_id": "req_quote_rtp"
+                    }
+                  },
+                  "International SWIFT": {
+                    "summary": "International SWIFT",
+                    "value": {
+                      "data": {
+                        "id": "qte_example_swift",
+                        "purpose": "payout",
+                        "status": "active",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_swift",
+                        "purpose_code": "supplier_payment",
+                        "rail": "swift",
+                        "corridor": "international_usd",
+                        "memo": "Invoice 001",
+                        "funding_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 10000,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "1",
+                        "created_at": "2026-12-29T10:01:00.000Z",
+                        "expires_at": "2026-12-29T10:06:00.000Z"
+                      },
+                      "request_id": "req_quote_swift"
+                    }
+                  },
+                  "China payout": {
+                    "summary": "China payout",
+                    "value": {
+                      "data": {
+                        "id": "qte_example_china",
+                        "purpose": "payout",
+                        "status": "active",
+                        "customer_id": "cus_example",
+                        "beneficiary_id": "ben_example_china",
+                        "purpose_code": "payment_for_physical_goods",
+                        "pricing_amount": {
+                          "value": 10000,
+                          "currency": "CNY"
+                        },
+                        "funding_amount": {
+                          "value": 1250,
+                          "currency": "USD"
+                        },
+                        "fee": {
+                          "value": 150,
+                          "currency": "USD"
+                        },
+                        "delivery_amount": {
+                          "value": 1250,
+                          "currency": "USD"
+                        },
+                        "exchange_rate": "8",
+                        "created_at": "2026-12-29T10:01:00.000Z",
+                        "expires_at": "2026-12-29T10:06:00.000Z"
+                      },
+                      "request_id": "req_quote_china"
+                    }
+                  }
                 }
               }
             }

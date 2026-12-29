@@ -13,6 +13,8 @@ Use a `roji_test_` key against `https://sandbox.rojifi.com/v1`. Sandbox simulati
 
 Find an eligible wallet and send its `wal_` ID with an amount in the same currency. The server derives the owner and linked account from that wallet.
 
+The customer needs separate approval for naira deposits before you can simulate an NGN deposit, or the API returns HTTP 409 (`tenant_deposit_customer_not_ready`).
+
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/sandbox/deposits/simulate' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
