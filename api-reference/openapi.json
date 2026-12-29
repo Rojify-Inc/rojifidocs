@@ -397,7 +397,7 @@
           "quotes"
         ],
         "summary": "Create a quote",
-        "description": "Create a quote.",
+        "description": "Get a quote for a payout or a currency swap. All saved USD receivers use the same request format because the [receiver’s rail](/guides/move-money/payouts#prepare-a-usd-beneficiary) sets the payment method.",
         "security": [
           {
             "ApiKeyAuth": []
@@ -427,6 +427,114 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/QuoteCreate"
+              },
+              "examples": {
+                "US ACH": {
+                  "summary": "US ACH",
+                  "value": {
+                    "purpose": "payout",
+                    "purpose_code": "supplier_payment",
+                    "amount": {
+                      "value": 10000,
+                      "currency": "USD"
+                    },
+                    "memo": "Invoice 001",
+                    "beneficiary_id": "ben_example_ach"
+                  }
+                },
+                "US Wire": {
+                  "summary": "US Wire",
+                  "value": {
+                    "purpose": "payout",
+                    "purpose_code": "supplier_payment",
+                    "amount": {
+                      "value": 10000,
+                      "currency": "USD"
+                    },
+                    "memo": "Invoice 001",
+                    "beneficiary_id": "ben_example_wire"
+                  }
+                },
+                "US RTP": {
+                  "summary": "US RTP",
+                  "value": {
+                    "purpose": "payout",
+                    "purpose_code": "supplier_payment",
+                    "amount": {
+                      "value": 10000,
+                      "currency": "USD"
+                    },
+                    "memo": "Invoice 001",
+                    "beneficiary_id": "ben_example_rtp"
+                  }
+                },
+                "International SWIFT": {
+                  "summary": "International SWIFT",
+                  "value": {
+                    "purpose": "payout",
+                    "purpose_code": "supplier_payment",
+                    "amount": {
+                      "value": 10000,
+                      "currency": "USD"
+                    },
+                    "memo": "Invoice 001",
+                    "beneficiary_id": "ben_example_swift"
+                  }
+                },
+                "China payout": {
+                  "summary": "China payout",
+                  "value": {
+                    "purpose": "payout",
+                    "beneficiary_id": "ben_example_china",
+                    "purpose_code": "payment_for_physical_goods",
+                    "amount": {
+                      "value": 10000,
+                      "currency": "CNY"
+                    }
+                  }
+                },
+                "US ACH (new receiver)": {
+                  "summary": "US ACH (new receiver)",
+                  "value": {
+                    "purpose": "payout",
+                    "purpose_code": "supplier_payment",
+                    "amount": {
+                      "value": 10000,
+                      "currency": "USD"
+                    },
+                    "memo": "Invoice 001",
+                    "customer_id": "cus_example",
+                    "destination": {
+                      "type": "business",
+                      "name": "Example Trading LLC",
+                      "rail": "ach",
+                      "account_number": "1234567890",
+                      "routing_number": "021000021",
+                      "account_type": "checking",
+                      "bank_name": "Example Bank",
+                      "country": "US",
+                      "address": {
+                        "line1": "1 Example Road",
+                        "city": "New York",
+                        "state": "NY",
+                        "postal_code": "10001",
+                        "country": "US"
+                      }
+                    }
+                  }
+                },
+                "Swap": {
+                  "summary": "Swap",
+                  "value": {
+                    "purpose": "swap",
+                    "source_currency": "NGN",
+                    "target_currency": "USD",
+                    "amount": {
+                      "value": 125000,
+                      "currency": "NGN"
+                    }
+                  }
+                }
               }
             }
           }
@@ -1929,6 +2037,96 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/BeneficiaryCreate"
+              },
+              "examples": {
+                "US ACH": {
+                  "summary": "US ACH",
+                  "value": {
+                    "customer_id": "cus_example",
+                    "type": "business",
+                    "name": "Example Trading LLC",
+                    "rail": "ach",
+                    "account_number": "1234567890",
+                    "routing_number": "021000021",
+                    "account_type": "checking",
+                    "bank_name": "Example Bank",
+                    "country": "US",
+                    "address": {
+                      "line1": "1 Example Road",
+                      "city": "New York",
+                      "state": "NY",
+                      "postal_code": "10001",
+                      "country": "US"
+                    }
+                  }
+                },
+                "US Wire": {
+                  "summary": "US Wire",
+                  "value": {
+                    "customer_id": "cus_example",
+                    "type": "business",
+                    "name": "Example Trading LLC",
+                    "rail": "wire",
+                    "account_number": "1234567890",
+                    "routing_number": "123456780",
+                    "bank_name": "Example Bank",
+                    "bank_address": {
+                      "line1": "2 Example Road",
+                      "city": "New York",
+                      "state": "NY",
+                      "postal_code": "10002",
+                      "country": "US"
+                    },
+                    "address": {
+                      "line1": "1 Example Road",
+                      "city": "New York",
+                      "state": "NY",
+                      "postal_code": "10001",
+                      "country": "US"
+                    }
+                  }
+                },
+                "US RTP": {
+                  "summary": "US RTP",
+                  "value": {
+                    "customer_id": "cus_example",
+                    "type": "business",
+                    "name": "Example Trading LLC",
+                    "rail": "rtp",
+                    "account_number": "1234567890",
+                    "routing_number": "021000021",
+                    "country": "US"
+                  }
+                },
+                "International SWIFT": {
+                  "summary": "International SWIFT",
+                  "value": {
+                    "customer_id": "cus_example",
+                    "type": "business",
+                    "name": "Example Trading Ltd",
+                    "rail": "swift",
+                    "account_number": "1234567890",
+                    "bank_name": "Example Bank Canada",
+                    "swift_code": "EXAMCA22",
+                    "bank_address": {
+                      "line1": "2 Example Street",
+                      "city": "Toronto",
+                      "state": "ON",
+                      "postal_code": "M5V 2T6",
+                      "country": "CA"
+                    },
+                    "address": {
+                      "line1": "1 Example Street",
+                      "city": "Toronto",
+                      "state": "ON",
+                      "postal_code": "M5V 2T5",
+                      "country": "CA"
+                    },
+                    "intermediary_bank_swift_code": "EXAMUS33",
+                    "intermediary_bank_name": "Example US Bank",
+                    "routing_number": "123456780"
+                  }
+                }
               }
             }
           }
@@ -6274,7 +6472,7 @@
           "quotes"
         ],
         "summary": "Create a payout quote",
-        "description": "Get a fixed China or USD payout price. Select source_currency NGN for a China payout from the customer NGN wallet.",
+        "description": "Get a quote for a China or USD payout. All saved USD receivers use the same request format because the [receiver’s rail](/guides/move-money/payouts#prepare-a-usd-beneficiary) sets the payment method.",
         "security": [
           {
             "ApiKeyAuth": []
@@ -6309,7 +6507,7 @@
                     "properties": {
                       "purpose": {
                         "const": "payout",
-                        "description": "The purpose."
+                        "description": "Use `payout` to send money to a receiver."
                       },
                       "amount": {
                         "allOf": [
@@ -6328,20 +6526,20 @@
                             }
                           }
                         ],
-                        "description": "The requested funding or pricing amount."
+                        "description": "Funding amount or, for China, the price in CNY. Enter `value` in minor units, such as USD cents (10000 = USD 100.00)."
                       },
                       "purpose_code": {
                         "$ref": "#/components/schemas/PurposeCode",
-                        "description": "The purpose code."
+                        "description": "Reason for payment. Use `payment_for_physical_goods`, `payment_for_services`, `supplier_payment`, `payroll`, `intercompany_transfer`, `other`."
                       },
                       "memo": {
                         "type": "string",
                         "maxLength": 140,
-                        "description": "The optional payment memo."
+                        "description": "Optional payment note, up to 140 characters."
                       },
                       "beneficiary_id": {
                         "$ref": "#/components/schemas/BeneficiaryId",
-                        "description": "The beneficiary id."
+                        "description": "ID of the saved receiver. For RTP, wait until the receiver is ready."
                       },
                       "source_currency": {
                         "type": "string",
@@ -6350,7 +6548,7 @@
                           "NGN"
                         ],
                         "default": "USD",
-                        "description": "The wallet currency to debit. NGN is available for China payouts only."
+                        "description": "Wallet currency to debit. Use USD by default or NGN for a China payout only."
                       }
                     },
                     "required": [
@@ -6401,14 +6599,15 @@
                           }
                         }
                       }
-                    ]
+                    ],
+                    "title": "Payout to a saved receiver"
                   },
                   {
                     "type": "object",
                     "properties": {
                       "purpose": {
                         "const": "payout",
-                        "description": "The purpose."
+                        "description": "Use `payout` to send money to a receiver."
                       },
                       "amount": {
                         "allOf": [
@@ -6427,24 +6626,24 @@
                             }
                           }
                         ],
-                        "description": "The requested funding or pricing amount."
+                        "description": "Funding amount or, for China, the price in CNY. Enter `value` in minor units, such as USD cents (10000 = USD 100.00)."
                       },
                       "purpose_code": {
                         "$ref": "#/components/schemas/PurposeCode",
-                        "description": "The purpose code."
+                        "description": "Reason for payment. Use `payment_for_physical_goods`, `payment_for_services`, `supplier_payment`, `payroll`, `intercompany_transfer`, `other`."
                       },
                       "memo": {
                         "type": "string",
                         "maxLength": 140,
-                        "description": "The optional payment memo."
+                        "description": "Optional payment note, up to 140 characters."
                       },
                       "customer_id": {
                         "$ref": "#/components/schemas/CustomerId",
-                        "description": "The customer id."
+                        "description": "ID of the customer who will pay the new receiver."
                       },
                       "destination": {
                         "$ref": "#/components/schemas/InlineBeneficiary",
-                        "description": "The destination."
+                        "description": "Bank and receiver details for this payment. For RTP, use a saved receiver who is ready."
                       },
                       "source_currency": {
                         "type": "string",
@@ -6453,7 +6652,7 @@
                           "NGN"
                         ],
                         "default": "USD",
-                        "description": "The wallet currency to debit. NGN is available for China payouts only."
+                        "description": "Wallet currency to debit. Use USD by default or NGN for a China payout only."
                       }
                     },
                     "required": [
@@ -6505,9 +6704,106 @@
                           }
                         }
                       }
-                    ]
+                    ],
+                    "title": "Payout to a new receiver"
                   }
                 ]
+              },
+              "examples": {
+                "US ACH": {
+                  "summary": "US ACH",
+                  "value": {
+                    "purpose": "payout",
+                    "purpose_code": "supplier_payment",
+                    "amount": {
+                      "value": 10000,
+                      "currency": "USD"
+                    },
+                    "memo": "Invoice 001",
+                    "beneficiary_id": "ben_example_ach"
+                  }
+                },
+                "US Wire": {
+                  "summary": "US Wire",
+                  "value": {
+                    "purpose": "payout",
+                    "purpose_code": "supplier_payment",
+                    "amount": {
+                      "value": 10000,
+                      "currency": "USD"
+                    },
+                    "memo": "Invoice 001",
+                    "beneficiary_id": "ben_example_wire"
+                  }
+                },
+                "US RTP": {
+                  "summary": "US RTP",
+                  "value": {
+                    "purpose": "payout",
+                    "purpose_code": "supplier_payment",
+                    "amount": {
+                      "value": 10000,
+                      "currency": "USD"
+                    },
+                    "memo": "Invoice 001",
+                    "beneficiary_id": "ben_example_rtp"
+                  }
+                },
+                "International SWIFT": {
+                  "summary": "International SWIFT",
+                  "value": {
+                    "purpose": "payout",
+                    "purpose_code": "supplier_payment",
+                    "amount": {
+                      "value": 10000,
+                      "currency": "USD"
+                    },
+                    "memo": "Invoice 001",
+                    "beneficiary_id": "ben_example_swift"
+                  }
+                },
+                "China payout": {
+                  "summary": "China payout",
+                  "value": {
+                    "purpose": "payout",
+                    "beneficiary_id": "ben_example_china",
+                    "purpose_code": "payment_for_physical_goods",
+                    "amount": {
+                      "value": 10000,
+                      "currency": "CNY"
+                    }
+                  }
+                },
+                "US ACH (new receiver)": {
+                  "summary": "US ACH (new receiver)",
+                  "value": {
+                    "purpose": "payout",
+                    "purpose_code": "supplier_payment",
+                    "amount": {
+                      "value": 10000,
+                      "currency": "USD"
+                    },
+                    "memo": "Invoice 001",
+                    "customer_id": "cus_example",
+                    "destination": {
+                      "type": "business",
+                      "name": "Example Trading LLC",
+                      "rail": "ach",
+                      "account_number": "1234567890",
+                      "routing_number": "021000021",
+                      "account_type": "checking",
+                      "bank_name": "Example Bank",
+                      "country": "US",
+                      "address": {
+                        "line1": "1 Example Road",
+                        "city": "New York",
+                        "state": "NY",
+                        "postal_code": "10001",
+                        "country": "US"
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -7684,7 +7980,8 @@
           "financial_activity",
           "directors"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "title": "Business"
       },
       "BusinessProfileInput": {
         "type": "object",
@@ -7724,7 +8021,8 @@
         "required": [
           "registration"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "title": "Business"
       },
       "BusinessProfilePatch": {
         "type": "object",
@@ -7814,7 +8112,8 @@
           "tax",
           "employment"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "title": "Individual"
       },
       "IndividualProfileInput": {
         "type": "object",
@@ -7843,7 +8142,8 @@
         "required": [
           "name"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "title": "Individual"
       },
       "IndividualProfilePatch": {
         "type": "object",
@@ -8820,7 +9120,8 @@
               "swift_code",
               "address"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "title": "China payout"
           },
           {
             "type": "object",
@@ -8918,7 +9219,8 @@
               "name",
               "rail"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "title": "USD payout"
           }
         ]
       },
@@ -8974,7 +9276,8 @@
               "swift_code",
               "address"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "title": "China payout"
           },
           {
             "type": "object",
@@ -9077,7 +9380,8 @@
               "name",
               "rail"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "title": "USD payout"
           }
         ]
       },
@@ -9497,7 +9801,8 @@
           "source_amount",
           "target_amount"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "title": "Swap quote"
       },
       "PayoutQuote": {
         "type": "object",
@@ -9650,7 +9955,8 @@
           "funding_amount",
           "delivery_amount"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "title": "Payout quote"
       },
       "Quote": {
         "oneOf": [
@@ -9668,96 +9974,8 @@
             "type": "object",
             "properties": {
               "purpose": {
-                "const": "swap",
-                "description": "The purpose."
-              },
-              "source_currency": {
-                "type": "string",
-                "enum": [
-                  "NGN",
-                  "USD"
-                ],
-                "description": "The supported value."
-              },
-              "target_currency": {
-                "type": "string",
-                "enum": [
-                  "NGN",
-                  "USD"
-                ],
-                "description": "The supported value."
-              },
-              "amount": {
-                "description": "The source or target amount in NGN or USD.",
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/PositiveAmount"
-                  },
-                  {
-                    "properties": {
-                      "currency": {
-                        "enum": [
-                          "NGN",
-                          "USD"
-                        ]
-                      }
-                    }
-                  }
-                ]
-              },
-              "customer_id": {
-                "$ref": "#/components/schemas/CustomerId",
-                "description": "The customer id."
-              }
-            },
-            "required": [
-              "purpose",
-              "source_currency",
-              "target_currency",
-              "amount"
-            ],
-            "additionalProperties": false,
-            "allOf": [
-              {
-                "if": {
-                  "properties": {
-                    "source_currency": {
-                      "const": "USD"
-                    }
-                  }
-                },
-                "then": {
-                  "properties": {
-                    "target_currency": {
-                      "const": "NGN"
-                    }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "source_currency": {
-                      "const": "NGN"
-                    }
-                  }
-                },
-                "then": {
-                  "properties": {
-                    "target_currency": {
-                      "const": "USD"
-                    }
-                  }
-                }
-              }
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "purpose": {
                 "const": "payout",
-                "description": "The purpose."
+                "description": "Use `payout` to send money to a receiver."
               },
               "amount": {
                 "allOf": [
@@ -9776,20 +9994,20 @@
                     }
                   }
                 ],
-                "description": "The requested funding or pricing amount."
+                "description": "Funding amount or, for China, the price in CNY. Enter `value` in minor units, such as USD cents (10000 = USD 100.00)."
               },
               "purpose_code": {
                 "$ref": "#/components/schemas/PurposeCode",
-                "description": "The purpose code."
+                "description": "Reason for payment. Use `payment_for_physical_goods`, `payment_for_services`, `supplier_payment`, `payroll`, `intercompany_transfer`, `other`."
               },
               "memo": {
                 "type": "string",
                 "maxLength": 140,
-                "description": "The optional payment memo."
+                "description": "Optional payment note, up to 140 characters."
               },
               "beneficiary_id": {
                 "$ref": "#/components/schemas/BeneficiaryId",
-                "description": "The beneficiary id."
+                "description": "ID of the saved receiver. For RTP, wait until the receiver is ready."
               },
               "source_currency": {
                 "type": "string",
@@ -9798,7 +10016,7 @@
                   "NGN"
                 ],
                 "default": "USD",
-                "description": "The wallet currency to debit. NGN is available for China payouts only."
+                "description": "Wallet currency to debit. Use USD by default or NGN for a China payout only."
               }
             },
             "required": [
@@ -9849,14 +10067,15 @@
                   }
                 }
               }
-            ]
+            ],
+            "title": "Payout to a saved receiver"
           },
           {
             "type": "object",
             "properties": {
               "purpose": {
                 "const": "payout",
-                "description": "The purpose."
+                "description": "Use `payout` to send money to a receiver."
               },
               "amount": {
                 "allOf": [
@@ -9875,24 +10094,24 @@
                     }
                   }
                 ],
-                "description": "The requested funding or pricing amount."
+                "description": "Funding amount or, for China, the price in CNY. Enter `value` in minor units, such as USD cents (10000 = USD 100.00)."
               },
               "purpose_code": {
                 "$ref": "#/components/schemas/PurposeCode",
-                "description": "The purpose code."
+                "description": "Reason for payment. Use `payment_for_physical_goods`, `payment_for_services`, `supplier_payment`, `payroll`, `intercompany_transfer`, `other`."
               },
               "memo": {
                 "type": "string",
                 "maxLength": 140,
-                "description": "The optional payment memo."
+                "description": "Optional payment note, up to 140 characters."
               },
               "customer_id": {
                 "$ref": "#/components/schemas/CustomerId",
-                "description": "The customer id."
+                "description": "ID of the customer who will pay the new receiver."
               },
               "destination": {
                 "$ref": "#/components/schemas/InlineBeneficiary",
-                "description": "The destination."
+                "description": "Bank and receiver details for this payment. For RTP, use a saved receiver who is ready."
               },
               "source_currency": {
                 "type": "string",
@@ -9901,7 +10120,7 @@
                   "NGN"
                 ],
                 "default": "USD",
-                "description": "The wallet currency to debit. NGN is available for China payouts only."
+                "description": "Wallet currency to debit. Use USD by default or NGN for a China payout only."
               }
             },
             "required": [
@@ -9953,7 +10172,97 @@
                   }
                 }
               }
-            ]
+            ],
+            "title": "Payout to a new receiver"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "purpose": {
+                "const": "swap",
+                "description": "Use `swap` to exchange NGN and USD."
+              },
+              "source_currency": {
+                "type": "string",
+                "enum": [
+                  "NGN",
+                  "USD"
+                ],
+                "description": "Currency to sell."
+              },
+              "target_currency": {
+                "type": "string",
+                "enum": [
+                  "NGN",
+                  "USD"
+                ],
+                "description": "Currency to buy. It must differ from the source currency."
+              },
+              "amount": {
+                "description": "Amount to sell or buy. Enter `value` in minor units, such as USD cents (10000 = USD 100.00).",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PositiveAmount"
+                  },
+                  {
+                    "properties": {
+                      "currency": {
+                        "enum": [
+                          "NGN",
+                          "USD"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "customer_id": {
+                "$ref": "#/components/schemas/CustomerId",
+                "description": "ID of the customer whose wallets to use."
+              }
+            },
+            "required": [
+              "purpose",
+              "source_currency",
+              "target_currency",
+              "amount"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "source_currency": {
+                      "const": "USD"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "target_currency": {
+                      "const": "NGN"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "source_currency": {
+                      "const": "NGN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "target_currency": {
+                      "const": "USD"
+                    }
+                  }
+                }
+              }
+            ],
+            "title": "Swap NGN and USD"
           }
         ]
       },
