@@ -36,7 +36,7 @@ The API calls a receiver a *beneficiary*. Replace `cus_example` and the sample b
 <Tabs>
 <Tab title="ACH">
 
-```bash
+```bash Request
 curl --fail-with-body \
   'https://sandbox.rojifi.com/v1/beneficiaries' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
@@ -63,10 +63,44 @@ curl --fail-with-body \
   }'
 ```
 
+```json Response 201
+{
+  "data": {
+    "id": "ben_example_ach",
+    "customer_id": "cus_example",
+    "type": "business",
+    "name": "Example Trading LLC",
+    "rail": "ach",
+    "account_number": "1234567890",
+    "routing_number": "021000021",
+    "account_type": "checking",
+    "bank_name": "Example Bank",
+    "country": "US",
+    "address": {
+      "line1": "1 Example Road",
+      "city": "New York",
+      "state": "NY",
+      "postal_code": "10001",
+      "country": "US"
+    },
+    "corridor": "domestic_usd",
+    "currency": "USD",
+    "status": "active",
+    "readiness": {
+      "status": "pending",
+      "required_actions": []
+    },
+    "created_at": "2026-12-29T10:00:00.000Z",
+    "updated_at": "2026-12-29T10:00:00.000Z"
+  },
+  "request_id": "req_receiver_ach"
+}
+```
+
 </Tab>
 <Tab title="Wire">
 
-```bash
+```bash Request
 curl --fail-with-body \
   'https://sandbox.rojifi.com/v1/beneficiaries' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
@@ -98,10 +132,50 @@ curl --fail-with-body \
   }'
 ```
 
+```json Response 201
+{
+  "data": {
+    "id": "ben_example_wire",
+    "customer_id": "cus_example",
+    "type": "business",
+    "name": "Example Trading LLC",
+    "rail": "wire",
+    "account_number": "1234567890",
+    "routing_number": "123456780",
+    "bank_name": "Example Bank",
+    "bank_address": {
+      "line1": "2 Example Road",
+      "city": "New York",
+      "state": "NY",
+      "postal_code": "10002",
+      "country": "US"
+    },
+    "address": {
+      "line1": "1 Example Road",
+      "city": "New York",
+      "state": "NY",
+      "postal_code": "10001",
+      "country": "US"
+    },
+    "corridor": "domestic_usd",
+    "currency": "USD",
+    "country": "US",
+    "status": "active",
+    "readiness": {
+      "status": "pending",
+      "required_actions": []
+    },
+    "created_at": "2026-12-29T10:00:00.000Z",
+    "updated_at": "2026-12-29T10:00:00.000Z"
+  },
+  "request_id": "req_receiver_wire"
+}
+```
+
 </Tab>
 <Tab title="RTP">
 
-```bash
+```bash Request
 curl --fail-with-body \
   'https://sandbox.rojifi.com/v1/beneficiaries' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
@@ -119,10 +193,35 @@ curl --fail-with-body \
   }'
 ```
 
+```json Response 201
+{
+  "data": {
+    "id": "ben_example_rtp",
+    "customer_id": "cus_example",
+    "type": "business",
+    "name": "Example Trading LLC",
+    "rail": "rtp",
+    "account_number": "1234567890",
+    "routing_number": "021000021",
+    "country": "US",
+    "corridor": "domestic_usd",
+    "currency": "USD",
+    "status": "active",
+    "readiness": {
+      "status": "pending",
+      "required_actions": []
+    },
+    "created_at": "2026-12-29T10:00:00.000Z",
+    "updated_at": "2026-12-29T10:00:00.000Z"
+  },
+  "request_id": "req_receiver_rtp"
+}
+```
+
 </Tab>
 <Tab title="SWIFT">
 
-```bash
+```bash Request
 curl --fail-with-body \
   'https://sandbox.rojifi.com/v1/beneficiaries' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
@@ -157,40 +256,101 @@ curl --fail-with-body \
   }'
 ```
 
+```json Response 201
+{
+  "data": {
+    "id": "ben_example_swift",
+    "customer_id": "cus_example",
+    "type": "business",
+    "name": "Example Trading Ltd",
+    "rail": "swift",
+    "account_number": "1234567890",
+    "bank_name": "Example Bank Canada",
+    "swift_code": "EXAMCA22",
+    "bank_address": {
+      "line1": "2 Example Street",
+      "city": "Toronto",
+      "state": "ON",
+      "postal_code": "M5V 2T6",
+      "country": "CA"
+    },
+    "address": {
+      "line1": "1 Example Street",
+      "city": "Toronto",
+      "state": "ON",
+      "postal_code": "M5V 2T5",
+      "country": "CA"
+    },
+    "intermediary_bank_swift_code": "EXAMUS33",
+    "intermediary_bank_name": "Example US Bank",
+    "routing_number": "123456780",
+    "corridor": "international_usd",
+    "currency": "USD",
+    "country": "CA",
+    "status": "active",
+    "readiness": {
+      "status": "pending",
+      "required_actions": []
+    },
+    "created_at": "2026-12-29T10:00:00.000Z",
+    "updated_at": "2026-12-29T10:00:00.000Z"
+  },
+  "request_id": "req_receiver_swift"
+}
+```
+
 </Tab>
 </Tabs>
 
 Save `data.id` as `beneficiary_id`. The examples below follow the ACH payout.
 
-```json
-{
-  "data": {
-    "id": "ben_example",
-    "readiness": {"status": "pending", "required_actions": []},
-    "customer_id": "cus_example",
-    "type": "business", "name": "Example Trading LLC",
-    "currency": "USD", "country": "US",
-    "rail": "ach", "status": "active",
-    "created_at": "2026-12-29T10:00:00Z",
-    "updated_at": "2026-12-29T10:00:00Z"
-  },
-  "request_id": "req_receiver"
-}
-```
-
 Check the receiver with its ID. Wait for `data.readiness.status` to be `ready`. If it is `action_required`, check `data.readiness.required_actions`.
 
-```bash
+```bash Request
 curl --fail-with-body \
-  'https://sandbox.rojifi.com/v1/beneficiaries/ben_example' \
+  'https://sandbox.rojifi.com/v1/beneficiaries/ben_example_ach' \
   -H "Authorization: Bearer $ROJIFI_API_KEY"
+```
+
+```json Response 200
+{
+  "data": {
+    "id": "ben_example_ach",
+    "customer_id": "cus_example",
+    "type": "business",
+    "name": "Example Trading LLC",
+    "rail": "ach",
+    "account_number": "1234567890",
+    "routing_number": "021000021",
+    "account_type": "checking",
+    "bank_name": "Example Bank",
+    "country": "US",
+    "address": {
+      "line1": "1 Example Road",
+      "city": "New York",
+      "state": "NY",
+      "postal_code": "10001",
+      "country": "US"
+    },
+    "corridor": "domestic_usd",
+    "currency": "USD",
+    "status": "active",
+    "readiness": {
+      "status": "ready",
+      "required_actions": []
+    },
+    "created_at": "2026-12-29T10:00:00.000Z",
+    "updated_at": "2026-12-29T10:00:30.000Z"
+  },
+  "request_id": "req_ready"
+}
 ```
 
 ## Step 2. Get a quote
 
 Send the receiver ID and the reason for the payment to `POST /quotes`. The amount is in cents, so `10000` means USD 100.00. No money moves in this step.
 
-```bash
+```bash Request
 curl --fail-with-body \
   'https://sandbox.rojifi.com/v1/quotes' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
@@ -199,32 +359,39 @@ curl --fail-with-body \
   -H 'Content-Type: application/json' \
   --data '{
     "purpose": "payout",
-    "beneficiary_id": "ben_example",
+    "beneficiary_id": "ben_example_ach",
     "purpose_code": "supplier_payment",
+    "memo": "Invoice 001",
     "amount": {"value": 10000, "currency": "USD"}
   }'
 ```
 
-Check the rail, delivery amount and fee. The USD 1.50 fee below is an example. Your quote shows the actual fee. Save `data.id` as `quote_id` and use it before `expires_at`.
-
-```json
+```json Response 201
 {
   "data": {
-    "id": "qte_example",
-    "purpose": "payout", "status": "active",
+    "id": "qte_example_ach",
+    "purpose": "payout",
+    "status": "active",
     "customer_id": "cus_example",
-    "beneficiary_id": "ben_example",
-    "purpose_code": "supplier_payment", "rail": "ach",
+    "beneficiary_id": "ben_example_ach",
+    "purpose_code": "supplier_payment",
+    "rail": "ach",
+    "corridor": "domestic_usd",
+    "memo": "Invoice 001",
     "funding_amount": {"value": 10000, "currency": "USD"},
     "fee": {"value": 150, "currency": "USD"},
     "delivery_amount": {"value": 10000, "currency": "USD"},
     "exchange_rate": "1",
-    "created_at": "2026-12-29T10:01:00Z",
-    "expires_at": "2026-12-29T10:06:00Z"
+    "created_at": "2026-12-29T10:01:00.000Z",
+    "expires_at": "2026-12-29T10:06:00.000Z"
   },
-  "request_id": "req_quote"
+  "request_id": "req_quote_ach"
 }
 ```
+
+For other methods, `rail` changes and only SWIFT uses `international_usd` for `corridor`.
+
+Check the rail, delivery amount and fee. The USD 1.50 fee above is an example. Your quote shows the actual fee. Save `data.id` as `quote_id` and use it before `expires_at`.
 
 ## Step 3. Create the payout
 
@@ -232,56 +399,103 @@ Check the rail, delivery amount and fee. The USD 1.50 fee below is an example. Y
 
 Use the quote ID from step 2. Set `reference` to your own order number so you can search for the payout later.
 
-```bash
+```bash Request
 curl --fail-with-body \
   'https://sandbox.rojifi.com/v1/payouts' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
   --request POST \
   -H 'Idempotency-Key: payout-order-001' \
   -H 'Content-Type: application/json' \
-  --data '{"quote_id":"qte_example","reference":"order-001"}'
+  --data '{"quote_id":"qte_example_ach","reference":"order-001"}'
 ```
 
-Save the payout ID (`data.id`). Rojifi must approve the payout before it sends the money. You do not need a separate API call to send it.
-
-```json
+```json Response 201
 {
   "data": {
-    "id": "txn_example", "status": "in_review",
-    "quote_id": "qte_example", "reference": "order-001",
-    "purpose_code": "supplier_payment", "rail": "ach",
+    "id": "txn_example_ach",
+    "status": "in_review",
+    "quote_id": "qte_example_ach",
+    "reference": "order-001",
+    "customer_id": "cus_example",
+    "beneficiary_id": "ben_example_ach",
+    "purpose_code": "supplier_payment",
+    "rail": "ach",
+    "corridor": "domestic_usd",
+    "memo": "Invoice 001",
     "funding_amount": {"value": 10000, "currency": "USD"},
     "fee": {"value": 150, "currency": "USD"},
     "delivery_amount": {"value": 10000, "currency": "USD"},
+    "exchange_rate": "1",
     "documents": [],
-    "created_at": "2026-12-29T10:02:00Z",
-    "updated_at": "2026-12-29T10:02:00Z"
+    "created_at": "2026-12-29T10:02:00.000Z",
+    "updated_at": "2026-12-29T10:02:00.000Z"
   },
-  "request_id": "req_payout"
+  "request_id": "req_payout_ach"
 }
 ```
 
+Other methods change `rail`, and SWIFT also uses `corridor: international_usd` and starts with `status: documents_required`.
+
+Save the payout ID (`data.id`). Rojifi must approve the payout before it sends the money. You do not need a separate API call to send it.
+
 ### Upload a document for SWIFT
 
-Every SWIFT payout requires a document. For other methods, upload one only when asked. When the status is `documents_required`, use the payout ID to [upload the requested document](/guides/move-money/payouts#upload-documents).
+Every SWIFT payout requires a document. This example uses a separate SWIFT payout, `txn_example_swift`. For other methods, upload one only when asked. When the status is `documents_required`, use the payout ID to [upload the requested document](/guides/move-money/payouts#upload-documents).
 
-```bash
+```bash Request
 curl --fail-with-body \
-  'https://sandbox.rojifi.com/v1/payouts/txn_example/documents' \
+  'https://sandbox.rojifi.com/v1/payouts/txn_example_swift/documents' \
   -H "Authorization: Bearer $ROJIFI_API_KEY" \
   -H 'Idempotency-Key: invoice-001' \
   -F 'document_type=invoice' \
   -F 'file=@invoice.pdf;type=application/pdf'
 ```
 
+```json Response 201
+{
+  "data": {
+    "id": "doc_0123456789abcdef01234567",
+    "document_type": "invoice",
+    "status": "confirmed",
+    "uploaded_at": "2026-12-29T10:03:00.000Z"
+  },
+  "request_id": "req_invoice"
+}
+```
+
 ## Step 4. Follow the payout
 
-[Set up webhooks](/guides/webhooks/set-up-webhooks) for payout events such as `payout.completed` and `payout.returned`. Check the current status with `GET /payouts/{id}`.
+Return to the ACH example. [Set up webhooks](/guides/webhooks/set-up-webhooks) for payout events such as `payout.completed` and `payout.returned`. Check the current status with `GET /payouts/{id}`.
 
-```bash
+```bash Request
 curl --fail-with-body \
-  'https://sandbox.rojifi.com/v1/payouts/txn_example' \
+  'https://sandbox.rojifi.com/v1/payouts/txn_example_ach' \
   -H "Authorization: Bearer $ROJIFI_API_KEY"
+```
+
+```json Response 200
+{
+  "data": {
+    "id": "txn_example_ach",
+    "status": "completed",
+    "quote_id": "qte_example_ach",
+    "reference": "order-001",
+    "customer_id": "cus_example",
+    "beneficiary_id": "ben_example_ach",
+    "purpose_code": "supplier_payment",
+    "rail": "ach",
+    "corridor": "domestic_usd",
+    "memo": "Invoice 001",
+    "funding_amount": {"value": 10000, "currency": "USD"},
+    "fee": {"value": 150, "currency": "USD"},
+    "delivery_amount": {"value": 10000, "currency": "USD"},
+    "exchange_rate": "1",
+    "documents": [],
+    "created_at": "2026-12-29T10:02:00.000Z",
+    "updated_at": "2026-12-29T10:15:00.000Z"
+  },
+  "request_id": "req_completed_ach"
+}
 ```
 
 A typical payout goes from `in_review` to `awaiting_execution`, then `awaiting_provider` and `completed`. You may not see every status.
