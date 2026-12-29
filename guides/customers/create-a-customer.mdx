@@ -31,7 +31,7 @@ Use lowercase enum values and dates in `YYYY-MM-DD`. Financial declarations use 
 
 PATCH `/customers/{id}` with changed `email`, `phone` or profile leaves. A supplied directors array replaces the saved list: preserve each existing director's `dir_` ID and omit the ID for a new director.
 
-Reference and type are immutable. Nulls and empty strings do not clear fields; edits during review or to approved profiles can return 409.
+You cannot change the customer type. Nulls and empty strings do not clear fields; edits during review or to approved profiles can return 409.
 
 Read `status`, `review.status` and `verification.status` separately. Account status is `active` or `deactivated`; review approval alone does not permit money movement.
 
