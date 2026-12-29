@@ -52,6 +52,7 @@
           {
             "group": "Move money",
             "pages": [
+              "guides/move-money/send-a-us-payout",
               "guides/move-money/quotes",
               "guides/move-money/transfers",
               "guides/move-money/swaps",
