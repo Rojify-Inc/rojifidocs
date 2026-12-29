@@ -3,7 +3,7 @@ title: "Create a customer"
 description: "Create a typed profile and save its customer ID."
 ---
 
-Use `customers:write` and an [Idempotency-Key](/guides/core-concepts/idempotency). Send `reference`, `type`, `email` and the matching `profile`.
+Use `customers:write` and an [Idempotency-Key](/guides/core-concepts/idempotency). Send `type`, `email` and the matching `profile`.
 
 ```bash
 curl --fail-with-body 'https://sandbox.rojifi.com/v1/customers' \
@@ -11,10 +11,10 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/customers' \
   --request POST \
   -H 'Idempotency-Key: customer-001' \
   -H 'Content-Type: application/json' \
-  --data '{"reference":"buyer-001","type":"business","email":"finance@example.com","profile":{"registration":{"company_name":"Example Trading Ltd","number":"RC123456"}}}'
+  --data '{"type":"business","email":"finance@example.com","profile":{"registration":{"company_name":"Example Trading Ltd","number":"RC123456"}}}'
 ```
 
-Save `data.id` as the Rojifi customer ID and `data.reference` as your customer reference. These are the only customer identity fields.
+Save `data.id` and use it as `customer_id` in later requests. To retry creation, send the same request body and `Idempotency-Key`. A new key can create a second customer for the same company.
 
 ## Profiles
 

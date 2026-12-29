@@ -3,6 +3,12 @@ title: "Changelog"
 description: "Changes to the Rojifi public API and guides."
 ---
 
+<Update label="2026-12-29 — Customer and beneficiary IDs">
+Save the returned `id` for each [customer](/guides/customers/create-a-customer) and [beneficiary](/guides/move-money/payouts). Customer and beneficiary requests, responses, inline quote receivers and customer events no longer use `reference`. Use `data.id` to match customer events. The customer list no longer filters by reference.
+
+Use the same request body and `Idempotency-Key` for retries. A new key can create a duplicate customer. Payout references remain required and transfer references remain optional.
+</Update>
+
 <Update label="2026-12-29 — Quote and beneficiary examples">
 Choose a saved receiver, a new receiver or a swap when you [create a quote](/api-reference/quotes/post-quotes). See the [beneficiary examples](/api-reference/beneficiaries/post-beneficiaries) for ACH, Wire, RTP and SWIFT.
 </Update>

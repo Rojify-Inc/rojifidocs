@@ -5,6 +5,10 @@ description: "Test deposits and signed webhook delivery."
 
 Use a `roji_test_` key against `https://sandbox.rojifi.com/v1`. Sandbox simulations do not transfer real money.
 
+## Test customer creation
+
+[Create a customer](/guides/customers/create-a-customer) and save `data.id`. Repeat the request with the same body and `Idempotency-Key`. Check that the response has the same ID. Use it as `customer_id` when you [create a beneficiary](/api-reference/beneficiaries/post-beneficiaries).
+
 ## Simulate a deposit
 
 Find an eligible wallet and send its `wal_` ID with an amount in the same currency. The server derives the owner and linked account from that wallet.
