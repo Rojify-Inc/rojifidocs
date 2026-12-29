@@ -3,7 +3,7 @@ title: "IDs and amounts"
 description: "Save opaque public IDs and send integer minor-unit amounts."
 ---
 
-Save each returned `id` and use it in resource paths. Do not parse its suffix or use your reference as a path ID.
+Save the IDs that we return. Send your own reference on payouts and transfers.
 
 | Resource | Prefix |
 | --- | --- |
@@ -22,7 +22,7 @@ Save each returned `id` and use it in resource paths. Do not parse its suffix or
 | Webhook endpoint | `whk_` |
 | Delivery | `dlv_` |
 
-Customers have only `id` for the Rojifi identity and `reference` for your identity. Existing customer IDs can retain `roji_cust_`; save the exact returned ID.
+Use the exact `id` in resource paths. Some existing customer IDs start with `roji_cust_`.
 
 ## Amounts and rates
 

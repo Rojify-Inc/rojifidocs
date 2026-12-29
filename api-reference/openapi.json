@@ -811,14 +811,6 @@
               "description": "The supported value."
             },
             "description": "The supported value."
-          },
-          {
-            "name": "reference",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/Reference"
-            },
-            "description": "The result filter."
           }
         ],
         "responses": {
@@ -8342,10 +8334,6 @@
             "$ref": "#/components/schemas/CustomerId",
             "description": "The id."
           },
-          "reference": {
-            "$ref": "#/components/schemas/Reference",
-            "description": "The reference."
-          },
           "type": {
             "type": "string",
             "enum": [
@@ -8416,7 +8404,6 @@
         },
         "required": [
           "id",
-          "reference",
           "type",
           "email",
           "profile",
@@ -8470,10 +8457,6 @@
       "CustomerCreate": {
         "type": "object",
         "properties": {
-          "reference": {
-            "$ref": "#/components/schemas/Reference",
-            "description": "The reference."
-          },
           "type": {
             "type": "string",
             "enum": [
@@ -8506,7 +8489,6 @@
           }
         },
         "required": [
-          "reference",
           "type",
           "email",
           "profile"
@@ -9107,10 +9089,6 @@
               "address": {
                 "$ref": "#/components/schemas/ReceiverAddressInput",
                 "description": "The address."
-              },
-              "reference": {
-                "$ref": "#/components/schemas/Reference",
-                "description": "The reference."
               }
             },
             "required": [
@@ -9208,10 +9186,6 @@
               "bank_address": {
                 "$ref": "#/components/schemas/ReceiverAddressInput",
                 "description": "The receiving bank address. For SWIFT beneficiaries, the country must match the SWIFT/BIC country code."
-              },
-              "reference": {
-                "$ref": "#/components/schemas/Reference",
-                "description": "The reference."
               }
             },
             "required": [
@@ -9262,10 +9236,6 @@
               "address": {
                 "$ref": "#/components/schemas/ReceiverAddressInput",
                 "description": "The address."
-              },
-              "reference": {
-                "$ref": "#/components/schemas/Reference",
-                "description": "The reference."
               }
             },
             "required": [
@@ -9368,10 +9338,6 @@
               "bank_address": {
                 "$ref": "#/components/schemas/ReceiverAddressInput",
                 "description": "The receiving bank address. For SWIFT beneficiaries, the country must match the SWIFT/BIC country code."
-              },
-              "reference": {
-                "$ref": "#/components/schemas/Reference",
-                "description": "The reference."
               }
             },
             "required": [
@@ -9649,10 +9615,6 @@
           "bank_address": {
             "$ref": "#/components/schemas/ReceiverAddress",
             "description": "The receiving bank address."
-          },
-          "reference": {
-            "$ref": "#/components/schemas/Reference",
-            "description": "The reference."
           },
           "bank_name": {
             "type": "string",
@@ -10756,10 +10718,6 @@
             "$ref": "#/components/schemas/CustomerId",
             "description": "The id."
           },
-          "reference": {
-            "$ref": "#/components/schemas/Reference",
-            "description": "The reference."
-          },
           "status": {
             "type": "string",
             "enum": [
@@ -10779,7 +10737,6 @@
         },
         "required": [
           "id",
-          "reference",
           "status",
           "review",
           "verification"
@@ -12896,7 +12853,6 @@
                             "body_not_allowed",
                             "invalid_status",
                             "invalid_type",
-                            "invalid_reference",
                             "tenant_mismatch"
                           ]
                         }
@@ -12919,7 +12875,6 @@
           "body_not_allowed",
           "invalid_status",
           "invalid_type",
-          "invalid_reference",
           "tenant_mismatch"
         ]
       },

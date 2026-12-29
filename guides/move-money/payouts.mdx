@@ -15,7 +15,7 @@ The China payout flow has separate requirements. API Reference fields describe t
 
 ## Prepare a USD beneficiary
 
-[Create a beneficiary](/api-reference/beneficiaries/post-beneficiaries) with your saved `customer_id`, the receiver's `type` (`individual` or `business`), `name` and the fields for the selected rail. For individuals, include first and last names. Replace the example details with verified information. A beneficiary `reference` is optional.
+[Create a beneficiary](/api-reference/beneficiaries/post-beneficiaries) with your saved `customer_id`, the receiver's `type` (`individual` or `business`), `name` and the fields for the selected rail. For individuals, include first and last names. Replace the example details with verified information. Save the returned `data.id` as `beneficiary_id`.
 
 Save `data.id` (`ben_`). Check `readiness` before you request a [payout quote](/guides/move-money/quotes#usd-payout-quote). Read the returned `corridor` and `rail`; do not infer them from the receiver name.
 

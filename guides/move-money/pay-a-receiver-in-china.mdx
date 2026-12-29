@@ -17,13 +17,13 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/customers' \
   --request POST \
   -H 'Idempotency-Key: china-customer-001' \
   -H 'Content-Type: application/json' \
-  --data '{"reference":"buyer-001","type":"business","email":"finance@example.com","profile":{"registration":{"company_name":"Example Trading Ltd","number":"RC123456"}}}'
+  --data '{"type":"business","email":"finance@example.com","profile":{"registration":{"company_name":"Example Trading Ltd","number":"RC123456"}}}'
 ```
 
 HTTP 201 returns the customer in `{data, request_id}`. These are selected response fields:
 
 ```json
-{"data":{"id":"cus_example","reference":"buyer-001","type":"business"},"request_id":"req_example"}
+{"data":{"id":"cus_example","type":"business"},"request_id":"req_example"}
 ```
 
 Save the returned `data.id` as `CUSTOMER_ID`. Complete the profile, [upload evidence and submit for review](/guides/customers/documents-and-review); wait for the required approval and verification.
