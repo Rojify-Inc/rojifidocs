@@ -19,7 +19,7 @@ The China payout flow has separate requirements. API Reference fields describe t
 
 [Create a beneficiary](/api-reference/beneficiaries/post-beneficiaries) with your saved `customer_id`, the receiver's `type` (`individual` or `business`), `name` and the fields for the selected rail. For individuals, include first and last names. Replace the example details with verified information. A beneficiary `reference` is optional.
 
-Save `data.id` (`ben_`). Check `readiness` before you request a [payout quote](/guides/move-money/quotes#usd-payout-quote). Read the returned `corridor` and `rail`; do not infer them from the receiver name.
+Save `data.id` (`ben_`). Check `readiness` before you request a [payout quote](/guides/move-money/quotes#usd-payout-quote). Read the returned `corridor` and `rail`. For USD beneficiaries, quotes and payouts, `corridor` is a string. ACH, Wire and RTP use `domestic_usd`. SWIFT uses `international_usd`.
 
 Rojifi registers each new USD receiver. While you wait, `readiness.status` can stay `pending`. Check `GET /beneficiaries/{id}` and wait for `ready` for all payment methods.
 
@@ -138,7 +138,7 @@ Send only `quote_id` and `reference`. The saved quote supplies the customer, rec
 
 HTTP 201 returns `{data: Payout, request_id}`. Save `data.id` (`txn_`) and use `/payouts/{id}` or `/payouts?reference=order-001` to track it.
 
-Read `funding_amount`, `delivery_amount`, `fee`, `exchange_rate`, `corridor` and `rail`. Funding and fees use the source wallet currency. China payouts also expose CNY `pricing_amount`; USD payouts do not require that field. NGN-funded China payouts can include `funding_total`, `funding_exchange_rate` and `usd_fee`; see [Quotes](/guides/move-money/quotes#china-payout-quote). A create response does not prove payment completion.
+Read `funding_amount`, `delivery_amount`, `fee` and `exchange_rate`. USD payouts also return `corridor` and `rail`. Funding and fees use the source wallet currency. China payouts also expose CNY `pricing_amount`; USD payouts do not require that field. NGN-funded China payouts can include `funding_total`, `funding_exchange_rate` and `usd_fee`; see [Quotes](/guides/move-money/quotes#china-payout-quote). A create response does not prove payment completion.
 
 Rojifi must approve each USD payout. The status can stay `awaiting_execution` until approval. If the quote expires while the payout waits for approval and only the original hold exists, Rojifi releases the funds and sends [`payout.cancelled`](/guides/webhooks/event-types/payout-cancelled). Confirm the status is `cancelled`, then request a new quote and create a new payout.
 
