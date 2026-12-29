@@ -20,7 +20,7 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/quotes' \
 
 With `beneficiary_id`, the server derives the customer; omit `customer_id`. For RTP, wait until registration is complete and use the saved ID. An inline RTP destination creates a pending beneficiary.
 
-To use an inline receiver, send `customer_id` and `destination` with the same fields as beneficiary creation, without a nested customer ID.
+To use an inline receiver, send `customer_id` and `destination` with the same fields as beneficiary creation, without a nested customer ID. Save the `beneficiary_id` from the quote for later payouts.
 
 Use the returned `funding_amount`, `delivery_amount`, `fee`, `exchange_rate`, `corridor` and `rail`. The `corridor` string is `domestic_usd` or `international_usd`. USD payouts use USD funding and delivery. The optional `memo` has at most 140 characters. `purpose_code` accepts `payment_for_physical_goods`, `payment_for_services`, `supplier_payment`, `payroll`, `intercompany_transfer` or `other`.
 
