@@ -89,7 +89,7 @@ Request a [USD payout quote](/guides/move-money/quotes#usd-payout-quote) with th
 | `rtp_not_enabled` on `routing_number` | The bank cannot receive RTP. Use an account at a bank that can receive RTP. |
 | HTTP 409 `beneficiary_not_ready` | No funds were debited. Wait for registration and check readiness before you submit the payout again. |
 | HTTP 400 `amount_below_rail_minimum` | The amount is below the RTP minimum. Increase the amount and request a new quote. |
-| `quote_unavailable` | Rojifi cannot quote RTP without a configured price and minimum. Contact Rojifi to check availability. |
+| `quote_unavailable` | Rojifi cannot provide a valid quote for this amount. Contact Rojifi to check availability. |
 
 ### International USD SWIFT
 
@@ -119,7 +119,7 @@ curl --fail-with-body 'https://sandbox.rojifi.com/v1/beneficiaries' \
 
 Every SWIFT payout requires evidence before execution. After you [create the payout](#create-a-payout), [upload an invoice, contract or accepted supporting document](#upload-documents) using the payout ID. ACH, Wire and RTP require evidence only when requested.
 
-SWIFT has a configured minimum for the payout principal before fees. Both quote and payout creation return HTTP 400 with `amount_below_rail_minimum` below this minimum.
+The default SWIFT minimum is USD 100 before fees. Your agreement may specify a different minimum. Both quote and payout creation return HTTP 400 with `amount_below_rail_minimum` below this minimum.
 
 ## Create a payout
 

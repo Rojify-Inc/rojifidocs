@@ -45,13 +45,20 @@ To fund a China payout from the customer's NGN wallet, send `source_currency: NG
 
 ## USD payout minimums
 
-For an activated USD Wire payment method, the delivery principal must be at least USD 25.00, before fees. A smaller amount returns HTTP 400 with `amount_below_rail_minimum`. Correct the amount before you request another quote. This Wire minimum does not establish an ACH minimum.
+The minimum applies to the delivery amount before fees.
 
-SWIFT has a configured minimum for the payout principal before fees. If the principal is too low, both `POST /quotes` and `POST /payouts` return HTTP 400 with `amount_below_rail_minimum`. Increase the principal and request a new quote.
+| Payment method | Default minimum |
+| --- | --- |
+| ACH | None |
+| Wire | USD 25 |
+| SWIFT | USD 100 |
+| RTP | USD 1 |
 
-RTP has its own minimum. An amount below it returns HTTP 400 with `amount_below_rail_minimum`. If the RTP price or minimum is missing, the API returns `quote_unavailable`. Read `fee` from the quote.
+Your agreement may specify different minimums or fees. Each quote shows the fee in `fee`.
 
-Live USD payouts require prior activation for the customer and payment method. Contact Rojifi. See [USD payout activation](/guides/move-money/payouts#usd-payout-activation). Use the returned quote to check your fee.
+If the amount is below the minimum, the API returns HTTP 400 with `amount_below_rail_minimum`. Increase the amount and request a new quote. For SWIFT, the API checks the minimum again when you create the payout.
+
+Live USD payouts require prior activation for the customer and payment method. Contact Rojifi. See [USD payout activation](/guides/move-money/payouts#usd-payout-activation).
 
 ## Swap quote
 

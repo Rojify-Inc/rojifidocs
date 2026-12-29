@@ -10389,7 +10389,7 @@
               "rtp",
               "swift"
             ],
-            "description": "RTP requires a configured price and minimum. SWIFT checks its configured minimum at quote and payout creation."
+            "description": "USD payouts use the standard business fee when no custom or global payout price exists. Wire requires USD 25 or more, and the default minimums are USD 1 for RTP and USD 100 for SWIFT."
           }
         },
         "required": [
