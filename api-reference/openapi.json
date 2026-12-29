@@ -9532,8 +9532,8 @@
             "maxLength": 128
           },
           "corridor": {
-            "$ref": "#/components/schemas/Corridor",
-            "description": "The payout corridor."
+            "$ref": "#/components/schemas/UsdPayoutCorridor",
+            "description": "The corridor code for a USD payout."
           },
           "rail": {
             "type": "string",
@@ -9835,8 +9835,8 @@
             "description": "The purpose code."
           },
           "corridor": {
-            "$ref": "#/components/schemas/Corridor",
-            "description": "The payout corridor."
+            "$ref": "#/components/schemas/UsdPayoutCorridor",
+            "description": "The corridor code for a USD payout."
           },
           "rail": {
             "type": "string",
@@ -10394,8 +10394,8 @@
             "description": "The purpose code."
           },
           "corridor": {
-            "$ref": "#/components/schemas/Corridor",
-            "description": "The payout corridor."
+            "$ref": "#/components/schemas/UsdPayoutCorridor",
+            "description": "The corridor code for a USD payout."
           },
           "rail": {
             "type": "string",
@@ -10615,6 +10615,14 @@
           "created_at"
         ],
         "additionalProperties": false
+      },
+      "UsdPayoutCorridor": {
+        "type": "string",
+        "enum": [
+          "domestic_usd",
+          "international_usd"
+        ],
+        "description": "The corridor code for a USD payout."
       },
       "Corridor": {
         "type": "object",
@@ -10915,8 +10923,8 @@
             "description": "The purpose code."
           },
           "corridor": {
-            "$ref": "#/components/schemas/Corridor",
-            "description": "The payout corridor."
+            "$ref": "#/components/schemas/UsdPayoutCorridor",
+            "description": "The corridor code for a USD payout."
           },
           "rail": {
             "type": "string",
